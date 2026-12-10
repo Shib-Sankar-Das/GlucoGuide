@@ -39,7 +39,7 @@ public class FoodScannetActivity extends AppCompatActivity {
     private static final int REQUEST_IMAGE_CAPTURE = 1;
     private static final int CAMERA_PERMISSION_CODE = 100;
     private static final String API_URL = "https://vision.foodvisor.io/api/1.0/en/analysis/";
-    private static final String API_KEY = "E7EJtGJN.6lL9dIXhBi1HDx60wclsRNWTWqxUN8tp";
+    private static final String API_KEY = BuildConfig.FOODVISOR_API_KEY;
 
     private TextView resultTextView;
     private ImageView capturedImageView;

@@ -9,6 +9,7 @@ import com.faltenreich.diaguard.feature.preference.data.PreferenceStore;
 import com.faltenreich.diaguard.shared.data.database.Database;
 import com.faltenreich.diaguard.shared.data.database.importing.Import;
 import com.faltenreich.diaguard.shared.data.database.migration.Migrator;
+import com.faltenreich.diaguard.shared.security.SecurityGuard;
 import com.faltenreich.diaguard.shared.view.image.ImageLoader;
 import com.faltenreich.diaguard.shared.view.image.PicassoLoader;
 import com.faltenreich.diaguard.shared.view.theme.Theme;
@@ -22,6 +23,7 @@ public class DiaguardApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        SecurityGuard.enforce(this);
         init();
     }
 

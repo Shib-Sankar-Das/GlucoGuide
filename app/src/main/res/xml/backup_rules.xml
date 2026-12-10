@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Legacy (API < 31) auto-backup policy. Excludes everything so sensitive
+  health data is never written to Google's auto-backup.
+-->
+<full-backup-content>
+    <exclude domain="root" path="." />
+</full-backup-content>

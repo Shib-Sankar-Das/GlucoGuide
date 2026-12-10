@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  GlucoGuide network security policy.
+  - Cleartext (HTTP) traffic is disabled app-wide; all endpoints use HTTPS.
+  - Only system (OS) CAs are trusted, so casually user-installed CAs cannot be
+    used to MITM/intercept the app's TLS traffic (anti-tampering / anti-RE).
+  - debug-overrides re-enables user CAs for debuggable builds only, so local
+    development with a proxy still works.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>

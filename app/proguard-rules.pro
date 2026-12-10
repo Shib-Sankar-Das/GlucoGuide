@@ -134,3 +134,41 @@
     <fields>;
 }
 ##---------------End: AboutLibraries ----------
+##---------------Begin: GlucoGuide production hardening ----------
+# Stronger obfuscation / anti reverse-engineering: flatten packages and allow
+# access-modifier changes so the class graph is harder to follow.
+-repackageclasses ''
+-allowaccessmodification
+
+# Strip verbose/debug/info logging from release builds (reduces info leakage).
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+    public static int i(...);
+}
+
+# Firebase Firestore data-model POJOs are (de)serialised by reflection
+# (document.toObject(...) / collection.set(pojo)); their class + member names
+# must survive obfuscation or the mapping silently breaks in the release APK.
+-keep class com.faltenreich.diaguard.Medicine { *; }
+-keep class com.faltenreich.diaguard.Order { *; }
+-keep class com.faltenreich.diaguard.Cart { *; }
+-keep class com.faltenreich.diaguard.AppointmentModel { *; }
+-keep class com.faltenreich.diaguard.PackageModel { *; }
+-keep class com.faltenreich.diaguard.DoctorModle { *; }
+-keep class com.faltenreich.diaguard.TestModle { *; }
+-keep class com.faltenreich.diaguard.Article { *; }
+-keep class com.faltenreich.diaguard.User { *; }
+
+# Honour Firestore property annotations wherever they are used.
+-keepattributes RuntimeVisibleAnnotations
+-keepclassmembers class com.faltenreich.diaguard.** {
+    @com.google.firebase.firestore.PropertyName <fields>;
+    @com.google.firebase.firestore.PropertyName <methods>;
+}
+
+# Silence benign optional-provider references pulled in transitively by OkHttp.
+-dontwarn org.bouncycastle.**
+-dontwarn org.conscrypt.**
+-dontwarn org.openjsse.**
+##---------------End: GlucoGuide production hardening ----------

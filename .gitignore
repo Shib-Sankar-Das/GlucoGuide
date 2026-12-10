@@ -37,9 +37,11 @@ captures/
 .idea/
 .idea/*
 
-# Keystore files
-# Uncomment the following line if you do not want to check your keystore files in.
-#*.jks
+# Keystore files — never commit signing material or secrets
+*.jks
+*.keystore
+keystore.properties
+secrets.properties
 
 # External native build folder generated in Android Studio 2.2 and later
 .externalNativeBuild
