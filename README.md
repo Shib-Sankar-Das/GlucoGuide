@@ -2,6 +2,12 @@
 
 ### Smart Healthcare Monitoring Mobile Application for Diabetic Patients
 
+[![Release](https://img.shields.io/badge/Release-3.13.0-2C997A)](https://github.com/Shib-Sankar-Das/GlucoGuide/releases)
+![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)
+![minSdk](https://img.shields.io/badge/minSdk-24-blue)
+![Build](https://img.shields.io/badge/Build-Gradle%208.7-02303A?logo=gradle&logoColor=white)
+[![License](https://img.shields.io/badge/License-GPLv3-orange)](LICENSE.txt)
+
 <div style="display: flex; align-items: center;">
 
 <div style="display: grid; grid-template-columns: 2fr auto; align-items: center; gap: 20px;">
@@ -45,7 +51,7 @@ The app leverages two types of databases:
 </div>
 
 - **Detailed Feedback**  
-  Provides detailed explanations of each metric’s influence on diabetes risk, guiding users to understand the contributing factors.
+  Provides detailed explanations of each metricâ€™s influence on diabetes risk, guiding users to understand the contributing factors.
   <div style="display: flex; justify-content: space-around; gap: 20px;">
     <img src="https://github.com/user-attachments/assets/89ef55ed-f406-4112-94cf-0daa36fc36d0" alt="Screenshot 2" width="200">
     <img src="https://github.com/user-attachments/assets/5cd5c8a2-b5e3-4c2e-b765-b7d363428b9d" alt="Screenshot 3" width="200">
@@ -176,8 +182,86 @@ For **sensitive and confidential patient data**, a local CSV format database sto
 
 ---
 
-## Installation
+## Download
 
-1. **Clone the Repository**:
-   ```bash
-   git clone https://github.com/Shib-Sankar-Das/GlucoGuide.git
+Grab the latest **signed APK** from the [**Releases**](https://github.com/Shib-Sankar-Das/GlucoGuide/releases) page and install it on any Android 7.0 (API 24) or newer device. You may need to allow *"Install unknown apps"* for your browser or file manager.
+
+> **Medical disclaimer:** GlucoGuide is a self-management and educational aid. Its AI risk estimate and the information it shows are **not** a medical diagnosis. Always consult a qualified healthcare professional before making any health decision.
+
+---
+
+## Build from Source
+
+### Prerequisites
+- **JDK 17+** (JDK 21 recommended)
+- **Android SDK** Platform 34 + Build-Tools (Android Studio Koala/Ladybug or the command-line tools)
+- A **Firebase** project — the bundled `app/google-services.json` targets `glucoguide-database`; replace it with your own to point at your backend.
+
+### 1. Clone
+```bash
+git clone https://github.com/Shib-Sankar-Das/GlucoGuide.git
+cd GlucoGuide
+```
+
+### 2. Configure local secrets
+Signing material and API keys are **never committed**. Create the two git-ignored files below:
+
+**`local.properties`**
+```properties
+sdk.dir=/absolute/path/to/Android/Sdk
+# Optional - only the image-based food scanner (Foodvisor) needs this
+FOODVISOR_API_KEY=your_foodvisor_api_key
+```
+
+**`keystore.properties`** (only needed to build a *signed release*)
+```properties
+storeFile=glucoguide-release.jks
+storePassword=your_store_password
+keyAlias=your_key_alias
+keyPassword=your_key_password
+```
+
+Generate a keystore once with:
+```bash
+keytool -genkeypair -v -keystore glucoguide-release.jks -alias glucoguide \
+        -keyalg RSA -keysize 2048 -validity 10000
+```
+
+### 3. Build
+```bash
+# Debug APK (store flavor)
+./gradlew assembleStoreDebug
+
+# Signed, minified, production release APK
+./gradlew assembleStoreRelease
+```
+Output: `app/build/outputs/apk/store/release/`. Flavors available: `demo`, `beta` (`…diaguard.beta`), and `store` (production).
+
+---
+
+## Production Hardening & Security
+
+Release **3.13.0** is a hardened, production-ready build:
+
+| Area | Measure |
+|------|---------|
+| **Code protection** | R8 full-mode minification + obfuscation, package flattening (`-repackageclasses`), resource shrinking |
+| **Anti-tampering (anti-RE)** | Runtime integrity guard (`SecurityGuard`) detects a debuggable / re-signed / repackaged APK and an attached debugger on release builds — *fails open* so a genuine install is never bricked |
+| **Secrets** | Third-party API keys and signing credentials moved out of source into git-ignored `local.properties` / `keystore.properties` |
+| **Network** | HTTPS-only (cleartext disabled); only system CAs trusted, so user-installed certificates can't trivially MITM the app's traffic |
+| **Data at rest** | Cloud backup and device-to-device transfer disabled (`allowBackup=false` + backup/extraction rules) for sensitive health data |
+| **Logging** | Verbose/debug/info logs stripped from release builds |
+| **Release-bug fix** | Firestore model classes kept from obfuscation, so store / cart / orders / lab packages / appointments map correctly in the minified release APK |
+| **Slimmer APK** | ~2.3 MB of unused ML notebooks, datasets and `.pkl` models removed from the packaged `assets/` (kept in [`/ml`](ml/) for reproducibility) |
+
+> If you ever distribute through **Google Play App Signing**, update the expected certificate hash in `SecurityGuard.java` to Play's app-signing certificate.
+
+---
+
+## Credits & License
+
+GlucoGuide is built on top of the open-source [**DiaGuard**](https://github.com/Faltenreich/Diaguard) diabetes diary by Philipp Fahlteich, extended with cloud features: authentication, AI diabetes-risk prediction, nutrition analysis, lab tests, pharmacy ordering, doctor management and health articles.
+
+Third-party services: **Firebase** (Auth / Firestore / Storage), **Foodvisor** & **Open Food Facts** (nutrition), a hosted **diabetes-risk model**, and **Healthshots** RSS (articles).
+
+Licensed under the **GNU General Public License v3.0** — see [LICENSE.txt](LICENSE.txt). Please read the [Code of Conduct](CODE_OF_CONDUCT.md) before contributing.
