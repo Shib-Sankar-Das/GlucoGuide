@@ -1,23 +1,16 @@
 package com.faltenreich.diaguard;
 
-import android.content.DialogInterface;
 import android.os.Bundle;
-import android.util.Log;
 import android.widget.ImageView;
-import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.request.RequestOptions;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.firestore.FirebaseFirestore;
 
 public class AppointmentDetailsActivity extends AppCompatActivity {
 
     private ImageView packageImageView;
     private TextView packageNameTextView, labNameTextView, packageDescriptionTextView, packagePrerequisitesTextView, packagePriceTextView, labAddressTextView, labPhoneTextView, dateTextView, timeTextView, appointmentIdTextView;
-    private FirebaseFirestore db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,8 +29,6 @@ public class AppointmentDetailsActivity extends AppCompatActivity {
         timeTextView = findViewById(R.id.time_text);
         appointmentIdTextView = findViewById(R.id.appointment_id);
 
-        db = FirebaseFirestore.getInstance();
-
         AppointmentModel appointmentModel = (AppointmentModel) getIntent().getSerializableExtra("APPOINTMENT_MODEL");
         if (appointmentModel != null) {
             packageNameTextView.setText(appointmentModel.getTestName());
@@ -51,14 +42,7 @@ public class AppointmentDetailsActivity extends AppCompatActivity {
             timeTextView.setText(appointmentModel.getTime());
             appointmentIdTextView.setText(appointmentModel.getAppointmentId());
 
-            if (appointmentModel.getTestImage() != null && !appointmentModel.getTestImage().isEmpty()) {
-                Glide.with(this)
-                        .load(appointmentModel.getTestImage())
-                        .apply(new RequestOptions().placeholder(R.drawable.lab))
-                        .into(packageImageView);
-            } else {
-                packageImageView.setImageResource(R.drawable.lab);
-            }
+            CatalogueImage.load(packageImageView, appointmentModel.getTestImage(), R.drawable.lab);
         }
 
         findViewById(R.id.cancel_button).setOnClickListener(v -> showCancelDialog(appointmentModel));
@@ -74,11 +58,9 @@ public class AppointmentDetailsActivity extends AppCompatActivity {
     }
 
     private void removeAppointment(AppointmentModel appointmentModel) {
-        String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
-        db.collection("USERS").document(userId).collection("Appointments")
-                .document(appointmentModel.getAppointmentId())
-                .delete()
-                .addOnSuccessListener(aVoid -> finish())
-                .addOnFailureListener(e -> Log.w("AppointmentDetailsActivity", "Error deleting document", e));
+        DbQuery.userCollection("Appointments").document(appointmentModel.getAppointmentId()).delete()
+                .addOnSuccessListener(this, aVoid -> finish())
+                .addOnFailureListener(this, e ->
+                        Toast.makeText(this, "Failed to cancel appointment.", Toast.LENGTH_SHORT).show());
     }
 }

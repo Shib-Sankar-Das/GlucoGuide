@@ -152,7 +152,6 @@
 # must survive obfuscation or the mapping silently breaks in the release APK.
 -keep class com.faltenreich.diaguard.Medicine { *; }
 -keep class com.faltenreich.diaguard.Order { *; }
--keep class com.faltenreich.diaguard.Cart { *; }
 -keep class com.faltenreich.diaguard.AppointmentModel { *; }
 -keep class com.faltenreich.diaguard.PackageModel { *; }
 -keep class com.faltenreich.diaguard.DoctorModle { *; }

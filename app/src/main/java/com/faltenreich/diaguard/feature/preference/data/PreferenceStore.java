@@ -168,7 +168,7 @@ public class PreferenceStore {
     }
 
     public int[] getExtrema(Category category) {
-        int resourceIdExtrema = getContext().getResources().getIdentifier(category.name().toLowerCase() + "_extrema", "array", getContext().getPackageName());
+        int resourceIdExtrema = getContext().getResources().getIdentifier(category.name().toLowerCase(Locale.ROOT) + "_extrema", "array", getContext().getPackageName());
         if (resourceIdExtrema == 0) {
             throw new Resources.NotFoundException("Resource \"category_extrema\" not found: IntArray with event value extrema");
         }
@@ -353,14 +353,14 @@ public class PreferenceStore {
 
     public int getMonthResourceId(DateTime daytime) {
         int monthOfYear = daytime.monthOfYear().get();
-        String identifier = String.format(Locale.getDefault(), "bg_month_%d", monthOfYear - 1);
+        String identifier = String.format(Locale.ROOT, "bg_month_%d", monthOfYear - 1);
         return getContext().getResources().getIdentifier(identifier,
             "drawable", getContext().getPackageName());
     }
 
     public int getMonthSmallResourceId(DateTime daytime) {
         int monthOfYear = daytime.monthOfYear().get();
-        String identifier = String.format(Locale.getDefault(), "bg_month_%d_small", monthOfYear - 1);
+        String identifier = String.format(Locale.ROOT, "bg_month_%d_small", monthOfYear - 1);
         return getContext().getResources().getIdentifier(identifier,
             "drawable", getContext().getPackageName());
     }
@@ -431,7 +431,7 @@ public class PreferenceStore {
     // UNITS
 
     private String[] getUnitsNames(Category category) {
-        String categoryName = category.name().toLowerCase();
+        String categoryName = category.name().toLowerCase(Locale.ROOT);
         int resourceIdUnits = getContext().getResources().getIdentifier(categoryName +
             "_units", "array", getContext().getPackageName());
         return getContext().getResources().getStringArray(resourceIdUnits);
@@ -439,12 +439,12 @@ public class PreferenceStore {
 
     public String getUnitName(Category category) {
         String sharedPref = sharedPreferences.
-            getString("unit_" + category.name().toLowerCase(), "1");
+            getString("unit_" + category.name().toLowerCase(Locale.ROOT), "1");
         return getUnitsNames(category)[Arrays.asList(getUnitsValues(category)).indexOf(sharedPref)];
     }
 
     private String[] getUnitsAcronyms(Category category) {
-        String categoryName = category.name().toLowerCase();
+        String categoryName = category.name().toLowerCase(Locale.ROOT);
         int resourceIdUnits = getContext().getResources().getIdentifier(categoryName +
             "_units_acronyms", "array", getContext().getPackageName());
         if (resourceIdUnits == 0)
@@ -459,7 +459,7 @@ public class PreferenceStore {
             return getUnitName(category);
         else {
             String sharedPref = sharedPreferences.
-                getString("unit_" + category.name().toLowerCase(), "1");
+                getString("unit_" + category.name().toLowerCase(Locale.ROOT), "1");
             int indexOfAcronym = Arrays.asList(getUnitsValues(category)).indexOf(sharedPref);
             if (indexOfAcronym < acronyms.length) {
                 return acronyms[indexOfAcronym];
@@ -480,12 +480,12 @@ public class PreferenceStore {
     }
 
     private String[] getUnitsValues(Category category) {
-        String categoryName = category.name().toLowerCase();
+        String categoryName = category.name().toLowerCase(Locale.ROOT);
         return getUnitsValues(categoryName);
     }
 
     private float getUnitValue(Category category) {
-        String sharedPref = sharedPreferences.getString("unit_" + category.name().toLowerCase(), "1");
+        String sharedPref = sharedPreferences.getString("unit_" + category.name().toLowerCase(Locale.ROOT), "1");
         String value = getUnitsValues(category)[Arrays.asList(getUnitsValues(category)).indexOf(sharedPref)];
         return FloatUtils.parseNumber(value);
     }

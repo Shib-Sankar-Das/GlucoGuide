@@ -33,6 +33,8 @@ public class NutritionActivity extends AppCompatActivity {
 
         this.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
 
+        findViewById(R.id.user).setOnClickListener(v -> finish());
+
         food = findViewById(R.id.homecard3);
 
         food.setOnClickListener(v -> {

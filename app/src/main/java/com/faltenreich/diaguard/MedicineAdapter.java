@@ -1,7 +1,6 @@
 // MedicineAdapter.java
 package com.faltenreich.diaguard;
 
-import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,7 +10,6 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.bumptech.glide.Glide;
 
 import java.util.List;
 
@@ -68,7 +66,7 @@ public class MedicineAdapter extends RecyclerView.Adapter<MedicineAdapter.Medici
         }
 
         public void bind(Medicine medicine, OnMedicineClickListener listener) {
-            Glide.with(itemView.getContext()).load(medicine.getImagePath()).into(medicineImage);
+            CatalogueImage.load(medicineImage, medicine.getImagePath(), R.drawable.medicine_1);
             medicineName.setText(medicine.getName());
             medicinePrice.setText("Price: " + medicine.getPrice());
             medicineAvailability.setText("Available: " + medicine.getAvailableUnits());

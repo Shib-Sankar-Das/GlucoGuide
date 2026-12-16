@@ -1,0 +1,10 @@
+rules_version = '2';
+
+// The app never uploads files. Catalogue images are readable by signed-in users.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /medicines/{image} {
+      allow get: if request.auth != null;
+    }
+  }
+}

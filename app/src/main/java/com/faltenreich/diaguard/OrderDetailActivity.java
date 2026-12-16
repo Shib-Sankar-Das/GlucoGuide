@@ -1,24 +1,16 @@
-// app/src/main/java/com/faltenreich/diaguard/OrderDetailActivity.java
 package com.faltenreich.diaguard;
 
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
-import android.widget.Button;
-import android.widget.ImageView;
+import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import androidx.appcompat.app.AppCompatActivity;
-import com.bumptech.glide.Glide;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.firestore.FirebaseFirestore;
 
 public class OrderDetailActivity extends AppCompatActivity {
 
-    private ImageView medicineImage;
-    private TextView medicineName, medicineDescription, medicinePrice, address, dateTime, paymentMethod, orderId;
-    private Button cancelButton;
-    private FirebaseFirestore firestore;
-    private String orderIdValue;
+    private View cancelButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,68 +19,69 @@ public class OrderDetailActivity extends AppCompatActivity {
 
         this.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
 
-        medicineImage = findViewById(R.id.medicine_image);
-        medicineName = findViewById(R.id.medicine_name);
-        medicineDescription = findViewById(R.id.medicine_description);
-        medicinePrice = findViewById(R.id.medicine_price);
-        address = findViewById(R.id.address);
-        dateTime = findViewById(R.id.date_time);
-        paymentMethod = findViewById(R.id.payment_method);
-        orderId = findViewById(R.id.order_id);
         cancelButton = findViewById(R.id.cancel_button);
+        cancelButton.setVisibility(View.GONE);
 
-        firestore = FirebaseFirestore.getInstance();
-
-        // Get orderId from intent
-        orderIdValue = getIntent().getStringExtra("orderId");
-
-        if (orderIdValue != null) {
-            loadOrderDetails(orderIdValue);
+        String orderId = getIntent().getStringExtra("orderId");
+        if (orderId != null) {
+            loadOrderDetails(orderId, getIntent().getStringExtra("medicineName"));
         } else {
-            Toast.makeText(this, "Order ID is missing.", Toast.LENGTH_SHORT).show();
-            finish();
+            close("Order ID is missing.");
         }
-
-        cancelButton.setOnClickListener(v -> cancelOrder());
     }
 
-    private void loadOrderDetails(String orderId) {
-        firestore.collection("USERS").document(FirebaseAuth.getInstance().getCurrentUser().getUid())
-                .collection("ORDERS").document(orderId).get()
-                .addOnSuccessListener(documentSnapshot -> {
-                    if (documentSnapshot.exists()) {
-                        Order order = documentSnapshot.toObject(Order.class);
-                        if (order != null) {
-                            Medicine medicine = order.getCartList().get(0); // Assuming one medicine per order for simplicity
-                            Glide.with(this).load(medicine.getImagePath()).into(medicineImage);
-                            medicineName.setText(medicine.getName());
-                            medicineDescription.setText(medicine.getDescription());
-                            medicinePrice.setText(String.valueOf(medicine.getPrice()));
-                            address.setText(order.getAddress());
-                            dateTime.setText(order.getDateTime());
-                            paymentMethod.setText(order.getPaymentMethod());
-                            this.orderId.setText(order.getOrderId());
+    private void loadOrderDetails(String orderId, String medicineName) {
+        DbQuery.userCollection("ORDERS").document(orderId).get()
+                .addOnSuccessListener(this, document -> {
+                    Order order = document.toObject(Order.class);
+                    if (order != null && order.getCartList() != null) {
+                        order.setOrderId(orderId);
+                        for (Medicine medicine : order.getCartList()) {
+                            if (medicine.getName().equals(medicineName)) {
+                                show(order, medicine);
+                                return;
+                            }
                         }
-                    } else {
-                        Toast.makeText(this, "Order not found.", Toast.LENGTH_SHORT).show();
-                        finish();
                     }
+                    close("Order not found.");
                 })
-                .addOnFailureListener(e -> {
-                    Toast.makeText(this, "Failed to load order details.", Toast.LENGTH_SHORT).show();
-                    finish();
-                });
+                .addOnFailureListener(this, e -> close("Failed to load order details."));
     }
 
-    private void cancelOrder() {
-        firestore.collection("USERS").document(FirebaseAuth.getInstance().getCurrentUser().getUid())
-                .collection("ORDERS").document(orderIdValue).delete()
-                .addOnSuccessListener(aVoid -> {
-                    Toast.makeText(OrderDetailActivity.this, "Order cancelled successfully.", Toast.LENGTH_SHORT).show();
-                    finish();
-                })
-                .addOnFailureListener(e -> {
-                    Toast.makeText(OrderDetailActivity.this, "Failed to cancel order.", Toast.LENGTH_SHORT).show();
-                });
+    private void show(Order order, Medicine medicine) {
+        CatalogueImage.load(findViewById(R.id.medicine_image), medicine.getImagePath(), R.drawable.medicine_1);
+        setText(R.id.medicine_name, medicine.getName());
+        setText(R.id.medicine_description, medicine.getDescription());
+        setText(R.id.medicine_price, String.valueOf(medicine.getPrice()));
+        setText(R.id.address, order.getAddress());
+        setText(R.id.date_time, order.getDateTime());
+        setText(R.id.payment_method, order.getPaymentMethod());
+        setText(R.id.order_id, order.getOrderId());
+        cancelButton.setVisibility(order.isDelivered() ? View.GONE : View.VISIBLE);
+        cancelButton.setOnClickListener(v -> cancel(order, medicine));
+    }
+
+    private void setText(int viewId, String text) {
+        ((TextView) findViewById(viewId)).setText(text);
+    }
+
+    /** Cancels the medicine on this screen. Others from the same order are kept. */
+    private void cancel(Order order, Medicine medicine) {
+        DbQuery.cancelOrderItem(order, medicine.getName(), new MyCompleteListener() {
+            @Override
+            void onSuccess() {
+                close("Order cancelled successfully.");
+            }
+
+            @Override
+            void onFailure() {
+                Toast.makeText(OrderDetailActivity.this, "Failed to cancel order.", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void close(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+        finish();
     }
 }

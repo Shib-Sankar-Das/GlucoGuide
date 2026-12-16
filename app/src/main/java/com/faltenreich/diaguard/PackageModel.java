@@ -9,6 +9,7 @@ public class PackageModel implements Serializable {
     private String description;
     private String prerequisites;
     private String image;
+    private String packageId;
 
     public PackageModel() {
         // Default constructor required for calls to DataSnapshot.getValue(PackageModel.class)
@@ -60,5 +61,13 @@ public class PackageModel implements Serializable {
 
     public void setImage(String image) {
         this.image = image;
+    }
+
+    public String getPackageId() {
+        return packageId;
+    }
+
+    public void setPackageId(String packageId) {
+        this.packageId = packageId;
     }
 }

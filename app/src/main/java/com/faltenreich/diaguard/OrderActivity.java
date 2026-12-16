@@ -1,62 +1,82 @@
 package com.faltenreich.diaguard;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Toast;
+
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.QueryDocumentSnapshot;
+
+import com.google.firebase.firestore.DocumentSnapshot;
+
 import java.util.ArrayList;
 import java.util.List;
 
-public class OrderActivity extends AppCompatActivity {
+public class OrderActivity extends AppCompatActivity implements OrderAdapter.Listener {
 
-    private RecyclerView orderRecyclerView;
-    private OrderAdapter orderAdapter;
-    private List<Medicine> medicineList = new ArrayList<>();
-    private FirebaseFirestore firestore;
-    private FirebaseAuth auth;
+    private final List<OrderAdapter.Item> items = new ArrayList<>();
+    private final OrderAdapter orderAdapter = new OrderAdapter(items, this);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_order);
 
-        orderRecyclerView = findViewById(R.id.order_recycler_view);
+        RecyclerView orderRecyclerView = findViewById(R.id.order_recycler_view);
         orderRecyclerView.setLayoutManager(new LinearLayoutManager(this));
+        orderRecyclerView.setAdapter(orderAdapter);
+    }
 
-        firestore = FirebaseFirestore.getInstance();
-        auth = FirebaseAuth.getInstance();
-
+    @Override
+    protected void onResume() {
+        super.onResume();
         loadOrders();
     }
 
     private void loadOrders() {
-        firestore.collection("USERS").document(auth.getCurrentUser().getUid())
-                .collection("ORDERS").get()
-                .addOnSuccessListener(queryDocumentSnapshots -> {
-                    if (!queryDocumentSnapshots.isEmpty()) {
-                        medicineList.clear();
-                        for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
-                            Order order = document.toObject(Order.class);
-                            if (order.getCartList() != null) {
-                                medicineList.addAll(order.getCartList());
-                                orderAdapter = new OrderAdapter(medicineList, order.getOrderId(), order.getDateTime()); // Pass orderId and dateTime to OrderAdapter
-                                orderRecyclerView.setAdapter(orderAdapter);
-                            }
+        DbQuery.userCollection("ORDERS").get()
+                .addOnSuccessListener(this, result -> {
+                    items.clear();
+                    for (DocumentSnapshot document : result) {
+                        Order order = document.toObject(Order.class);
+                        if (order == null || order.getCartList() == null) {
+                            continue;
                         }
-                    } else {
-                        medicineList.clear();
-                        if (orderAdapter != null) {
-                            orderAdapter.notifyDataSetChanged();
+                        order.setOrderId(document.getId());
+                        for (Medicine medicine : order.getCartList()) {
+                            items.add(new OrderAdapter.Item(order, medicine));
                         }
-                        Toast.makeText(OrderActivity.this, "No orders found.", Toast.LENGTH_SHORT).show();
+                    }
+                    orderAdapter.notifyDataSetChanged();
+                    if (items.isEmpty()) {
+                        Toast.makeText(this, "No orders found.", Toast.LENGTH_SHORT).show();
                     }
                 })
-                .addOnFailureListener(e -> {
-                    Toast.makeText(OrderActivity.this, "Failed to load orders.", Toast.LENGTH_SHORT).show();
-                });
+                .addOnFailureListener(this, e ->
+                        Toast.makeText(this, "Failed to load orders.", Toast.LENGTH_SHORT).show());
+    }
+
+    @Override
+    public void onOpen(OrderAdapter.Item item) {
+        Intent intent = new Intent(this, OrderDetailActivity.class);
+        intent.putExtra("medicineName", item.medicine.getName());
+        intent.putExtra("orderId", item.order.getOrderId());
+        startActivity(intent);
+    }
+
+    @Override
+    public void onCancel(OrderAdapter.Item item) {
+        DbQuery.cancelOrderItem(item.order, item.medicine.getName(), new MyCompleteListener() {
+            @Override
+            void onSuccess() {
+                loadOrders();
+            }
+
+            @Override
+            void onFailure() {
+                Toast.makeText(OrderActivity.this, "Failed to cancel order.", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 }

@@ -4,7 +4,6 @@ import android.app.Dialog;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -16,7 +15,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.android.volley.NetworkResponse;
+import com.faltenreich.diaguard.shared.security.InputValidator;
+import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
@@ -24,7 +24,6 @@ import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
 
-import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.HashMap;
@@ -35,10 +34,11 @@ public class PradictorActivity extends AppCompatActivity {
     private EditText pregnancies, skinThickness, dpf, glucose, insulin, age, bloodPressure, bmi;
     private View predictB;
     private String pregnanciesStr, skinThicknessStr, dpfStr, glucoseStr, insulinStr, ageStr, bloodPressureStr, bmiStr;
-    private int pregnanciesVal, skinThicknessVal, glucoseVal, insulinVal, ageVal, bloodPressureVal;
-    private float bmiVal, dpfVal;
-    private String url = "https://diabetesprediction-84qe.onrender.com/predict";
+    // The free hosting plan of the service takes more than a minute to start after a break
+    private static final int TIMEOUT_IN_MILLIS = 120_000;
+    private static final String URL = "https://diabetesprediction-84qe.onrender.com/predict";
     private Dialog progressDialog;
+    private RequestQueue requestQueue;
     private TextView dialogText;
 
     @Override
@@ -67,11 +67,14 @@ public class PradictorActivity extends AppCompatActivity {
 
         progressDialog = new Dialog(PradictorActivity.this);
         progressDialog.setContentView(R.layout.dialog_progress);
-        progressDialog.setCancelable(false);
+        progressDialog.setCanceledOnTouchOutside(false);
+        progressDialog.setOnCancelListener(dialog -> requestQueue.cancelAll(this));
         progressDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
 
         dialogText = progressDialog.findViewById(R.id.dialog_text);
-        dialogText.setText("Predicting...");
+        dialogText.setText("Predicting...\nThis can take up to two minutes");
+
+        requestQueue = Volley.newRequestQueue(this);
 
         predictB.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -83,88 +86,39 @@ public class PradictorActivity extends AppCompatActivity {
         });
     }
 
+    @Override
+    protected void onDestroy() {
+        requestQueue.cancelAll(this);
+        progressDialog.dismiss();
+        super.onDestroy();
+    }
+
     private boolean validateData() {
-        pregnanciesStr = pregnancies.getText().toString();
-        skinThicknessStr = skinThickness.getText().toString();
-        dpfStr = dpf.getText().toString();
-        glucoseStr = glucose.getText().toString();
-        insulinStr = insulin.getText().toString();
-        ageStr = age.getText().toString();
-        bloodPressureStr = bloodPressure.getText().toString();
-        bmiStr = bmi.getText().toString();
+        pregnanciesStr = read(pregnancies, 0, 20);
+        skinThicknessStr = read(skinThickness, 1, 110);
+        dpfStr = read(dpf, 0.01f, 3);
+        glucoseStr = read(glucose, 20, 600);
+        insulinStr = read(insulin, 1, 1000);
+        ageStr = read(age, 1, 120);
+        bloodPressureStr = read(bloodPressure, 20, 250);
+        bmiStr = read(bmi, 10, 100);
 
-        if (pregnanciesStr.isEmpty()) {
-            pregnancies.setError("Enter a valid number");
-            return false;
-        }
-        if (skinThicknessStr.isEmpty()) {
-            skinThickness.setError("Enter a valid number");
-            return false;
-        }
-        if (dpfStr.isEmpty()) {
-            dpf.setError("Enter a valid number");
-            return false;
-        }
-        if (glucoseStr.isEmpty()) {
-            glucose.setError("Enter a valid number");
-            return false;
-        }
-        if (insulinStr.isEmpty()) {
-            insulin.setError("Enter a valid number");
-            return false;
-        }
-        if (ageStr.isEmpty()) {
-            age.setError("Enter a valid number");
-            return false;
-        }
-        if (bloodPressureStr.isEmpty()) {
-            bloodPressure.setError("Enter a valid number");
-            return false;
-        }
-        if (bmiStr.isEmpty()) {
-            bmi.setError("Enter a valid number");
-            return false;
-        }
+        return pregnanciesStr != null && skinThicknessStr != null && dpfStr != null && glucoseStr != null
+                && insulinStr != null && ageStr != null && bloodPressureStr != null && bmiStr != null;
+    }
 
-        pregnanciesVal = Integer.parseInt(pregnanciesStr);
-        skinThicknessVal = Integer.parseInt(skinThicknessStr);
-        glucoseVal = Integer.parseInt(glucoseStr);
-        insulinVal = Integer.parseInt(insulinStr);
-        ageVal = Integer.parseInt(ageStr);
-        bloodPressureVal = Integer.parseInt(bloodPressureStr);
-        bmiVal = Float.parseFloat(bmiStr);
-        dpfVal = Float.parseFloat(dpfStr);
+    /** Returns the entered number, or null after marking an input that is not a plausible value. */
+    private static String read(EditText input, float min, float max) {
+        Float value = InputValidator.parseInRange(input.getText().toString(), min, max);
+        if (value == null) {
+            input.setError("Enter a number between " + format(min) + " and " + format(max));
+            return null;
+        }
+        return format(value);
+    }
 
-        if (skinThicknessVal == 0) {
-            skinThickness.setError("Enter a valid number");
-            return false;
-        }
-        if (glucoseVal == 0) {
-            glucose.setError("Enter a valid number");
-            return false;
-        }
-        if (insulinVal == 0) {
-            insulin.setError("Enter a valid number");
-            return false;
-        }
-        if (ageVal == 0) {
-            age.setError("Enter a valid number");
-            return false;
-        }
-        if (bloodPressureVal == 0) {
-            bloodPressure.setError("Enter a valid number");
-            return false;
-        }
-        if (bmiVal == 0) {
-            bmi.setError("Enter a valid number");
-            return false;
-        }
-        if (dpfVal == 0) {
-            dpf.setError("Enter a valid number");
-            return false;
-        }
-
-        return true;
+    private static String format(float value) {
+        return value == (int) value ? String.valueOf((int) value) : String.valueOf(value);
     }
 
     private void predict() {
@@ -182,48 +136,36 @@ public class PradictorActivity extends AppCompatActivity {
 
         JSONObject jsonParams = new JSONObject(params);
 
-        JsonObjectRequest jsonObjectRequest = new JsonObjectRequest(Request.Method.POST, url, jsonParams,
+        JsonObjectRequest jsonObjectRequest = new JsonObjectRequest(Request.Method.POST, URL, jsonParams,
                 new Response.Listener<JSONObject>() {
                     @Override
                     public void onResponse(JSONObject response) {
-                        try {
-                            String outcome = response.getString("Diabetic");
-
-                            Toast.makeText(PradictorActivity.this, "Output" + outcome, Toast.LENGTH_LONG).show();
-                            progressDialog.dismiss();
-
-                            Intent intent = new Intent(PradictorActivity.this, PredctionResult.class);
-                            intent.putExtra("outcome", outcome);
-                            intent.putExtra("age", ageStr);
-                            intent.putExtra("bmi", bmiStr);
-                            intent.putExtra("bloodPressure", bloodPressureStr);
-                            intent.putExtra("diabetesPedigreeFunction", dpfStr);
-                            intent.putExtra("glucose", glucoseStr);
-                            intent.putExtra("insulin", insulinStr);
-                            intent.putExtra("pregnancies", pregnanciesStr);
-                            intent.putExtra("skinThickness", skinThicknessStr);
-
-                            startActivity(intent);
-                        } catch (JSONException e) {
-                            progressDialog.dismiss();
-                            Toast.makeText(PradictorActivity.this, "JSON parsing error", Toast.LENGTH_LONG).show();
+                        progressDialog.dismiss();
+                        String outcome = response.optString("Diabetic");
+                        if (!outcome.equals("0") && !outcome.equals("1")) {
+                            showError();
+                            return;
                         }
+
+                        Intent intent = new Intent(PradictorActivity.this, PredctionResult.class);
+                        intent.putExtra("outcome", outcome);
+                        intent.putExtra("age", ageStr);
+                        intent.putExtra("bmi", bmiStr);
+                        intent.putExtra("bloodPressure", bloodPressureStr);
+                        intent.putExtra("diabetesPedigreeFunction", dpfStr);
+                        intent.putExtra("glucose", glucoseStr);
+                        intent.putExtra("insulin", insulinStr);
+                        intent.putExtra("pregnancies", pregnanciesStr);
+                        intent.putExtra("skinThickness", skinThicknessStr);
+
+                        startActivity(intent);
                     }
                 },
                 new Response.ErrorListener() {
                     @Override
                     public void onErrorResponse(VolleyError volleyError) {
                         progressDialog.dismiss();
-                        NetworkResponse networkResponse = volleyError.networkResponse;
-                        if (networkResponse != null) {
-                            int statusCode = networkResponse.statusCode;
-                            String errorMsg = new String(networkResponse.data);
-                            Toast.makeText(PradictorActivity.this, "Error: " + statusCode + " -> " + errorMsg, Toast.LENGTH_LONG).show();
-                            Log.e("VolleyError", "Error: " + statusCode + " -> " + errorMsg);
-                        } else {
-                            Toast.makeText(PradictorActivity.this, "Network error: " + volleyError.getMessage(), Toast.LENGTH_LONG).show();
-                            Log.e("VolleyError", "Network error", volleyError);
-                        }
+                        showError();
                     }
                 }) {
             @Override
@@ -234,7 +176,12 @@ public class PradictorActivity extends AppCompatActivity {
             }
         };
 
-        RequestQueue requestQueue = Volley.newRequestQueue(PradictorActivity.this);
+        jsonObjectRequest.setRetryPolicy(new DefaultRetryPolicy(TIMEOUT_IN_MILLIS, 0, 1));
+        jsonObjectRequest.setTag(this);
         requestQueue.add(jsonObjectRequest);
+    }
+
+    private void showError() {
+        Toast.makeText(this, "The prediction is currently unavailable. Please try again later.", Toast.LENGTH_LONG).show();
     }
 }

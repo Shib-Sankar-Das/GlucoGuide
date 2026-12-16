@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -79,11 +80,12 @@ public class LabPackagesActivity extends AppCompatActivity {
                     if (task.isSuccessful()) {
                         for (QueryDocumentSnapshot document : task.getResult()) {
                             PackageModel packageModel = document.toObject(PackageModel.class);
+                            packageModel.setPackageId(document.getId());
                             packageList.add(packageModel);
                         }
                         packageAdapter.notifyDataSetChanged();
                     } else {
-                        Log.w("LabPackagesActivity", "Error getting documents.", task.getException());
+                        Toast.makeText(this, "Failed to load packages.", Toast.LENGTH_SHORT).show();
                     }
                 });
     }

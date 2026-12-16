@@ -2,6 +2,7 @@ package com.faltenreich.diaguard.feature.navigation;
 
 import android.animation.ObjectAnimator;
 import android.annotation.SuppressLint;
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -23,7 +24,9 @@ import androidx.fragment.app.FragmentTransaction;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 
+import com.faltenreich.diaguard.HomeScreenActivity;
 import com.faltenreich.diaguard.R;
+import com.faltenreich.diaguard.Session;
 import com.faltenreich.diaguard.databinding.ActivityMainBinding;
 import com.faltenreich.diaguard.feature.calculator.CalculatorFragment;
 import com.faltenreich.diaguard.feature.changelog.ChangelogFragment;
@@ -41,6 +44,7 @@ import com.faltenreich.diaguard.feature.statistic.StatisticFragment;
 import com.faltenreich.diaguard.feature.timeline.TimelineFragment;
 import com.faltenreich.diaguard.shared.Helper;
 import com.faltenreich.diaguard.shared.SystemUtils;
+import com.faltenreich.diaguard.shared.security.DiaryAccess;
 import com.faltenreich.diaguard.shared.view.ViewUtils;
 import com.faltenreich.diaguard.shared.view.activity.BaseActivity;
 import com.faltenreich.diaguard.shared.view.search.SearchView;
@@ -87,6 +91,9 @@ public class MainActivity
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!checkAccess()) {
+            return;
+        }
         PreferenceStore.getInstance().setDefaultValues(this);
         bindView();
         initLayout();
@@ -96,6 +103,22 @@ public class MainActivity
         }
 
         checkChangelog();
+    }
+
+    /** Shortcuts and notifications open this screen directly, so it cannot rely on the login. */
+    private boolean checkAccess() {
+        switch (DiaryAccess.check(this)) {
+            case GRANTED:
+                return true;
+            case SIGNED_OUT:
+                Session.openLogin(this, null);
+                return false;
+            default:
+                startActivity(new Intent(this, HomeScreenActivity.class)
+                    .putExtra(HomeScreenActivity.EXTRA_DIARY_LOCKED, true));
+                finish();
+                return false;
+        }
     }
 
     @Override

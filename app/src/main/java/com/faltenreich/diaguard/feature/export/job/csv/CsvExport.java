@@ -12,6 +12,7 @@ import com.faltenreich.diaguard.shared.data.database.DatabaseHelper;
 import com.faltenreich.diaguard.shared.data.database.dao.EntryDao;
 import com.faltenreich.diaguard.shared.data.database.dao.EntryTagDao;
 import com.faltenreich.diaguard.shared.data.database.dao.FoodDao;
+import com.faltenreich.diaguard.shared.data.database.dao.FoodEatenDao;
 import com.faltenreich.diaguard.shared.data.database.dao.TagDao;
 import com.faltenreich.diaguard.shared.data.database.entity.Category;
 import com.faltenreich.diaguard.shared.data.database.entity.Entry;
@@ -21,6 +22,7 @@ import com.faltenreich.diaguard.shared.data.database.entity.FoodEaten;
 import com.faltenreich.diaguard.shared.data.database.entity.Meal;
 import com.faltenreich.diaguard.shared.data.database.entity.Measurement;
 import com.faltenreich.diaguard.shared.data.database.entity.Tag;
+import com.faltenreich.diaguard.shared.security.CsvSanitizer;
 import com.opencsv.CSVWriterBuilder;
 import com.opencsv.ICSVWriter;
 
@@ -33,7 +35,9 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 
 public class CsvExport extends AsyncTask<Void, String, File> {
@@ -77,8 +81,17 @@ public class CsvExport extends AsyncTask<Void, String, File> {
                     writer.writeNext(ArrayUtils.add(tag.getValuesForBackup(), 0, tag.getKeyForBackup()));
                 }
 
-                List<Food> foods = FoodDao.getInstance().getAllFromUser();
-                for (Food food : foods) {
+                Map<Long, Food> foods = new LinkedHashMap<>();
+                for (Food food : FoodDao.getInstance().getAllFromUser()) {
+                    foods.put(food.getId(), food);
+                }
+                // Meals may also contain food from the online database or of another language
+                for (FoodEaten foodEaten : FoodEatenDao.getInstance().getAll()) {
+                    if (foodEaten.getFood() != null) {
+                        foods.put(foodEaten.getFood().getId(), foodEaten.getFood());
+                    }
+                }
+                for (Food food : foods.values()) {
                     writer.writeNext(ArrayUtils.add(food.getValuesForBackup(), 0, food.getKeyForBackup()));
                 }
             }
@@ -106,7 +119,7 @@ public class CsvExport extends AsyncTask<Void, String, File> {
                     if (config.exportNotes() && !StringUtils.isBlank(entry.getNote())) {
                         writer.writeNext(new String[] {
                             config.getContext().getString(R.string.note),
-                            entry.getNote()
+                            CsvSanitizer.escape(entry.getNote())
                         });
                     }
                     if (config.exportTags()) {
@@ -120,7 +133,7 @@ public class CsvExport extends AsyncTask<Void, String, File> {
                         if (!tags.isEmpty()) {
                             writer.writeNext(new String[]{
                                 config.getContext().getString(R.string.tags),
-                                StringUtils.join(tags, ", ")
+                                CsvSanitizer.escape(StringUtils.join(tags, ", "))
                             });
                         }
                     }
@@ -132,7 +145,7 @@ public class CsvExport extends AsyncTask<Void, String, File> {
                 for (Measurement measurement : measurements) {
                     writer.writeNext(isBackup
                         ? ArrayUtils.add(measurement.getValuesForBackup(), 0, measurement.getKeyForBackup())
-                        : measurement.getValuesForExport(config.getContext())
+                        : CsvSanitizer.escape(measurement.getValuesForExport(config.getContext()))
                     );
 
                     if (isBackup && measurement instanceof Meal) {

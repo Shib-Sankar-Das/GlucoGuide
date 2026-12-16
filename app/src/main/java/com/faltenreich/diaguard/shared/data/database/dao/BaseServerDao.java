@@ -4,6 +4,8 @@ import android.util.Log;
 
 import com.faltenreich.diaguard.shared.data.database.entity.BaseServerEntity;
 
+import com.j256.ormlite.stmt.SelectArg;
+
 import org.joda.time.DateTime;
 
 import java.sql.SQLException;
@@ -22,7 +24,7 @@ class BaseServerDao <T extends BaseServerEntity> extends BaseDao<T> {
 
     T getByServerId(String serverId) {
         try {
-            return getQueryBuilder().where().eq(BaseServerEntity.Column.SERVER_ID, serverId).queryForFirst();
+            return getQueryBuilder().where().eq(BaseServerEntity.Column.SERVER_ID, new SelectArg(serverId)).queryForFirst();
         } catch (SQLException exception) {
             Log.e(TAG, exception.getMessage());
             return null;

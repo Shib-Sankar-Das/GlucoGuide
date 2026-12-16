@@ -1,15 +1,13 @@
 package com.faltenreich.diaguard;
 
-import android.annotation.SuppressLint;
-import android.content.Intent;
 import android.content.pm.ActivityInfo;
-import android.content.res.Resources;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -18,14 +16,15 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.faltenreich.diaguard.feature.navigation.MainActivity;
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.auth.FirebaseAuthInvalidUserException;
+import com.google.firebase.auth.FirebaseUser;
 
 public class SplashActivity extends AppCompatActivity {
 
     private TextView App_name;
     private FirebaseAuth mAuth1;
+    private final Handler handler = new Handler(Looper.getMainLooper());
 
 
     @Override
@@ -50,77 +49,31 @@ public class SplashActivity extends AppCompatActivity {
 
         mAuth1 = FirebaseAuth.getInstance();
 
-        DbQuery.g_firestore = FirebaseFirestore.getInstance();
+        handler.postDelayed(this::checkSession, 3000);
+    }
 
-        new Thread(){
+    @Override
+    protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        super.onDestroy();
+    }
 
-            @Override
-            public void run()
-            {
-                try {
-                    sleep(3000);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
-
-                if(mAuth1.getCurrentUser() != null)
-                {
-                    if(mAuth1.getCurrentUser().isEmailVerified())
-                    {
-
-                        DbQuery.loadTestData(new MyCompleteListener() {
-                            @Override
-                            public void onSuccess() {
-
-                                DbQuery.loadUserData(new MyCompleteListener() {
-                                    @Override
-                                    public void onSuccess() {
-
-                                        Intent intent = new Intent(SplashActivity.this, HomeScreenActivity.class);
-                                        intent.putExtra("Email",User.getEmail());
-                                        intent.putExtra("Name",User.getName());
-                                        startActivity(intent);
-                                        SplashActivity.this.finish();
-                                    }
-
-                                    @Override
-                                    public void onFailure() {
-                                        // Failed to load user data
-                                        Toast.makeText(getApplicationContext(), "Failed to load user data", Toast.LENGTH_SHORT).show();
-                                    }
-                                });
-
-                            }
-
-                            @Override
-                            public void onFailure() {
-                                Toast.makeText(SplashActivity.this, "Something went wrong", Toast.LENGTH_SHORT).show();
-                            }
-                        });
-
-
-
-
-                    }
-                    else
-                    {
-                        Intent intent = new Intent(SplashActivity.this, LoginPage.class);
-                        intent.putExtra("text","Please verify your email address");
-                        startActivity(intent);
-                        SplashActivity.this.finish();
-                    }
-                }
-                else
-                {
-                    Intent intent = new Intent(SplashActivity.this, LoginPage.class);
-                    //intent.putExtra("text","Welcome to GlucoGuide");
-                    startActivity(intent);
-                    SplashActivity.this.finish();
-                }
-
-
+    private void checkSession()
+    {
+        FirebaseUser user = mAuth1.getCurrentUser();
+        if (user == null) {
+            Session.openLogin(this, null);
+            return;
+        }
+        // Detects accounts that have been disabled or deleted. Being offline is fine.
+        user.reload().addOnCompleteListener(this, task -> {
+            if (task.getException() instanceof FirebaseAuthInvalidUserException) {
+                Session.signOut(this);
+            } else if (Session.isSignedIn()) {
+                Session.openHome(this, () -> { });
+            } else {
+                Session.openLogin(this, "Please verify your email address");
             }
-
-        }.start();
+        });
     }
 }

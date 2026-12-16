@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -38,6 +39,21 @@ public class LabTestActivity extends AppCompatActivity {
 
         TestAdapter adapter = new TestAdapter(DbQuery.g_testList);
         testview.setAdapter(adapter);
+
+        // Missing if the app was started without a connection
+        if (DbQuery.g_testList.isEmpty()) {
+            DbQuery.loadTestData(new MyCompleteListener() {
+                @Override
+                void onSuccess() {
+                    adapter.notifyDataSetChanged();
+                }
+
+                @Override
+                void onFailure() {
+                    Toast.makeText(LabTestActivity.this, "Failed to load labs.", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
 
         adapter.setOnItemClickListener(new TestAdapter.OnItemClickListener() {
             @Override

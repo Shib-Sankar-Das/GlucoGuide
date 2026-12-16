@@ -9,6 +9,7 @@ import com.faltenreich.diaguard.feature.preference.data.PreferenceStore;
 import com.faltenreich.diaguard.shared.data.database.Database;
 import com.faltenreich.diaguard.shared.data.database.importing.Import;
 import com.faltenreich.diaguard.shared.data.database.migration.Migrator;
+import com.faltenreich.diaguard.shared.networking.FirebaseEmulators;
 import com.faltenreich.diaguard.shared.security.SecurityGuard;
 import com.faltenreich.diaguard.shared.view.image.ImageLoader;
 import com.faltenreich.diaguard.shared.view.image.PicassoLoader;
@@ -34,6 +35,8 @@ public class DiaguardApplication extends Application {
 
     private void init() {
         context = getApplicationContext();
+        FirebaseEmulators.connectAuth();
+        FirebaseEmulators.connectFirestore();
         PreferenceStore.getInstance().init(this);
         Database.getInstance().init(this);
         new Import(this).importDataIfNeeded();

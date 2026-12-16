@@ -1,14 +1,13 @@
 package com.faltenreich.diaguard;
 
 import android.Manifest;
-import android.annotation.SuppressLint;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.provider.MediaStore;
-import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
@@ -20,11 +19,16 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 import okhttp3.Call;
 import okhttp3.Callback;
@@ -38,9 +42,9 @@ import okhttp3.Response;
 public class FoodScannetActivity extends AppCompatActivity {
     private static final int REQUEST_IMAGE_CAPTURE = 1;
     private static final int CAMERA_PERMISSION_CODE = 100;
-    private static final String API_URL = "https://vision.foodvisor.io/api/1.0/en/analysis/";
-    private static final String API_KEY = BuildConfig.FOODVISOR_API_KEY;
+    private static final long MAX_RESPONSE_BYTES = 1024 * 1024;
 
+    private final OkHttpClient client = new OkHttpClient.Builder().callTimeout(60, TimeUnit.SECONDS).build();
     private TextView resultTextView;
     private ImageView capturedImageView;
     private Button captureButton;
@@ -54,18 +58,20 @@ public class FoodScannetActivity extends AppCompatActivity {
 
         resultTextView = findViewById(R.id.resultTextView);
         capturedImageView = findViewById(R.id.capturedImageView);
-        captureButton = findViewById(R.id.captureButton); // Initialize the Button
+        captureButton = findViewById(R.id.captureButton);
+        captureButton.setOnClickListener(v -> {
+            if (BuildConfig.FOOD_SCAN_URL.isEmpty()) {
+                showResult("The food scanner is not available in this version of the app.");
+            } else {
+                checkCameraPermission();
+            }
+        });
+    }
 
-        if (captureButton != null) {
-            captureButton.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    checkCameraPermission();
-                }
-            });
-        } else {
-            Log.e("FoodScannetActivity", "Capture button is null");
-        }
+    @Override
+    protected void onDestroy() {
+        client.dispatcher().cancelAll();
+        super.onDestroy();
     }
 
     private void checkCameraPermission() {
@@ -90,9 +96,9 @@ public class FoodScannetActivity extends AppCompatActivity {
 
     private void dispatchTakePictureIntent() {
         Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-        if (takePictureIntent.resolveActivity(getPackageManager()) != null) {
+        try {
             startActivityForResult(takePictureIntent, REQUEST_IMAGE_CAPTURE);
-        } else {
+        } catch (ActivityNotFoundException e) {
             Toast.makeText(this, "No camera app found", Toast.LENGTH_SHORT).show();
         }
     }
@@ -116,107 +122,95 @@ public class FoodScannetActivity extends AppCompatActivity {
         }
     }
 
+    /** The image is sent to our own service, which holds the key for the image recognition (see server/food-scan). */
     private void sendImageToApi(Bitmap imageBitmap) {
-        ByteArrayOutputStream stream = new ByteArrayOutputStream();
-        imageBitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream);
-        byte[] byteArray = stream.toByteArray();
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            Session.openLogin(this, null);
+            return;
+        }
+        captureButton.setEnabled(false);
+        showResult("Analyzing...");
 
+        ByteArrayOutputStream stream = new ByteArrayOutputStream();
+        imageBitmap.compress(Bitmap.CompressFormat.JPEG, 95, stream);
         RequestBody requestBody = new MultipartBody.Builder()
                 .setType(MultipartBody.FORM)
                 .addFormDataPart("image", "food.jpg",
-                        RequestBody.create(MediaType.parse("image/jpeg"), byteArray))
+                        RequestBody.create(stream.toByteArray(), MediaType.parse("image/jpeg")))
                 .build();
 
-        Request request = new Request.Builder()
-                .url(API_URL)
-                .header("Authorization", "Api-Key " + API_KEY)
-                .post(requestBody)
-                .build();
-
-        OkHttpClient client = new OkHttpClient();
-        client.newCall(request).enqueue(new Callback() {
-            @Override
-            public void onFailure(Call call, IOException e) {
-                e.printStackTrace();
-                runOnUiThread(() -> Toast.makeText(FoodScannetActivity.this, "API request failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
-            }
-
-            @SuppressLint({"DefaultLocale", "SetTextI18n"})
-            @Override
-            public void onResponse(Call call, Response response) throws IOException {
-                if (response.isSuccessful()) {
-                    String responseData = response.body().string();
-                    try {
-                        JSONObject jsonObject = new JSONObject(responseData);
-                        StringBuilder resultBuilder = new StringBuilder();
-
-                        // Log the entire response for debugging
-                        Log.d("API_RESPONSE", responseData);
-
-                        if (jsonObject.has("items") && jsonObject.getJSONArray("items").length() > 0) {
-                            JSONObject firstItem = jsonObject.getJSONArray("items").getJSONObject(0);
-                            if (firstItem.has("food") && firstItem.getJSONArray("food").length() > 0) {
-                                JSONObject firstFood = firstItem.getJSONArray("food").getJSONObject(0);
-                                if (firstFood.has("food_info")) {
-                                    JSONObject foodInfo = firstFood.getJSONObject("food_info");
-                                    if (foodInfo.has("nutrition")) {
-                                        JSONObject nutrition = foodInfo.getJSONObject("nutrition");
-
-                                        addNutritionInfo(resultBuilder, nutrition, "glycemic_index", "Glycemic Index");
-                                        addNutritionInfo(resultBuilder, nutrition, "carbs_100g", "Carbs");
-                                        addNutritionInfo(resultBuilder, nutrition, "fibers_100g", "Fibers");
-                                        addNutritionInfo(resultBuilder, nutrition, "sugars_100g", "Sugars");
-                                        addNutritionInfo(resultBuilder, nutrition, "proteins_100g", "Proteins");
-                                        addNutritionInfo(resultBuilder, nutrition, "fat_100g", "Fat");
-
-                                        if (foodInfo.has("g_per_serving")) {
-                                            resultBuilder.append(String.format("G per serving: %.1f\n", foodInfo.getDouble("g_per_serving")));
-                                        }
-
-                                        if (firstFood.has("quantity")) {
-                                            resultBuilder.append(String.format("Quantity: %.1f\n", firstFood.getDouble("quantity")));
-                                        }
-                                    } else {
-                                        resultBuilder.append("Nutrition information not found in the response.");
-                                    }
-                                } else {
-                                    resultBuilder.append("Food info not found in the response.");
-                                }
-                            } else {
-                                resultBuilder.append("Food array is empty or not found in the response.");
-                            }
-                        } else {
-                            resultBuilder.append("Items array is empty or not found in the response.");
-                        }
-
-                        final String result = resultBuilder.toString();
-                        runOnUiThread(() -> resultTextView.setText(result));
-                    } catch (JSONException e) {
-                        e.printStackTrace();
-                        Log.e("JSON_PARSE_ERROR", "Error parsing JSON: " + e.getMessage());
-                        runOnUiThread(() -> {
-                            Toast.makeText(FoodScannetActivity.this, "Error parsing JSON: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                            resultTextView.setText("Error parsing JSON. Please check the logs for details.");
-                        });
+        user.getIdToken(false)
+                .addOnSuccessListener(this, token -> client.newCall(new Request.Builder()
+                        .url(BuildConfig.FOOD_SCAN_URL)
+                        .header("Authorization", "Bearer " + token.getToken())
+                        .post(requestBody)
+                        .build()
+                ).enqueue(new Callback() {
+                    @Override
+                    public void onFailure(@NonNull Call call, @NonNull IOException e) {
+                        onResult("The image could not be analyzed. Please check your connection and try again.");
                     }
-                } else {
-                    runOnUiThread(() -> {
-                        Toast.makeText(FoodScannetActivity.this, "API request failed: " + response.code(), Toast.LENGTH_LONG).show();
-                        resultTextView.setText("API request failed with code: " + response.code());
-                    });
-                }
-            }
+
+                    @Override
+                    public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
+                        try (response) {
+                            if (response.code() == 429) {
+                                onResult("Too many scans. Please wait a minute and try again.");
+                            } else if (response.isSuccessful()) {
+                                onResult(describe(new JSONObject(response.peekBody(MAX_RESPONSE_BYTES).string())));
+                            } else {
+                                onResult("The image could not be analyzed. Please try again later.");
+                            }
+                        } catch (JSONException e) {
+                            onResult("No food found in this image.");
+                        }
+                    }
+                }))
+                .addOnFailureListener(this, e ->
+                        onResult("The image could not be analyzed. Please check your connection and try again."));
+    }
+
+    private void onResult(String text) {
+        runOnUiThread(() -> {
+            captureButton.setEnabled(true);
+            showResult(text);
         });
     }
 
-    @SuppressLint("DefaultLocale")
-    private void addNutritionInfo(StringBuilder builder, JSONObject nutrition, String key, String label) {
-        try {
-            if (nutrition.has(key)) {
-                builder.append(String.format("%s: %.1f g/100g\n", label, nutrition.getDouble(key)));
-            }
-        } catch (JSONException e) {
-            Log.e("JSON_PARSE_ERROR", "Error parsing " + key + ": " + e.getMessage());
+    private void showResult(String text) {
+        resultTextView.setText(text);
+    }
+
+    /** Describes the most likely food. Throws if the response does not contain any. */
+    private static String describe(JSONObject response) throws JSONException {
+        JSONObject food = response.getJSONArray("items").getJSONObject(0).getJSONArray("food").getJSONObject(0);
+        JSONObject info = food.getJSONObject("food_info");
+        JSONObject nutrition = info.getJSONObject("nutrition");
+
+        StringBuilder builder = new StringBuilder();
+        append(builder, info.optString("display_name"));
+        append(builder, "Glycemic Index: %.0f", nutrition, "glycemic_index");
+        append(builder, "Carbs: %.1f g/100g", nutrition, "carbs_100g");
+        append(builder, "Fibers: %.1f g/100g", nutrition, "fibers_100g");
+        append(builder, "Sugars: %.1f g/100g", nutrition, "sugars_100g");
+        append(builder, "Proteins: %.1f g/100g", nutrition, "proteins_100g");
+        append(builder, "Fat: %.1f g/100g", nutrition, "fat_100g");
+        append(builder, "G per serving: %.1f", info, "g_per_serving");
+        append(builder, "Quantity: %.1f", food, "quantity");
+        return builder.toString();
+    }
+
+    private static void append(StringBuilder builder, String format, JSONObject json, String key) {
+        double value = json.optDouble(key);
+        if (!Double.isNaN(value)) {
+            append(builder, String.format(Locale.getDefault(), format, value));
+        }
+    }
+
+    private static void append(StringBuilder builder, String line) {
+        if (!line.isEmpty()) {
+            builder.append(line).append('\n');
         }
     }
 }

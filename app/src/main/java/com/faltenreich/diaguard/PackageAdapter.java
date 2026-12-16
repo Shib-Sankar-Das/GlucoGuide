@@ -7,8 +7,6 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.request.RequestOptions;
 import java.util.List;
 
 public class PackageAdapter extends RecyclerView.Adapter<PackageAdapter.PackageViewHolder> {
@@ -41,15 +39,7 @@ public class PackageAdapter extends RecyclerView.Adapter<PackageAdapter.PackageV
         holder.packageName.setText(packageModel.getPackageName());
         holder.packagePrice.setText(String.valueOf(packageModel.getPrice()) + " Rs.");
 
-        // Check if the image URL is not null or empty
-        if (packageModel.getImage() != null && !packageModel.getImage().isEmpty()) {
-            Glide.with(holder.itemView.getContext())
-                    .load(packageModel.getImage())
-                    .apply(new RequestOptions().placeholder(R.drawable.lab)) // Use a placeholder image
-                    .into(holder.packageImage);
-        } else {
-            holder.packageImage.setImageResource(R.drawable.lab); // Set a placeholder image
-        }
+        CatalogueImage.load(holder.packageImage, packageModel.getImage(), R.drawable.lab);
 
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {

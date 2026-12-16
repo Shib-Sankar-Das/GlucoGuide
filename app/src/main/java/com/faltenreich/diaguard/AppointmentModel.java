@@ -14,12 +14,15 @@ public class AppointmentModel implements Serializable {
     private String date;
     private String time;
     private String appointmentId;
+    // Reference to the offer, against which the Firestore rules check name and price
+    private String labId;
+    private String packageId;
 
     public AppointmentModel() {
         // Default constructor required for calls to DataSnapshot.getValue(AppointmentModel.class)
     }
 
-    public AppointmentModel(String labName, String labAddress, String labPhoneNumber, String testName, String testImage, String description, String prerequisites, int price, String date, String time, String appointmentId) {
+    public AppointmentModel(String labName, String labAddress, String labPhoneNumber, String testName, String testImage, String description, String prerequisites, int price, String date, String time, String appointmentId, String labId, String packageId) {
         this.labName = labName;
         this.labAddress = labAddress;
         this.labPhoneNumber = labPhoneNumber;
@@ -31,6 +34,8 @@ public class AppointmentModel implements Serializable {
         this.date = date;
         this.time = time;
         this.appointmentId = appointmentId;
+        this.labId = labId;
+        this.packageId = packageId;
     }
 
     // Getters and Setters
@@ -122,5 +127,19 @@ public class AppointmentModel implements Serializable {
         this.appointmentId = appointmentId;
     }
 
-    // Other getters and setters...
+    public String getLabId() {
+        return labId;
+    }
+
+    public void setLabId(String labId) {
+        this.labId = labId;
+    }
+
+    public String getPackageId() {
+        return packageId;
+    }
+
+    public void setPackageId(String packageId) {
+        this.packageId = packageId;
+    }
 }

@@ -1,0 +1,13 @@
+# Deploy with: npx wrangler secret put FOODVISOR_API_KEY && npx wrangler deploy
+name = "glucoguide-food-scan"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "glucoguide-database"
+
+# Scans per account and minute
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 5, period = 60 }

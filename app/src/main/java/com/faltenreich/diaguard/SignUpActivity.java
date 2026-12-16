@@ -1,10 +1,8 @@
 package com.faltenreich.diaguard;
 
-import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -12,17 +10,15 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.Task;
-import com.google.firebase.auth.AuthResult;
+import com.faltenreich.diaguard.shared.security.InputValidator;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.UserProfileChangeRequest;
 
 public class SignUpActivity extends AppCompatActivity {
 
@@ -110,9 +106,23 @@ public class SignUpActivity extends AppCompatActivity {
             return false;
         }
 
+        if (!InputValidator.isEmail(emailStr))
+        {
+            email.setError("Enter a valid email address");
+            email.requestFocus();
+            return false;
+        }
+
         if (passStr.isEmpty())
         {
             pass.setError("Password is required");
+            pass.requestFocus();
+            return false;
+        }
+
+        if (!InputValidator.isStrongPassword(passStr))
+        {
+            pass.setError("Use at least 8 characters with letters and numbers");
             pass.requestFocus();
             return false;
         }
@@ -140,64 +150,40 @@ public class SignUpActivity extends AppCompatActivity {
         progressDialog.show();
 
         mAuth.createUserWithEmailAndPassword(emailStr, passStr)
-                .addOnCompleteListener(this, new OnCompleteListener<AuthResult>() {
-                    @Override
-                    public void onComplete(@NonNull Task<AuthResult> task) {
-                        if (task.isSuccessful()) {
-
-                            mAuth.getCurrentUser().sendEmailVerification().addOnCompleteListener(new OnCompleteListener<Void>() {
+                .addOnSuccessListener(this, result -> {
+                    FirebaseUser user = result.getUser();
+                    UserProfileChangeRequest profile = new UserProfileChangeRequest.Builder().setDisplayName(nameStr).build();
+                    user.updateProfile(profile).addOnCompleteListener(this, task ->
+                            DbQuery.createUserData(nameStr, new MyCompleteListener() {
                                 @Override
-                                public void onComplete(@NonNull Task<Void> task) {
-                                    if (task.isSuccessful())
-                                    {
-
-                                        Toast.makeText(SignUpActivity.this, "Sign Up Successful", Toast.LENGTH_SHORT).show();
-
-                                        DbQuery.createUserData(emailStr,nameStr, new MyCompleteListener(){
-
-                                            @Override
-                                            public void onSuccess(){
-
-                                                progressDialog.dismiss();
-                                                mAuth.signOut();
-
-                                                Intent intent = new Intent(SignUpActivity.this,LoginPage.class);
-                                                intent.putExtra("text","Please verify your email address");
-                                                startActivity(intent);
-                                                SignUpActivity.this.finish();
-
-                                            }
-
-                                            @Override
-                                            public void onFailure(){
-
-                                                Toast.makeText(SignUpActivity.this, "Something went wrong", Toast.LENGTH_SHORT).show();
-                                                progressDialog.dismiss();
-
-                                            }
-
-
-                                        });
-
-
-                                    }
-                                    else
-                                    {
-                                        progressDialog.dismiss();
-                                        Toast.makeText(SignUpActivity.this, "Failed to send Verification Email", Toast.LENGTH_SHORT).show();
-                                    }
+                                public void onSuccess() {
+                                    sendVerification(user);
                                 }
-                            });
 
-
-                        } else {
-                            // If sign in fails, display a message to the user.
-                            progressDialog.dismiss();
-                            Toast.makeText(SignUpActivity.this, "Sign Up Failed", Toast.LENGTH_SHORT).show();
-                        }
-                    }
-                });// Add code here to sign up a new user
+                                @Override
+                                public void onFailure() {
+                                    // The profile is created with the next login instead
+                                    sendVerification(user);
+                                }
+                            }));
+                })
+                .addOnFailureListener(this, exception -> {
+                    progressDialog.dismiss();
+                    // Does not tell whether the address is already registered
+                    Toast.makeText(this, LoginPage.describe(exception,
+                            "Sign Up Failed. If you already have an account, please log in or reset your password."),
+                            Toast.LENGTH_LONG).show();
+                });
     }
 
-
+    private void sendVerification(FirebaseUser user)
+    {
+        user.sendEmailVerification().addOnCompleteListener(this, task -> {
+            progressDialog.dismiss();
+            mAuth.signOut();
+            Session.openLogin(this, task.isSuccessful()
+                    ? "Please verify your email address"
+                    : "Failed to send the verification email. Log in to send it again.");
+        });
+    }
 }

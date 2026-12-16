@@ -221,7 +221,10 @@ public class FoodInputView extends LinearLayout implements ViewBindable<ViewFood
         if (foodEatenList != null && foodEatenList.size() > 0) {
             int oldCount = foodListAdapter.getItemCount();
             for (FoodEaten foodEaten : foodEatenList) {
-                foodListAdapter.addItem(foodEaten);
+                // Changing the language used to delete food that was still part of a meal
+                if (foodEaten.getFood() != null) {
+                    foodListAdapter.addItem(foodEaten);
+                }
             }
             foodListAdapter.notifyItemRangeInserted(oldCount, foodListAdapter.getItemCount());
             invalidateLayout();

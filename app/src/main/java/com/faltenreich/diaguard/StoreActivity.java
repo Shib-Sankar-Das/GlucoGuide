@@ -7,6 +7,7 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -43,6 +44,7 @@ public class StoreActivity extends AppCompatActivity {
         firestore = FirebaseFirestore.getInstance();
         loadMedicines();
 
+        findViewById(R.id.back_button).setOnClickListener(v -> finish());
         cartImage.setOnClickListener(v -> {
             Intent intent = new Intent(this, CartActivity.class);
             startActivity(intent);
@@ -64,13 +66,17 @@ public class StoreActivity extends AppCompatActivity {
 
     private void loadMedicines() {
         firestore.collection("MEDICINES").get().addOnCompleteListener(task -> {
-            if (task.isSuccessful()) {
+            if (task.isSuccessful() && !DbQuery.isUnavailable(task.getResult())) {
                 medicineList.clear();
                 for (QueryDocumentSnapshot document : task.getResult()) {
                     Medicine medicine = document.toObject(Medicine.class);
+                    // The name is the key of the cart and checked against the document id by the Firestore rules
+                    medicine.setName(document.getId());
                     medicineList.add(medicine);
                 }
-                medicineAdapter.notifyDataSetChanged();
+                filterMedicines(searchBar.getText().toString());
+            } else {
+                Toast.makeText(this, "Failed to load medicines.", Toast.LENGTH_SHORT).show();
             }
         });
     }

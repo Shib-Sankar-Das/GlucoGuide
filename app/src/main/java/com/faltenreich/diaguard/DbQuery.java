@@ -1,359 +1,212 @@
 package com.faltenreich.diaguard;
 
 import android.util.ArrayMap;
-import android.util.Log;
-import android.widget.Toast;
 
-import androidx.annotation.NonNull;
-
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.WriteBatch;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 public class DbQuery {
 
-    public static FirebaseFirestore g_firestore;
-    public static List<TestModle> g_testList = new ArrayList<>();
-    public static List<DoctorModle> g_doctorList = new ArrayList<>();
+    public static final List<TestModle> g_testList = new ArrayList<>();
+    public static final List<DoctorModle> g_doctorList = new ArrayList<>();
 
-    public static void createUserData(String email, String name, MyCompleteListener myCompleteListener)
-    {
-        Map<String, Object> userData = new ArrayMap<>();
-
-        userData.put("EMAIL", email);
-        userData.put("NAME", name);
-
-        DocumentReference userDoc = g_firestore.collection("USERS").document(FirebaseAuth.getInstance().getCurrentUser().getUid());
-
-        WriteBatch batch = g_firestore.batch();
-
-        batch.set(userDoc, userData);
-
-        // Create DOCTOR collection with DOCTOR_LIST document
-       /* DocumentReference doctorListDoc = userDoc.collection("DOCTOR").document("DOCTOR_LIST");
-        Map<String, Object> doctorListData = new ArrayMap<>();
-        doctorListData.put("COUNT", 0);
-        batch.set(doctorListDoc, doctorListData);*/
-
-        DocumentReference countDoc = g_firestore.collection("USERS").document("TOTAL_USERS");
-        batch.update(countDoc, "COUNT", FieldValue.increment(1));
-
-        batch.commit().addOnSuccessListener(new OnSuccessListener<Void>() {
-                    @Override
-                    public void onSuccess(Void unused) {
-                        myCompleteListener.onSuccess();
-                    }
-                })
-                .addOnFailureListener(new OnFailureListener() {
-                    @Override
-                    public void onFailure(@NonNull Exception e) {
-                        myCompleteListener.onFailure();
-                    }
-                });
-    }
-
-
-
-    public static void loadUserData(MyCompleteListener myCompleteListener) {
-        g_firestore.collection("USERS").document(FirebaseAuth.getInstance().getUid())
-                .get()
-                .addOnSuccessListener(new OnSuccessListener<DocumentSnapshot>() {
-                    @Override
-                    public void onSuccess(DocumentSnapshot documentSnapshot) {
-                        if (documentSnapshot.exists()) {
-                            String email = documentSnapshot.getString("EMAIL");
-                            String name = documentSnapshot.getString("NAME");
-
-                            // You might want to store this data in a User object or somewhere accessible
-                            // For now, let's assume you have a static User class to hold this info
-                            User.setEmail(email);
-                            User.setName(name);
-
-                            Log.d("TAG", "DocumentSnapshot data: " + email);
-                            Log.d("TAG", "DocumentSnapshot data: " + name);
-
-                            myCompleteListener.onSuccess();
-                        } else {
-                            myCompleteListener.onFailure();
-                        }
-                    }
-                })
-                .addOnFailureListener(new OnFailureListener() {
-                    @Override
-                    public void onFailure(@NonNull Exception e) {
-                        myCompleteListener.onFailure();
-                    }
-                });
-    }
-
-
-
-    public static void loadTestData(MyCompleteListener myCompleteListener)
-    {
+    static void clear() {
         g_testList.clear();
-
-        g_firestore.collection("LAB_TEST_DATA").get().addOnSuccessListener(new OnSuccessListener<QuerySnapshot>() {
-            @Override
-            public void onSuccess(QuerySnapshot queryDocumentSnapshots) {
-
-                Map<String, QueryDocumentSnapshot> docList = new ArrayMap<>();
-
-                for(QueryDocumentSnapshot doc : queryDocumentSnapshots)
-                {
-                    docList.put(doc.getId(),doc);
-                }
-
-                QueryDocumentSnapshot labListDoc = docList.get("Lab_List");
-
-                long labCount = labListDoc.getLong("COUNT");
-
-                for(int i = 1; i <= labCount; i++)
-                {
-                    String labID = labListDoc.getString("Lab_" + String.valueOf(i) + "_ID");
-
-                    QueryDocumentSnapshot labData = docList.get(labID);
-
-                    String labName = labData.getString("NAME");
-                    String labAddress = labData.getString("ADDRESS");
-                    String labContact = labData.getString("CONTACT");
-
-                    g_testList.add(new TestModle(labID,labName,labAddress,labContact));
-
-                }
-
-                myCompleteListener.onSuccess();
-
-
-            }
-        })
-                .addOnFailureListener(new OnFailureListener() {
-                    @Override
-                    public void onFailure(@NonNull Exception e) {
-
-                        myCompleteListener.onFailure();
-
-                    }
-                });
-
-    }
-
-
-    public static void createDoctor(String name, String speciality, String address, String hospital, String email, String phone, boolean status, MyCompleteListener myCompleteListener)
-    {
-        Map<String, Object> doctorData = new ArrayMap<>();
-
-        doctorData.put("DOC_NAME", name);
-        doctorData.put("DOC_SPECIALITY", speciality);
-        doctorData.put("DOC_ADDRESS", address);
-        doctorData.put("DOC_HOSPITAL", hospital);
-        doctorData.put("DOC_EMAIL", email);
-        doctorData.put("DOC_PHONE", phone);
-        doctorData.put("DOC_STATUS", status);
-
-        DocumentReference doctorDoc = g_firestore.collection("USERS").document(FirebaseAuth.getInstance().getCurrentUser().getUid()).collection("DOCTOR").document(email);
-
-        WriteBatch batch = g_firestore.batch();
-
-        batch.set(doctorDoc, doctorData);
-
-        /*DocumentReference doctorListDoc = g_firestore.collection("USERS").document(FirebaseAuth.getInstance().getCurrentUser().getUid()).collection("DOCTOR").document("DOCTOR_LIST");
-        batch.update(doctorListDoc, "COUNT", FieldValue.increment(1));*/
-
-
-        batch.commit().addOnSuccessListener(new OnSuccessListener<Void>() {
-            @Override
-            public void onSuccess(Void unused) {
-                myCompleteListener.onSuccess();
-            }
-        })
-                .addOnFailureListener(new OnFailureListener() {
-                    @Override
-                    public void onFailure(@NonNull Exception e) {
-                        myCompleteListener.onFailure();
-                    }
-                });
-    }
-
-
-    public static void loadDoctorsData(MyCompleteListener myCompleteListener) {
         g_doctorList.clear();
-
-        String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
-        g_firestore.collection("USERS").document(userId).collection("DOCTOR").get().addOnSuccessListener(new OnSuccessListener<QuerySnapshot>() {
-                    @Override
-                    public void onSuccess(QuerySnapshot queryDocumentSnapshots) {
-                        Map<String, QueryDocumentSnapshot> docList = new ArrayMap<>();
-
-                        for (QueryDocumentSnapshot doc : queryDocumentSnapshots) {
-                            docList.put(doc.getId(), doc);
-                        }
-
-                        /*Log.d("TAG", "DocumentSnapshot data: " + docList.size());
-
-                        Log.d("TAG", "DocumentSnapshot data: " + docList.get("hongjoochan88@gmail.com").getData());*/
-
-                        Set<String> keys = docList.keySet();
-
-                        for (String key : keys) {
-                            //Log.d("TAG", "Document ID: " + key);
-
-                                    if (key != null) {
-                                        QueryDocumentSnapshot doctorData = docList.get(key);
-
-                                        if (doctorData != null) {
-                                            String doctorName = doctorData.getString("DOC_NAME");
-                                            String doctorSpeciality = doctorData.getString("DOC_SPECIALITY");
-                                            String doctorAddress = doctorData.getString("DOC_ADDRESS");
-                                            String doctorHospital = doctorData.getString("DOC_HOSPITAL");
-                                            String doctorEmail = doctorData.getString("DOC_EMAIL");
-                                            String doctorPhone = doctorData.getString("DOC_PHONE");
-                                            boolean doctorStatus = doctorData.getBoolean("DOC_STATUS");
-
-                                            g_doctorList.add(new DoctorModle(doctorName, doctorSpeciality, doctorAddress, doctorHospital, doctorEmail, doctorPhone, doctorStatus));
-                                        }
-
-                                        else {
-                                            Log.d("TAG", "DocumentSnapshot data: NULL");
-                                        }
-                                    }
-
-                                    else {
-                                        Log.d("TAG", "Document ID: NULL");
-                                    }
-                                }
-                        //Log.d("TAG", "DocumentSnapshot data: " + g_doctorList.get(0));
-
-                        myCompleteListener.onSuccess();
-                    }
-                })
-                .addOnFailureListener(new OnFailureListener() {
-                    @Override
-                    public void onFailure(@NonNull Exception e) {
-                        myCompleteListener.onFailure();
-                    }
-                });
     }
 
+    static FirebaseFirestore firestore() {
+        return FirebaseFirestore.getInstance();
+    }
 
+    /** Collection below the document of the signed-in user. */
+    static CollectionReference userCollection(String name) {
+        return userDocument().collection(name);
+    }
 
-        public static void updateDoctorStatus(String doctorEmail, boolean newStatus, MyCompleteListener myCompleteListener) {
-            String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
-            DocumentReference doctorRef = g_firestore.collection("USERS").document(userId)
-                    .collection("DOCTOR").document(doctorEmail);
+    private static DocumentReference userDocument() {
+        return firestore().collection("USERS").document(currentUser().getUid());
+    }
 
-            doctorRef.update("DOC_STATUS", newStatus)
-                    .addOnSuccessListener(new OnSuccessListener<Void>() {
-                        @Override
-                        public void onSuccess(Void aVoid) {
-                            // Update local data
-                            for (DoctorModle doctor : g_doctorList) {
-                                if (doctor.getDocEmail().equals(doctorEmail)) {
-                                    doctor.setDocStatus(newStatus);
-                                    break;
-                                }
-                            }
-                            myCompleteListener.onSuccess();
-                        }
-                    })
-                    .addOnFailureListener(new OnFailureListener() {
-                        @Override
-                        public void onFailure(@NonNull Exception e) {
-                            myCompleteListener.onFailure();
-                        }
-                    });
+    private static FirebaseUser currentUser() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            throw new IllegalStateException("No user is signed in");
         }
+        return user;
+    }
 
+    private static void report(Task<?> task, MyCompleteListener listener) {
+        task.addOnSuccessListener(result -> listener.onSuccess())
+            .addOnFailureListener(exception -> listener.onFailure());
+    }
 
+    public static void createUserData(String name, MyCompleteListener listener) {
+        String email = currentUser().getEmail();
+        Map<String, Object> userData = new ArrayMap<>();
+        userData.put("EMAIL", email);
+        userData.put("NAME", name != null ? name : "");
 
-        public static void updateDoctorData(String originalEmail, DoctorModle updatedDoctor, MyCompleteListener myCompleteListener) {
-            String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
-            DocumentReference doctorRef = g_firestore.collection("USERS").document(userId)
-                    .collection("DOCTOR").document(originalEmail);
+        WriteBatch batch = firestore().batch();
+        batch.set(userDocument(), userData);
+        batch.update(firestore().collection("USERS").document("TOTAL_USERS"), "COUNT", FieldValue.increment(1));
 
-            Map<String, Object> updates = new HashMap<>();
-            updates.put("DOC_NAME", updatedDoctor.getDoctorName());
-            updates.put("DOC_SPECIALITY", updatedDoctor.getDocSpeciality());
-            updates.put("DOC_ADDRESS", updatedDoctor.getDocAddress());
-            updates.put("DOC_HOSPITAL", updatedDoctor.getDocHospital());
-            updates.put("DOC_EMAIL", updatedDoctor.getDocEmail());
-            updates.put("DOC_PHONE", updatedDoctor.getDocContact());
+        User.setEmail(email);
+        User.setName(name);
+        report(batch.commit(), listener);
+    }
 
-            doctorRef.update(updates)
-                    .addOnSuccessListener(new OnSuccessListener<Void>() {
-                        @Override
-                        public void onSuccess(Void aVoid) {
-                            // If email has changed, we need to create a new document and delete the old one
-                            if (!originalEmail.equals(updatedDoctor.getDocEmail())) {
-                                DocumentReference newDoctorRef = g_firestore.collection("USERS").document(userId)
-                                        .collection("DOCTOR").document(updatedDoctor.getDocEmail());
+    public static void loadUserData(MyCompleteListener listener) {
+        FirebaseUser user = currentUser();
+        // Fallback for when the profile cannot be loaded
+        User.setEmail(user.getEmail());
+        User.setName(user.getDisplayName());
 
-                                newDoctorRef.set(updates)
-                                        .addOnSuccessListener(new OnSuccessListener<Void>() {
-                                            @Override
-                                            public void onSuccess(Void aVoid) {
-                                                doctorRef.delete()
-                                                        .addOnSuccessListener(new OnSuccessListener<Void>() {
-                                                            @Override
-                                                            public void onSuccess(Void aVoid) {
-                                                                updateLocalDoctorData(originalEmail, updatedDoctor);
-                                                                myCompleteListener.onSuccess();
-                                                            }
-                                                        })
-                                                        .addOnFailureListener(new OnFailureListener() {
-                                                            @Override
-                                                            public void onFailure(@NonNull Exception e) {
-                                                                myCompleteListener.onFailure();
-                                                            }
-                                                        });
-                                            }
-                                        })
-                                        .addOnFailureListener(new OnFailureListener() {
-                                            @Override
-                                            public void onFailure(@NonNull Exception e) {
-                                                myCompleteListener.onFailure();
-                                            }
-                                        });
-                            } else {
-                                updateLocalDoctorData(originalEmail, updatedDoctor);
-                                myCompleteListener.onSuccess();
-                            }
-                        }
-                    })
-                    .addOnFailureListener(new OnFailureListener() {
-                        @Override
-                        public void onFailure(@NonNull Exception e) {
-                            myCompleteListener.onFailure();
-                        }
-                    });
-        }
-
-        private static void updateLocalDoctorData(String originalEmail, DoctorModle updatedDoctor) {
-            for (int i = 0; i < g_doctorList.size(); i++) {
-                if (g_doctorList.get(i).getDocEmail().equals(originalEmail)) {
-                    g_doctorList.set(i, updatedDoctor);
-                    break;
+        userDocument().get()
+            .addOnSuccessListener(document -> {
+                if (document.exists()) {
+                    User.setEmail(document.getString("EMAIL"));
+                    User.setName(document.getString("NAME"));
+                    listener.onSuccess();
+                } else if (document.getMetadata().isFromCache()) {
+                    listener.onFailure();
+                } else {
+                    // The profile could not be created during sign-up
+                    createUserData(user.getDisplayName(), listener);
                 }
+            })
+            .addOnFailureListener(exception -> listener.onFailure());
+    }
+
+    /** Without a connection, Firestore answers from its cache, which is empty until the first successful request. */
+    static boolean isUnavailable(QuerySnapshot result) {
+        return result.isEmpty() && result.getMetadata().isFromCache();
+    }
+
+    public static void loadTestData(MyCompleteListener listener) {
+        firestore().collection("LAB_TEST_DATA").get()
+            .addOnSuccessListener(result -> {
+                if (isUnavailable(result)) {
+                    listener.onFailure();
+                    return;
+                }
+                Map<String, DocumentSnapshot> documents = new ArrayMap<>();
+                for (DocumentSnapshot document : result) {
+                    documents.put(document.getId(), document);
+                }
+
+                g_testList.clear();
+                DocumentSnapshot index = documents.get("Lab_List");
+                Long count = index != null ? index.getLong("COUNT") : null;
+                for (int i = 1; count != null && i <= count; i++) {
+                    String labId = index.getString("Lab_" + i + "_ID");
+                    DocumentSnapshot lab = documents.get(labId);
+                    if (lab != null) {
+                        g_testList.add(new TestModle(
+                            labId,
+                            lab.getString("NAME"),
+                            lab.getString("ADDRESS"),
+                            lab.getString("CONTACT")
+                        ));
+                    }
+                }
+                listener.onSuccess();
+            })
+            .addOnFailureListener(exception -> listener.onFailure());
+    }
+
+    public static void createDoctor(DoctorModle doctor, MyCompleteListener listener) {
+        report(userCollection("DOCTOR").document(doctor.getDocEmail()).set(toMap(doctor)), listener);
+    }
+
+    public static void loadDoctorsData(MyCompleteListener listener) {
+        userCollection("DOCTOR").get()
+            .addOnSuccessListener(result -> {
+                g_doctorList.clear();
+                for (DocumentSnapshot document : result) {
+                    g_doctorList.add(new DoctorModle(
+                        document.getString("DOC_NAME"),
+                        document.getString("DOC_SPECIALITY"),
+                        document.getString("DOC_ADDRESS"),
+                        document.getString("DOC_HOSPITAL"),
+                        document.getId(),
+                        document.getString("DOC_PHONE"),
+                        Boolean.TRUE.equals(document.getBoolean("DOC_STATUS"))
+                    ));
+                }
+                listener.onSuccess();
+            })
+            .addOnFailureListener(exception -> listener.onFailure());
+    }
+
+    public static void updateDoctorStatus(String doctorEmail, boolean newStatus, MyCompleteListener listener) {
+        userCollection("DOCTOR").document(doctorEmail).update("DOC_STATUS", newStatus)
+            .addOnSuccessListener(result -> {
+                for (DoctorModle doctor : g_doctorList) {
+                    if (doctor.getDocEmail().equals(doctorEmail)) {
+                        doctor.setDocStatus(newStatus);
+                        break;
+                    }
+                }
+                listener.onSuccess();
+            })
+            .addOnFailureListener(exception -> listener.onFailure());
+    }
+
+    public static void updateDoctorData(String originalEmail, DoctorModle updatedDoctor, MyCompleteListener listener) {
+        CollectionReference doctors = userCollection("DOCTOR");
+        WriteBatch batch = firestore().batch();
+        batch.set(doctors.document(updatedDoctor.getDocEmail()), toMap(updatedDoctor));
+        if (!originalEmail.equals(updatedDoctor.getDocEmail())) {
+            // The address is the document id, so a new one requires a new document
+            batch.delete(doctors.document(originalEmail));
+        }
+        batch.commit()
+            .addOnSuccessListener(result -> {
+                for (int i = 0; i < g_doctorList.size(); i++) {
+                    if (g_doctorList.get(i).getDocEmail().equals(originalEmail)) {
+                        g_doctorList.set(i, updatedDoctor);
+                        break;
+                    }
+                }
+                listener.onSuccess();
+            })
+            .addOnFailureListener(exception -> listener.onFailure());
+    }
+
+    private static Map<String, Object> toMap(DoctorModle doctor) {
+        Map<String, Object> data = new ArrayMap<>();
+        data.put("DOC_NAME", doctor.getDoctorName());
+        data.put("DOC_SPECIALITY", doctor.getDocSpeciality());
+        data.put("DOC_ADDRESS", doctor.getDocAddress());
+        data.put("DOC_HOSPITAL", doctor.getDocHospital());
+        data.put("DOC_EMAIL", doctor.getDocEmail());
+        data.put("DOC_PHONE", doctor.getDocContact());
+        data.put("DOC_STATUS", doctor.isDocStatus());
+        return data;
+    }
+
+    /** Removes one medicine from an order, or the whole order if it was the last one. */
+    static void cancelOrderItem(Order order, String medicineName, MyCompleteListener listener) {
+        List<Medicine> remaining = new ArrayList<>();
+        for (Medicine medicine : order.getCartList()) {
+            if (!medicine.getName().equals(medicineName)) {
+                remaining.add(medicine);
             }
         }
-
-    public static List<DoctorModle> getUpdatedDoctorList() {
-        return new ArrayList<>(g_doctorList);
+        DocumentReference document = userCollection("ORDERS").document(order.getOrderId());
+        report(remaining.isEmpty() ? document.delete() : document.update("cartList", remaining), listener);
     }
-
-
 }

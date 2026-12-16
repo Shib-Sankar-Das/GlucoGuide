@@ -49,3 +49,11 @@ secrets.properties
 *.aab
 output.json
 output-metadata.json
+
+# Node
+node_modules/
+*-debug.log
+
+# Cloudflare secrets for local development
+.dev.vars
+.wrangler/

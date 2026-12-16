@@ -42,15 +42,15 @@ public class DateTimeUtils {
 
     @SuppressLint("DefaultLocale")
     public static String parseInterval(Context context, long intervalInMillis) {
-        if (intervalInMillis > (DateTimeConstants.MILLIS_PER_DAY * 2)) {
+        if (intervalInMillis >= (DateTimeConstants.MILLIS_PER_DAY * 2)) {
             return String.format("%d %s",
                 intervalInMillis / DateTimeConstants.MILLIS_PER_DAY,
                 context.getString(R.string.days));
-        } else if (intervalInMillis > (DateTimeConstants.MILLIS_PER_HOUR * 2)) {
+        } else if (intervalInMillis >= (DateTimeConstants.MILLIS_PER_HOUR * 2)) {
             return String.format("%d %s",
                 intervalInMillis / DateTimeConstants.MILLIS_PER_HOUR,
                 context.getString(R.string.hours));
-        } else if (intervalInMillis > (DateTimeConstants.MILLIS_PER_MINUTE * 2)) {
+        } else if (intervalInMillis >= (DateTimeConstants.MILLIS_PER_MINUTE * 2)) {
             return String.format("%d %s",
                 intervalInMillis / DateTimeConstants.MILLIS_PER_MINUTE,
                 context.getString(R.string.minutes));

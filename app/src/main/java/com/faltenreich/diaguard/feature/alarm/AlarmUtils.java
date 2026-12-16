@@ -68,6 +68,17 @@ public class AlarmUtils {
         return new DateTime(PreferenceStore.getInstance().getAlarmStartInMillis()).isAfterNow();
     }
 
+    static void restoreAlarm(Context context) {
+        long alarmStartInMillis = getAlarmInMillis();
+        long now = System.currentTimeMillis();
+        if (alarmStartInMillis > now) {
+            setAlarm(alarmStartInMillis - now);
+        } else if (alarmStartInMillis > 0) {
+            // Missed while the device was turned off
+            executeAlarm(context);
+        }
+    }
+
     static void executeAlarm(Context context) {
         PreferenceStore.getInstance().setAlarmStartInMillis(-1);
         NotificationUtils.showNotification(context, R.string.alarm, getMessageForMeasurement());

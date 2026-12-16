@@ -1,12 +1,10 @@
 package com.faltenreich.diaguard;
 
-import static com.faltenreich.diaguard.DiaguardApplication.getContext;
-
+import android.app.ActivityManager;
 import android.app.Dialog;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -15,7 +13,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
-import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 import androidx.core.graphics.Insets;
@@ -23,25 +21,26 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.faltenreich.diaguard.feature.navigation.MainActivity;
-import com.google.android.gms.auth.api.signin.GoogleSignIn;
-import com.google.android.gms.auth.api.signin.GoogleSignInClient;
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.Task;
+import com.faltenreich.diaguard.shared.security.DiaryAccess;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 public class HomeScreenActivity extends AppCompatActivity {
+
+    public static final String EXTRA_DIARY_LOCKED = "diary_locked";
 
     private CardView AI, tracker, food, doc;
     private Dialog dialog;
     private Button logout;
     private TextView name , email;
     private ImageView close, user;
-    private FirebaseAuth mAuth;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!Session.require(this)) {
+            return;
+        }
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_home_screen);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
@@ -58,8 +57,6 @@ public class HomeScreenActivity extends AppCompatActivity {
         doc = findViewById(R.id.homecard4);
         user = findViewById(R.id.user);
 
-        mAuth = FirebaseAuth.getInstance();
-
         dialog = new Dialog(HomeScreenActivity.this);
         dialog.setContentView(R.layout.custom_dialog_box);
         dialog.getWindow().setLayout(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -71,12 +68,13 @@ public class HomeScreenActivity extends AppCompatActivity {
         email = dialog.findViewById(R.id.email);
         close = dialog.findViewById(R.id.cross);
 
-        Intent intent = getIntent();
-        String Username = intent.getStringExtra("Name");
-        String Useremail = intent.getStringExtra("Email");
+        FirebaseUser account = FirebaseAuth.getInstance().getCurrentUser();
+        name.setText(User.getName() != null ? User.getName() : account.getDisplayName());
+        email.setText(User.getEmail() != null ? User.getEmail() : account.getEmail());
 
-        name.setText(Username);
-        email.setText(Useremail);
+        if (getIntent().getBooleanExtra(EXTRA_DIARY_LOCKED, false)) {
+            showDiaryLocked();
+        }
 
         AI.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -89,8 +87,11 @@ public class HomeScreenActivity extends AppCompatActivity {
         tracker.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent intent = new Intent(HomeScreenActivity.this, MainActivity.class);
-                startActivity(intent);
+                if (DiaryAccess.check(HomeScreenActivity.this) == DiaryAccess.Result.OTHER_ACCOUNT) {
+                    showDiaryLocked();
+                } else {
+                    startActivity(new Intent(HomeScreenActivity.this, MainActivity.class));
+                }
             }
         });
 
@@ -113,31 +114,8 @@ public class HomeScreenActivity extends AppCompatActivity {
         logout.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                mAuth.signOut();
-
-                GoogleSignInOptions gso = new  GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-                        .requestIdToken(getString(R.string.default_web_client_id))
-                        .requestEmail()
-                        .build();
-
-                GoogleSignInClient mGoogleClient = GoogleSignIn.getClient(getContext(), gso);
-
-                mGoogleClient.signOut().addOnCompleteListener(new OnCompleteListener<Void>() {
-                    @Override
-                    public void onComplete(@NonNull Task<Void> task) {
-
-                        Intent intent = new Intent(getContext(), LoginPage.class);
-                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                        startActivity(intent);
-                        HomeScreenActivity.this.finish();
-
-                    }
-                });
-
-
-
-
-
+                logout.setEnabled(false);
+                Session.signOut(HomeScreenActivity.this);
             }
         });
 
@@ -154,8 +132,18 @@ public class HomeScreenActivity extends AppCompatActivity {
                 dialog.show();
             }
         });
+    }
 
-
-
+    /** The diary is stored on this device and may only be opened by the account it belongs to. */
+    private void showDiaryLocked() {
+        new AlertDialog.Builder(this)
+                .setTitle("Diary belongs to another account")
+                .setMessage("The diary on this device was created with another account. Log in with that account to open it."
+                        + "\n\nYou can also erase it and start your own. This permanently deletes all entries on this device"
+                        + " and closes the app.")
+                .setPositiveButton(android.R.string.cancel, null)
+                .setNegativeButton("Erase diary", (dialog, which) ->
+                        ((ActivityManager) getSystemService(ACTIVITY_SERVICE)).clearApplicationUserData())
+                .show();
     }
 }

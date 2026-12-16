@@ -10,10 +10,12 @@ import com.faltenreich.diaguard.feature.food.FoodUtils;
 import com.faltenreich.diaguard.feature.food.networking.dto.ProductDto;
 import com.faltenreich.diaguard.feature.food.networking.dto.SearchResponseDto;
 import com.faltenreich.diaguard.shared.Helper;
+import com.faltenreich.diaguard.shared.data.database.entity.BaseEntity;
 import com.faltenreich.diaguard.shared.data.database.entity.BaseServerEntity;
 import com.faltenreich.diaguard.shared.data.database.entity.Food;
 import com.faltenreich.diaguard.shared.data.database.entity.FoodEaten;
 import com.faltenreich.diaguard.shared.data.primitive.StringUtils;
+import com.j256.ormlite.stmt.DeleteBuilder;
 import com.j256.ormlite.stmt.QueryBuilder;
 import com.j256.ormlite.stmt.SelectArg;
 import com.j256.ormlite.stmt.Where;
@@ -81,6 +83,21 @@ public class FoodDao extends BaseServerDao<Food> {
         } catch (SQLException exception) {
             Log.e(TAG, exception.toString());
             return new ArrayList<>();
+        }
+    }
+
+    /** Makes room for the common food of another language, but keeps custom food and everything that is part of a meal. */
+    public void deleteUnusedCommon() {
+        try {
+            QueryBuilder<FoodEaten, Long> usedFood = FoodEatenDao.getInstance().getQueryBuilder();
+            usedFood.selectColumns(FoodEaten.Column.FOOD).where().isNotNull(FoodEaten.Column.FOOD);
+            DeleteBuilder<Food, Long> deleteBuilder = getDeleteBuilder();
+            deleteBuilder.where().isNotNull(Food.Column.LABELS)
+                .and().isNull(BaseServerEntity.Column.SERVER_ID)
+                .and().notIn(BaseEntity.Column.ID, usedFood);
+            deleteBuilder.delete();
+        } catch (SQLException exception) {
+            Log.e(TAG, exception.toString());
         }
     }
 

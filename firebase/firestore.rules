@@ -1,0 +1,151 @@
+rules_version = '2';
+
+// GlucoGuide Firestore access policy. Everything is denied unless allowed below.
+//
+//   USERS/{uid}               profile, owner only
+//   USERS/{uid}/DOCTOR        owner only
+//   USERS/{uid}/CART          owner only, items must match the MEDICINES catalogue
+//   USERS/{uid}/ORDERS        owner only, prices are checked against MEDICINES
+//   USERS/{uid}/Appointments  owner only, price is checked against LAB_INFO
+//   USERS/TOTAL_USERS         sign-up counter, +1 in the same batch as a new profile
+//   MEDICINES, LAB_TEST_DATA  catalogue, read only (edit it in the Firebase console)
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function verifiedOwner(uid) {
+      return signedIn()
+        && request.auth.uid == uid
+        && request.auth.token.email_verified == true;
+    }
+
+    function text(value, max) {
+      return value is string && value.size() <= max;
+    }
+
+    function medicine(name) {
+      return get(/databases/$(database)/documents/MEDICINES/$(name)).data;
+    }
+
+    // The catalogue decides price and availability, never the client.
+    function matchesCatalogue(item) {
+      return item.name is string
+        && item.price == medicine(item.name).price
+        && medicine(item.name).availableUnits > 0;
+    }
+
+    // Rules have no loops. Ten is also the limit of document lookups per request.
+    function allMatchCatalogue(items) {
+      return items is list
+        && items.size() >= 1
+        && items.size() <= 10
+        && matchesCatalogue(items[0])
+        && (items.size() < 2 || matchesCatalogue(items[1]))
+        && (items.size() < 3 || matchesCatalogue(items[2]))
+        && (items.size() < 4 || matchesCatalogue(items[3]))
+        && (items.size() < 5 || matchesCatalogue(items[4]))
+        && (items.size() < 6 || matchesCatalogue(items[5]))
+        && (items.size() < 7 || matchesCatalogue(items[6]))
+        && (items.size() < 8 || matchesCatalogue(items[7]))
+        && (items.size() < 9 || matchesCatalogue(items[8]))
+        && (items.size() < 10 || matchesCatalogue(items[9]));
+    }
+
+    function validProfile(data) {
+      return data.keys().hasOnly(['EMAIL', 'NAME'])
+        && data.EMAIL == request.auth.token.email
+        && (data.get('NAME', '') == null || text(data.get('NAME', ''), 100));
+    }
+
+    function validDoctor(data) {
+      return data.keys().hasOnly(['DOC_NAME', 'DOC_SPECIALITY', 'DOC_ADDRESS',
+                                  'DOC_HOSPITAL', 'DOC_EMAIL', 'DOC_PHONE', 'DOC_STATUS'])
+        && text(data.DOC_NAME, 100)
+        && text(data.DOC_SPECIALITY, 100)
+        && text(data.DOC_ADDRESS, 300)
+        && text(data.DOC_HOSPITAL, 200)
+        && text(data.DOC_EMAIL, 254)
+        && text(data.DOC_PHONE, 20)
+        && data.get('DOC_STATUS', false) is bool;
+    }
+
+    function validOrder(data, orderId) {
+      return data.keys().hasOnly(['cartList', 'address', 'dateTime',
+                                  'paymentMethod', 'delivered', 'orderId'])
+        && data.orderId == orderId
+        && data.delivered == false
+        && data.paymentMethod in ['UPI', 'Cash on Delivery']
+        && text(data.address, 500) && data.address.size() > 0
+        && text(data.dateTime, 60) && data.dateTime.size() > 0
+        && allMatchCatalogue(data.cartList);
+    }
+
+    function validAppointment(data, appointmentId) {
+      let offer = get(/databases/$(database)/documents/LAB_TEST_DATA/$(data.labId)/LAB_INFO/$(data.packageId)).data;
+      return data.keys().hasOnly(['labName', 'labAddress', 'labPhoneNumber', 'testName',
+                                  'testImage', 'description', 'prerequisites', 'price', 'date',
+                                  'time', 'appointmentId', 'labId', 'packageId'])
+        && data.appointmentId == appointmentId
+        && data.price == offer.price
+        && data.testName == offer.packageName
+        && text(data.date, 10)
+        && text(data.time, 5);
+    }
+
+    match /USERS/TOTAL_USERS {
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['COUNT'])
+        && request.resource.data.COUNT == resource.data.COUNT + 1
+        && !exists(/databases/$(database)/documents/USERS/$(request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/USERS/$(request.auth.uid));
+    }
+
+    match /USERS/{uid} {
+      // Created at sign-up, before the address can have been verified.
+      allow create: if signedIn() && request.auth.uid == uid && validProfile(request.resource.data);
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow update: if verifiedOwner(uid) && validProfile(request.resource.data);
+
+      match /DOCTOR/{doctorId} {
+        allow read, delete: if verifiedOwner(uid);
+        allow create, update: if verifiedOwner(uid) && validDoctor(request.resource.data);
+      }
+
+      match /CART/{itemId} {
+        allow read, delete: if verifiedOwner(uid);
+        allow create, update: if verifiedOwner(uid)
+          && request.resource.data.name == itemId
+          && matchesCatalogue(request.resource.data);
+      }
+
+      match /ORDERS/{orderId} {
+        allow read: if verifiedOwner(uid);
+        allow create: if verifiedOwner(uid) && validOrder(request.resource.data, orderId);
+        // The only permitted change is cancelling part of an undelivered order.
+        allow update: if verifiedOwner(uid)
+          && resource.data.delivered == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cartList'])
+          && request.resource.data.cartList.size() >= 1
+          && request.resource.data.cartList.size() < resource.data.cartList.size()
+          && resource.data.cartList.hasAll(request.resource.data.cartList);
+        allow delete: if verifiedOwner(uid) && resource.data.delivered == false;
+      }
+
+      match /Appointments/{appointmentId} {
+        allow read, delete: if verifiedOwner(uid);
+        allow create: if verifiedOwner(uid) && validAppointment(request.resource.data, appointmentId);
+      }
+    }
+
+    match /MEDICINES/{medicineId} {
+      allow read: if signedIn();
+    }
+
+    match /LAB_TEST_DATA/{document=**} {
+      allow read: if signedIn();
+    }
+  }
+}

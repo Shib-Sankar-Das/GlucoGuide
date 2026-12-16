@@ -21,14 +21,16 @@ android {
     defaultConfig {
         minSdk 24
         targetSdk 34
-        versionCode 62
-        versionName "3.13.0"
+        versionCode 63
+        versionName "3.14.0"
         vectorDrawables.useSupportLibrary true
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner "com.faltenreich.diaguard.test.TestRunner"
         testInstrumentationRunnerArguments clearPackageData: 'true'
 
-        // Third-party API key injected at build time from local.properties (never committed to VCS).
-        buildConfigField "String", "FOODVISOR_API_KEY", "\"${localProperties.getProperty('FOODVISOR_API_KEY', '')}\""
+        // Service that forwards images to the food recognition, see server/food-scan.
+        // The key of the recognition must never be part of the app, since it can be extracted from the APK.
+        buildConfigField "String", "FOOD_SCAN_URL", "\"${localProperties.getProperty('FOOD_SCAN_URL', '')}\""
+        buildConfigField "String", "FIREBASE_EMULATOR_HOST", '""'
     }
 
     signingConfigs {
@@ -44,8 +46,15 @@ android {
 
     buildTypes {
         debug {
-            shrinkResources false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro', 'proguard-rules-dontobfuscate.pro'
+            // -PfirebaseEmulatorHost=10.0.2.2 uses the local Firebase emulators instead of production
+            buildConfigField "String", "FIREBASE_EMULATOR_HOST", "\"${project.findProperty('firebaseEmulatorHost') ?: ''}\""
+            // -PminifyDebug tests the code shrinking of the release build
+            minifyEnabled project.hasProperty('minifyDebug')
+            shrinkResources project.hasProperty('minifyDebug')
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (!project.hasProperty('minifyDebug')) {
+                proguardFiles 'proguard-rules-dontobfuscate.pro'
+            }
             testProguardFiles 'proguard-rules.pro'
         }
         release {
@@ -103,12 +112,6 @@ configurations {
     all*.exclude group: 'org.apache.commons', module: 'commons-io'
 }
 
-configurations.all {
-    resolutionStrategy {
-        force 'com.squareup.okhttp3:okhttp:4.10.0'
-    }
-}
-
 def espresso = '3.5.1'
 def jodaTime = '2.12.5'
 def ormLite = '5.1'
@@ -127,9 +130,9 @@ dependencies {
     implementation platform('com.google.firebase:firebase-bom:33.1.2')
     implementation 'com.google.firebase:firebase-firestore'
 
-    implementation 'com.squareup.okhttp3:okhttp:4.10.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
-    implementation 'org.jsoup:jsoup:1.14.3'
+    implementation 'org.jsoup:jsoup:1.23.2'
 
     implementation 'de.hdodenhof:circleimageview:3.1.0'
     implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
@@ -137,8 +140,14 @@ dependencies {
     implementation 'com.github.bumptech.glide:glide:4.12.0'
     annotationProcessor 'com.github.bumptech.glide:compiler:4.12.0'
 
-    implementation 'com.google.firebase:firebase-storage:20.0.1'
 
+    // Transitive dependencies with known vulnerabilities in the requested version
+    constraints {
+        implementation 'com.google.guava:guava:33.7.2-android'
+        implementation 'com.google.protobuf:protobuf-javalite:3.25.5'
+        implementation 'commons-beanutils:commons-beanutils:1.11.0'
+        implementation 'org.apache.commons:commons-lang3:3.18.0'
+    }
 
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'androidx.test.ext:junit:1.1.5'
@@ -151,11 +160,14 @@ dependencies {
 
 
 
-    androidTestImplementation "com.google.guava:guava:32.1.2-android"
+    androidTestImplementation 'com.google.guava:guava:33.7.2-android'
     androidTestImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
     androidTestImplementation "androidx.test.espresso:espresso-core:$espresso"
-    androidTestImplementation "androidx.test.espresso:espresso-contrib:$espresso"
+    androidTestImplementation("androidx.test.espresso:espresso-contrib:$espresso") {
+        // Conflicts with protobuf-javalite, which Firebase requires
+        exclude group: 'com.google.protobuf', module: 'protobuf-lite'
+    }
     androidTestImplementation 'androidx.test:runner:1.5.2'
     androidTestUtil 'androidx.test:orchestrator:1.4.2'
 
@@ -173,10 +185,6 @@ dependencies {
     implementation 'org.greenrobot:eventbus:3.2.0'
 
     implementation "com.squareup.retrofit2:retrofit:$retrofit"
-    // Workaround: Force obsolete version of OkHttp to fix crash on Android 4
-    // https://github.com/square/okhttp/issues/4622
-    // noinspection GradleDependency
-    implementation("com.squareup.okhttp3:okhttp") { version { strictly '3.12.8' } }
     implementation "com.squareup.retrofit2:converter-gson:$retrofit"
     implementation 'com.google.code.gson:gson:2.8.9'
 

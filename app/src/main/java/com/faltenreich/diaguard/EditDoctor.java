@@ -4,8 +4,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
-import android.widget.CheckBox;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.Toast;
 
@@ -18,7 +16,6 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 public class EditDoctor extends AppCompatActivity {
 
-    private EditText DocName, DocSpeciality, DocAddress, DocHospital, DocEmail, DocContact;
     private ImageView backButton;
     private Button DocSubmit;
 
@@ -34,21 +31,11 @@ public class EditDoctor extends AppCompatActivity {
         });
 
 
-        DocName = findViewById(R.id.doctorName);
-        DocSpeciality = findViewById(R.id.docSpeciality);
-        DocAddress = findViewById(R.id.docAdd);
-        DocHospital = findViewById(R.id.docHospital);
-        DocEmail = findViewById(R.id.docEmail);
-        DocContact = findViewById(R.id.docPhone);
+        DoctorForm form = new DoctorForm(this);
 
         DocSubmit = findViewById(R.id.addButton);
 
         backButton = findViewById(R.id.backButton);
-
-        DocName.setSingleLine(true);
-        DocSpeciality.setSingleLine(true);
-        DocAddress.setSingleLine(true);
-        DocHospital.setSingleLine(true);
 
         Intent intent = getIntent();
         String name = intent.getStringExtra("DOCTOR_NAME");
@@ -66,25 +53,15 @@ public class EditDoctor extends AppCompatActivity {
             }
         });
 
-        DocName.setText(name);
-        DocSpeciality.setText(speciality);
-        DocAddress.setText(address);
-        DocHospital.setText(hospital);
-        DocEmail.setText(email);
-        DocContact.setText(contact);
+        form.show(new DoctorModle(name, speciality, address, hospital, email, contact, status));
 
         DocSubmit.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-
-                String newName = DocName.getText().toString();
-                String newSpeciality = DocSpeciality.getText().toString();
-                String newAddress = DocAddress.getText().toString();
-                String newHospital = DocHospital.getText().toString();
-                String newEmail = DocEmail.getText().toString();
-                String newContact = DocContact.getText().toString();
-
-                DoctorModle updatedDoctor = new DoctorModle(newName, newSpeciality, newAddress, newHospital, newEmail, newContact, status);
+                DoctorModle updatedDoctor = form.read(email, status);
+                if (updatedDoctor == null) {
+                    return;
+                }
 
                 DbQuery.updateDoctorData(email, updatedDoctor, new MyCompleteListener() {
                     @Override

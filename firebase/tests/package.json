@@ -1,0 +1,14 @@
+{
+  "name": "glucoguide-firestore-rules-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "firebase emulators:exec --config ../../firebase.json --project demo-glucoguide --only firestore \"node --test\"",
+    "emulators": "firebase emulators:start --config ../../firebase.json --project glucoguide-database --only auth,firestore",
+    "seed": "node seed.js"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.5.1"
+  }
+}

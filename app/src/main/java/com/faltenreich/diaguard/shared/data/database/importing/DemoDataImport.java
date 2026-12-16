@@ -7,6 +7,7 @@ import android.util.Log;
 import com.faltenreich.diaguard.feature.export.job.csv.CsvImport;
 import com.faltenreich.diaguard.feature.export.job.date.DemoDateStrategy;
 import com.faltenreich.diaguard.feature.config.ApplicationConfig;
+import com.faltenreich.diaguard.shared.data.database.dao.EntryDao;
 
 import org.joda.time.DateTime;
 
@@ -27,7 +28,8 @@ class DemoDataImport implements Importing {
 
     @Override
     public boolean requiresImport() {
-        return ApplicationConfig.importDemoData();
+        // This runs on every start, so the demo data must not be added again
+        return ApplicationConfig.importDemoData() && EntryDao.getInstance().getAll().isEmpty();
     }
 
     @Override

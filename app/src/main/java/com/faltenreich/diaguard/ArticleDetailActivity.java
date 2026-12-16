@@ -1,5 +1,6 @@
 package com.faltenreich.diaguard;
 
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -10,7 +11,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.bumptech.glide.Glide;
+import com.faltenreich.diaguard.shared.security.SafeLink;
 
 public class ArticleDetailActivity extends AppCompatActivity {
 
@@ -28,23 +29,23 @@ public class ArticleDetailActivity extends AppCompatActivity {
         String title = intent.getStringExtra("title");
         String imageUrl = intent.getStringExtra("imageUrl");
         String description = intent.getStringExtra("description");
-        String link = intent.getStringExtra("link");
 
         tvArticleDetailTitle.setText(title);
         tvArticleDetailDescription.setText(description);
 
-        if (imageUrl != null && !imageUrl.isEmpty()) {
-            Glide.with(this).load(imageUrl).into(ivArticleDetailImage);
-        } else {
-            ivArticleDetailImage.setImageResource(R.drawable.medicine_1);
-        }
+        CatalogueImage.load(ivArticleDetailImage, imageUrl, R.drawable.medicine_1);
 
+        // The feed is remote content, so it may only open websites
+        String link = SafeLink.httpsOrNull(intent.getStringExtra("link"));
         btnMore.setOnClickListener(v -> {
-            if (link != null && !link.isEmpty()) {
-                Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(link));
-                startActivity(browserIntent);
-            } else {
-                Toast.makeText(ArticleDetailActivity.this, "No link available" + link, Toast.LENGTH_SHORT).show();
+            if (link == null) {
+                Toast.makeText(this, "No link available", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(link)));
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(this, "No browser found", Toast.LENGTH_SHORT).show();
             }
         });
     }

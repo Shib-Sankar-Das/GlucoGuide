@@ -37,27 +37,53 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/iconP" />
 
+    <!-- The colored background ends 500dp above the bottom of the screen, see predction_diabetic.xml.
+         The margin below it leaves room for the navigation bar, which adds padding to this layout. -->
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/backgroundEnd"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_end="500dp" />
+
+    <Space
+        android:id="@+id/background"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@+id/backgroundEnd"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/header"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="resultP,background" />
+
     <TextView
         android:id="@+id/ageR"
-        android:layout_width="144dp"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="32dp"
-        android:layout_marginTop="64dp"
+        android:layout_marginTop="56dp"
         android:drawableLeft="@drawable/ic_account"
         android:drawablePadding="8dp"
         android:drawableTint="@color/green"
         android:ems="10"
         android:hint="Age"
         android:inputType="number"
+        app:layout_constraintEnd_toStartOf="@+id/bmiR"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/resultP" />
+        app:layout_constraintTop_toBottomOf="@+id/header" />
 
     <TextView
         android:id="@+id/bmiR"
-        android:layout_width="144dp"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
-        android:layout_marginTop="64dp"
+        android:layout_marginTop="56dp"
         android:layout_marginEnd="32dp"
         android:drawableLeft="@drawable/man1"
         android:drawablePadding="8dp"
@@ -66,9 +92,8 @@
         android:hint="BMI"
         android:inputType="numberDecimal"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="1.0"
         app:layout_constraintStart_toEndOf="@+id/ageR"
-        app:layout_constraintTop_toBottomOf="@+id/resultP" />
+        app:layout_constraintTop_toBottomOf="@+id/header" />
 
 
     <TextView
@@ -90,7 +115,7 @@
 
     <TextView
         android:id="@+id/GlucoseR"
-        android:layout_width="144dp"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="32dp"
         android:layout_marginTop="16dp"
@@ -99,13 +124,13 @@
         android:drawableTint="@color/green"
         android:ems="10"
         android:hint="Glucose"
-        android:inputType="number"
+        app:layout_constraintEnd_toStartOf="@+id/InsulinR"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/BloodPressureR" />
 
     <TextView
         android:id="@+id/InsulinR"
-        android:layout_width="144dp"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
@@ -115,9 +140,7 @@
         android:drawableTint="@color/green"
         android:ems="10"
         android:hint="Insulin"
-        android:inputType="number"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="1.0"
         app:layout_constraintStart_toEndOf="@+id/GlucoseR"
         app:layout_constraintTop_toBottomOf="@+id/BloodPressureR" />
 

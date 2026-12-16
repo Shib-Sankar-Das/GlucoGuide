@@ -3,67 +3,116 @@ name: ci
 on:
   push:
     branches:
-      - develop
+      - release
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  android:
-    runs-on: macos-latest
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+
+    - name: Set up JDK
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'zulu'
+        java-version: '17'
+
+    # Also validates the checksum of the Gradle wrapper
+    - name: Set up Gradle
+      uses: gradle/actions/setup-gradle@v4
+
+    - name: Build and run unit tests
+      run: |
+        chmod +x gradlew
+        ./gradlew assembleStoreDebug testStoreDebugUnitTest
+
+    - name: Upload test reports
+      uses: actions/upload-artifact@v4
+      with:
+        name: unit-reports
+        path: app/build/reports
+      if: always()
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+
+    - name: Set up JDK for the Firestore emulator
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'zulu'
+        java-version: '21'
+
+    - name: Set up Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+
+    - name: Test Firestore rules
+      working-directory: firebase/tests
+      run: |
+        npm install --global firebase-tools@15.38.1
+        npm ci
+        npm test
+
+    - name: Test food scan proxy
+      working-directory: server/food-scan
+      run: npm test
+
+  instrumentation:
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         api-level:
-          - 21
-          - 29
-
+          - 24
+          - 34
     steps:
     - name: Checkout
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
+      with:
+        persist-credentials: false
 
     - name: Set up JDK
-      uses: actions/setup-java@v3
+      uses: actions/setup-java@v4
       with:
         distribution: 'zulu'
         java-version: '17'
-        cache: 'gradle'
 
-    - name: Set up Android SDK
-      uses: android-actions/setup-android@v3
+    - name: Set up Gradle
+      uses: gradle/actions/setup-gradle@v4
 
-    - name: Validate Gradle wrapper
-      uses: gradle/wrapper-validation-action@v1
-
-    - name: Grant execute permission for Gradle wrapper
-      run: chmod +x gradlew
-
-    - name: Cache Gradle dependencies
-      uses: actions/cache@v2
-      with:
-        path: |
-          ~/.gradle/caches
-          ~/.gradle/wrapper
-          !~/.gradle/wrapper/dists/**/gradle*.zip
-        key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*') }}
-        restore-keys: |
-          ${{ runner.os }}-gradle-
-
-    - name: Build
-      run: ./gradlew build --no-daemon
-
-    - name: Run unit tests
-      run: ./gradlew testBetaDebugUnitTest
+    - name: Enable hardware acceleration
+      run: |
+        echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+        sudo udevadm control --reload-rules
+        sudo udevadm trigger --name-match=kvm
 
     - name: Run instrumentation tests
       uses: reactivecircus/android-emulator-runner@v2
       with:
         api-level: ${{ matrix.api-level }}
-        script: ./gradlew connectedBetaDebugAndroidTest
+        arch: x86_64
+        script: chmod +x gradlew && ./gradlew connectedBetaDebugAndroidTest
 
     - name: Upload test reports
-      uses: actions/upload-artifact@v2
+      uses: actions/upload-artifact@v4
       with:
-        name: reports
+        name: instrumentation-reports-${{ matrix.api-level }}
         path: app/build/reports
       if: always()

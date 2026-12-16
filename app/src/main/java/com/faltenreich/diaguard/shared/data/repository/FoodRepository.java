@@ -79,7 +79,10 @@ public class FoodRepository {
                 if (page == 0 && !hasQuery) {
                     List<FoodEaten> foodEatenList = FoodEatenDao.getInstance().getLatest(LATEST_FOOD_EATEN_COUNT);
                     for (FoodEaten foodEaten : foodEatenList) {
-                        items.add(new FoodSearchListItem(foodEaten));
+                        // Changing the language used to delete food that was still part of a meal
+                        if (foodEaten.getFood() != null) {
+                            items.add(new FoodSearchListItem(foodEaten));
+                        }
                     }
                 }
 

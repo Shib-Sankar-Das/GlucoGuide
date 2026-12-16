@@ -5,6 +5,7 @@ import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -62,12 +63,9 @@ public class MedicineActivity extends AppCompatActivity {
 
                     @Override
                     public void onFailure() {
-
+                        Toast.makeText(MedicineActivity.this, "Failed to load doctors", Toast.LENGTH_SHORT).show();
                     }
                 });
-
-                /*Intent intent = new Intent(MedicineActivity.this, FindDoctorActivity.class);
-                startActivity(intent);*/
 
             }
         });

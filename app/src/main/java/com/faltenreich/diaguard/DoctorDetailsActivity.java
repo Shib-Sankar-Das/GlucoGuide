@@ -86,12 +86,12 @@ public class DoctorDetailsActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(DoctorDetailsActivity.this, EditDoctor.class);
-                intent.putExtra("DOCTOR_NAME", name);
-                intent.putExtra("DOCTOR_SPECIALITY", speciality);
-                intent.putExtra("DOCTOR_ADDRESS", address);
-                intent.putExtra("DOCTOR_HOSPITAL", hospital);
+                intent.putExtra("DOCTOR_NAME", doctorName.getText().toString());
+                intent.putExtra("DOCTOR_SPECIALITY", doctorSpeciality.getText().toString());
+                intent.putExtra("DOCTOR_ADDRESS", doctorAddress.getText().toString());
+                intent.putExtra("DOCTOR_HOSPITAL", doctorHospital.getText().toString());
                 intent.putExtra("DOCTOR_EMAIL", email);
-                intent.putExtra("DOCTOR_CONTACT", contact);
+                intent.putExtra("DOCTOR_CONTACT", doctorContact.getText().toString());
                 intent.putExtra("DOCTOR_STATUS", status);
                 startActivity(intent);
             }
@@ -136,20 +136,14 @@ public class DoctorDetailsActivity extends AppCompatActivity {
                 }
             }
         };
-
-
-        }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
+        // Sent by the edit screen while this one is paused
         LocalBroadcastManager.getInstance(this).registerReceiver(updateReceiver, new IntentFilter("DOCTOR_DATA_UPDATED"));
     }
 
     @Override
-    protected void onPause() {
-        super.onPause();
+    protected void onDestroy() {
         LocalBroadcastManager.getInstance(this).unregisterReceiver(updateReceiver);
+        super.onDestroy();
     }
 
     private void updateUI(String name, String speciality, String address, String hospital, String email, String contact, boolean status) {
@@ -160,6 +154,8 @@ public class DoctorDetailsActivity extends AppCompatActivity {
         doctorEmail.setText(email);
         doctorContact.setText(contact);
         doctorStatus.setChecked(status);
+        this.email = email;
+        this.status = status;
     }
 
 

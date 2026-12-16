@@ -3,7 +3,6 @@ package com.faltenreich.diaguard;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.Log;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -12,10 +11,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import org.jsoup.Jsoup;
-import org.jsoup.nodes.Document;
-import org.jsoup.nodes.Element;
-import org.jsoup.select.Elements;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -29,7 +24,9 @@ import okhttp3.Response;
 
 public class ArticleActivity extends AppCompatActivity {
 
-    private static final String RSS_URL = "https://www.healthshots.com/rss-feeds/daily-health/";
+    private static final String RSS_URL = "https://www.healthshots.com/rss-feeds/preventive-care/";
+    private static final long MAX_FEED_BYTES = 2 * 1024 * 1024;
+
     private RecyclerView recyclerView;
     private ArticleAdapter articleAdapter;
     private List<Article> articleList = new ArrayList<>();
@@ -71,51 +68,31 @@ public class ArticleActivity extends AppCompatActivity {
         client.newCall(request).enqueue(new Callback() {
             @Override
             public void onFailure(Call call, IOException e) {
-                runOnUiThread(() -> Toast.makeText(ArticleActivity.this, "Failed to fetch RSS feed", Toast.LENGTH_SHORT).show());
-                Log.e("ArticleActivity", "Failed to fetch RSS feed", e);
+                showError();
             }
 
             @Override
             public void onResponse(Call call, Response response) throws IOException {
-                if (response.isSuccessful()) {
-                    String rssFeed = response.body().string();
-                    parseRSSFeed(rssFeed);
-                } else {
-                    runOnUiThread(() -> Toast.makeText(ArticleActivity.this, "Failed to fetch RSS feed", Toast.LENGTH_SHORT).show());
+                try (response) {
+                    List<Article> articles = response.isSuccessful()
+                            ? ArticleFeed.parse(response.peekBody(MAX_FEED_BYTES).string())
+                            : new ArrayList<>();
+                    if (articles.isEmpty()) {
+                        showError();
+                        return;
+                    }
+                    runOnUiThread(() -> {
+                        articleList.clear();
+                        articleList.addAll(articles);
+                        filterArticles(((EditText) findViewById(R.id.etSearch)).getText().toString());
+                    });
                 }
             }
         });
     }
 
-    private void parseRSSFeed(String rssFeed) {
-        try {
-            Document document = Jsoup.parse(rssFeed);
-            Elements items = document.select("item");
-
-            for (Element item : items) {
-                Article article = new Article();
-                article.setTitle(Jsoup.parse(item.select("title").text()).text());
-                article.setLink(item.select("link").text());
-                article.setDescription(Jsoup.parse(item.select("description").text()).text());
-                article.setPubDate(item.select("pubDate").text());
-
-                Elements mediaContent = item.select("media|content");
-                if (mediaContent != null && !mediaContent.isEmpty()) {
-                    article.setImageUrl(mediaContent.attr("url"));
-                }
-
-                articleList.add(article);
-            }
-
-            runOnUiThread(() -> {
-                filteredList.clear();
-                filteredList.addAll(articleList);
-                articleAdapter.notifyDataSetChanged();
-            });
-        } catch (Exception e) {
-            runOnUiThread(() -> Toast.makeText(ArticleActivity.this, "Failed to parse RSS feed", Toast.LENGTH_SHORT).show());
-            Log.e("ArticleActivity", "Failed to parse RSS feed", e);
-        }
+    private void showError() {
+        runOnUiThread(() -> Toast.makeText(this, "Failed to load articles", Toast.LENGTH_SHORT).show());
     }
 
     private void filterArticles(String query) {

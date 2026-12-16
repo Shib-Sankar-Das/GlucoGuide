@@ -7,8 +7,6 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.request.RequestOptions;
 import java.util.List;
 
 public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.AppointmentViewHolder> {
@@ -45,14 +43,7 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
         holder.time.setText(appointmentModel.getTime());
         holder.cost.setText(String.valueOf(appointmentModel.getPrice()) + " Rs.");
 
-        if (appointmentModel.getTestImage() != null && !appointmentModel.getTestImage().isEmpty()) {
-            Glide.with(holder.itemView.getContext())
-                    .load(appointmentModel.getTestImage())
-                    .apply(new RequestOptions().placeholder(R.drawable.lab))
-                    .into(holder.testImage);
-        } else {
-            holder.testImage.setImageResource(R.drawable.lab);
-        }
+        CatalogueImage.load(holder.testImage, appointmentModel.getTestImage(), R.drawable.lab);
 
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {

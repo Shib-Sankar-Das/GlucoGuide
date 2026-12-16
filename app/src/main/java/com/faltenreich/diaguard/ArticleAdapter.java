@@ -11,7 +11,6 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.bumptech.glide.Glide;
 
 import java.util.List;
 
@@ -38,11 +37,7 @@ public class ArticleAdapter extends RecyclerView.Adapter<ArticleAdapter.ArticleV
         holder.tvArticleTitle.setText(article.getTitle());
         holder.tvArticlePubDate.setText(article.getPubDate());
 
-        if (article.getImageUrl() != null && !article.getImageUrl().isEmpty()) {
-            Glide.with(context).load(article.getImageUrl()).into(holder.ivArticleImage);
-        } else {
-            holder.ivArticleImage.setImageResource(R.drawable.medicine_1);
-        }
+        CatalogueImage.load(holder.ivArticleImage, article.getImageUrl(), R.drawable.medicine_1);
 
         holder.itemView.setOnClickListener(v -> {
             Intent intent = new Intent(context, ArticleDetailActivity.class);

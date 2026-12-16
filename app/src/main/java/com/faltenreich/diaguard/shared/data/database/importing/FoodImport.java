@@ -73,7 +73,7 @@ class FoodImport implements Importing {
             }
 
             Collections.reverse(foodList);
-            FoodDao.getInstance().deleteAll();
+            FoodDao.getInstance().deleteUnusedCommon();
             FoodDao.getInstance().bulkCreateOrUpdate(foodList);
 
             Log.i(TAG, String.format("Imported %d common food items from csv", foodList.size()));

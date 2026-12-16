@@ -1,0 +1,8 @@
+{
+  "name": "glucoguide-food-scan",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

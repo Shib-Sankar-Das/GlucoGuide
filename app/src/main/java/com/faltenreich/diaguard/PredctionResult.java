@@ -57,10 +57,10 @@ public class PredctionResult extends AppCompatActivity {
         bloodPressure = intent.getStringExtra("bloodPressure");
         skinThickness = intent.getStringExtra("skinThickness");
         insulin = intent.getStringExtra("insulin");
-        dpf = intent.getStringExtra("dpf");
+        dpf = intent.getStringExtra("diabetesPedigreeFunction");
 
 
-        if(result.equals("1"))
+        if("1".equals(result))
         {
 
             rootView.setBackgroundResource(R.drawable.predction_diabetic);

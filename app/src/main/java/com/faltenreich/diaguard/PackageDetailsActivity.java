@@ -4,19 +4,19 @@ import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.request.RequestOptions;
-import com.google.firebase.auth.FirebaseAuth;
+import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.firestore.DocumentReference;
-import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.Source;
 import java.util.Calendar;
+import java.util.Locale;
 import java.util.UUID;
 
 public class PackageDetailsActivity extends AppCompatActivity {
@@ -25,7 +25,6 @@ public class PackageDetailsActivity extends AppCompatActivity {
     private TextView packageNameTextView, packagePriceTextView, packageDescriptionTextView, packagePrerequisitesTextView, dateTextView, timeTextView;
     private Button setDateButton, setTimeButton, setAppointmentButton;
     private String date, time;
-    private FirebaseFirestore db;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -43,8 +42,6 @@ public class PackageDetailsActivity extends AppCompatActivity {
         setTimeButton = findViewById(R.id.set_time_button);
         setAppointmentButton = findViewById(R.id.set_appointment_button);
 
-        db = FirebaseFirestore.getInstance();
-
         PackageModel packageModel = (PackageModel) getIntent().getSerializableExtra("PACKAGE_MODEL");
 
         if (packageModel != null) {
@@ -53,14 +50,7 @@ public class PackageDetailsActivity extends AppCompatActivity {
             packageDescriptionTextView.setText(packageModel.getDescription());
             packagePrerequisitesTextView.setText(packageModel.getPrerequisites());
 
-            if (packageModel.getImage() != null && !packageModel.getImage().isEmpty()) {
-                Glide.with(this)
-                        .load(packageModel.getImage())
-                        .apply(new RequestOptions().placeholder(R.drawable.lab))
-                        .into(packageImageView);
-            } else {
-                packageImageView.setImageResource(R.drawable.lab);
-            }
+            CatalogueImage.load(packageImageView, packageModel.getImage(), R.drawable.lab);
         }
 
         setDateButton.setOnClickListener(v -> showDatePicker());
@@ -74,13 +64,14 @@ public class PackageDetailsActivity extends AppCompatActivity {
             date = dayOfMonth + "/" + (month + 1) + "/" + year;
             dateTextView.setText(date);
         }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH));
+        datePickerDialog.getDatePicker().setMinDate(System.currentTimeMillis());
         datePickerDialog.show();
     }
 
     private void showTimePicker() {
         Calendar calendar = Calendar.getInstance();
         TimePickerDialog timePickerDialog = new TimePickerDialog(this, (view, hourOfDay, minute) -> {
-            time = hourOfDay + ":" + minute;
+            time = String.format(Locale.US, "%02d:%02d", hourOfDay, minute);
             timeTextView.setText(time);
         }, calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE), true);
         timePickerDialog.show();
@@ -106,41 +97,55 @@ public class PackageDetailsActivity extends AppCompatActivity {
             return;
         }
 
-        String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
-        String labId = getIntent().getStringExtra("LAB_ID");
-        DocumentReference lab_db = FirebaseFirestore.getInstance().collection("LAB_TEST_DATA").document(labId);
-        lab_db.get().addOnSuccessListener(documentSnapshot -> {
-            if (documentSnapshot.exists()) {
-                String labName = documentSnapshot.getString("NAME");
-                String labAddress = documentSnapshot.getString("ADDRESS");
-                String labContact = documentSnapshot.getString("CONTACT");
+        // The displayed price may be outdated, so the offer is read again before booking
+        setAppointmentButton.setEnabled(false);
+        DocumentReference lab = DbQuery.firestore().collection("LAB_TEST_DATA").document(getIntent().getStringExtra("LAB_ID"));
+        Task<DocumentSnapshot> labRequest = lab.get(Source.SERVER);
+        Task<DocumentSnapshot> offerRequest = lab.collection("LAB_INFO").document(packageModel.getPackageId()).get(Source.SERVER);
+        Tasks.whenAllSuccess(labRequest, offerRequest)
+                .addOnSuccessListener(this, results -> {
+                    DocumentSnapshot labData = labRequest.getResult();
+                    PackageModel offer = offerRequest.getResult().toObject(PackageModel.class);
+                    if (!labData.exists() || offer == null) {
+                        onAppointmentFailed("This package is no longer available");
+                    } else if (offer.getPrice() != packageModel.getPrice()) {
+                        packageModel.setPrice(offer.getPrice());
+                        packagePriceTextView.setText(offer.getPrice() + " Rs.");
+                        onAppointmentFailed("The price has changed. Please check it and try again.");
+                    } else {
+                        saveAppointment(labData, offer, packageModel.getPackageId());
+                    }
+                })
+                .addOnFailureListener(this, e -> onAppointmentFailed("Failed to set the appointment. Please try again."));
+    }
 
-                String appointmentId = UUID.randomUUID().toString();
-                AppointmentModel appointmentModel = new AppointmentModel(
-                        labName,
-                        labAddress,
-                        labContact,
-                        packageModel.getPackageName(),
-                        packageModel.getImage(),
-                        packageModel.getDescription(),
-                        packageModel.getPrerequisites(),
-                        packageModel.getPrice(),
-                        date,
-                        time,
-                        appointmentId
-                );
+    private void saveAppointment(DocumentSnapshot lab, PackageModel offer, String packageId) {
+        String appointmentId = UUID.randomUUID().toString();
+        AppointmentModel appointmentModel = new AppointmentModel(
+                lab.getString("NAME"),
+                lab.getString("ADDRESS"),
+                lab.getString("CONTACT"),
+                offer.getPackageName(),
+                offer.getImage(),
+                offer.getDescription(),
+                offer.getPrerequisites(),
+                offer.getPrice(),
+                date,
+                time,
+                appointmentId,
+                lab.getId(),
+                packageId
+        );
+        DbQuery.userCollection("Appointments").document(appointmentId).set(appointmentModel)
+                .addOnSuccessListener(this, aVoid -> {
+                    setAppointmentButton.setEnabled(true);
+                    startActivity(new Intent(this, AppointmentActivity.class));
+                })
+                .addOnFailureListener(this, e -> onAppointmentFailed("Failed to set the appointment. Please try again."));
+    }
 
-                db.collection("USERS").document(userId).collection("Appointments")
-                        .document(appointmentId)
-                        .set(appointmentModel)
-                        .addOnSuccessListener(aVoid -> {
-                            Intent intent = new Intent(PackageDetailsActivity.this, AppointmentActivity.class);
-                            startActivity(intent);
-                        })
-                        .addOnFailureListener(e -> Log.w("PackageDetailsActivity", "Error adding document", e));
-            } else {
-                Log.w("PackageDetailsActivity", "No such document");
-            }
-        }).addOnFailureListener(e -> Log.w("PackageDetailsActivity", "Error getting document", e));
+    private void onAppointmentFailed(String message) {
+        setAppointmentButton.setEnabled(true);
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
 }
