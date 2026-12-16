@@ -101,7 +101,7 @@
                 style="@style/Padding"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?android:listDivider"
+                android:background="@color/care_surface_variant"
                 android:text="@string/nutriments_per_100g" />
 
             <com.faltenreich.diaguard.feature.food.edit.NutrientInputLayout

@@ -27,6 +27,7 @@ import com.faltenreich.diaguard.databinding.FragmentEntryEditBinding;
 import com.faltenreich.diaguard.feature.alarm.AlarmUtils;
 import com.faltenreich.diaguard.feature.category.CategoryComparatorFactory;
 import com.faltenreich.diaguard.feature.category.CategoryListFragment;
+import com.faltenreich.diaguard.feature.datetime.DateTimeUtils;
 import com.faltenreich.diaguard.feature.datetime.DatePicker;
 import com.faltenreich.diaguard.feature.datetime.TimePicker;
 import com.faltenreich.diaguard.feature.entry.edit.measurement.MeasurementView;
@@ -67,6 +68,7 @@ import com.faltenreich.diaguard.shared.view.chip.ChipView;
 import com.faltenreich.diaguard.shared.view.edittext.EditTextUtils;
 import com.faltenreich.diaguard.shared.view.fragment.BaseFragment;
 import com.faltenreich.diaguard.shared.view.picker.NumberPickerDialog;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -90,6 +92,7 @@ public class EntryEditFragment
     public static final String EXTRA_CATEGORY = "category";
     public static final String EXTRA_ENTRY_ID = "entryId";
     public static final String EXTRA_FOOD_ID = "foodId";
+    public static final String EXTRA_FOOD_AMOUNT = "foodAmount";
     public static final String EXTRA_DATE = "date";
 
     public static EntryEditFragment newInstance(@Nullable Entry entry) {
@@ -109,6 +112,15 @@ public class EntryEditFragment
             arguments.putLong(EntryEditFragment.EXTRA_FOOD_ID, food.getId());
             fragment.setArguments(arguments);
         }
+        return fragment;
+    }
+
+    public static EntryEditFragment newInstance(long foodId, int amountInGrams) {
+        EntryEditFragment fragment = new EntryEditFragment();
+        Bundle arguments = new Bundle();
+        arguments.putLong(EntryEditFragment.EXTRA_FOOD_ID, foodId);
+        arguments.putInt(EntryEditFragment.EXTRA_FOOD_AMOUNT, amountInGrams);
+        fragment.setArguments(arguments);
         return fragment;
     }
 
@@ -136,6 +148,8 @@ public class EntryEditFragment
     private ViewGroup alarmContainer;
     private Button alarmButton;
     private LinearLayout measurementContainer;
+    private ViewGroup categoryContainer;
+    private ChipGroup categoryListView;
 
     @Override
     protected FragmentEntryEditBinding createBinding(LayoutInflater layoutInflater) {
@@ -153,8 +167,8 @@ public class EntryEditFragment
     @Override
     public FabDescription getFabDescription() {
         return new FabDescription(
-            FabProperties.confirmButton(view -> trySubmit()),
-            FabProperties.addButton(view -> openCategoryPicker()),
+            FabProperties.confirmButton(R.string.save, view -> trySubmit()),
+            FabProperties.addButton(R.string.measurement_add, view -> openCategoryPicker()),
             false
         );
     }
@@ -163,17 +177,26 @@ public class EntryEditFragment
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         viewModel.setArguments(getArguments());
+        if (savedInstanceState != null) {
+            viewModel.restoreState(savedInstanceState);
+        }
         tagAdapter = new TagAutoCompleteAdapter(requireContext());
-        setArguments(null);
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        viewModel.saveState(outState);
     }
 
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        isRecreated = scrollView != null;
+        isRecreated = scrollView != null || savedInstanceState != null;
+        Entry entry = viewModel.loadEntry();
         bindViews();
         initLayout();
-        initData();
+        setEntry(entry);
     }
 
     @Override
@@ -208,6 +231,8 @@ public class EntryEditFragment
         alarmContainer = getBinding().alarmContainer;
         alarmButton = getBinding().alarmButton;
         measurementContainer = getBinding().measurementContainer;
+        categoryContainer = getBinding().categoryContainer;
+        categoryListView = getBinding().categoryListView;
     }
 
     private void initLayout() {
@@ -252,10 +277,6 @@ public class EntryEditFragment
         invalidateAlarm();
     }
 
-    private void initData() {
-        viewModel.observeEntry(requireContext(), this::setEntry);
-    }
-
     private void setEntry(@NonNull Entry entry) {
         noteInput.setText(entry.getNote());
 
@@ -284,6 +305,7 @@ public class EntryEditFragment
         }
 
         invalidateDateTime();
+        invalidateCategories();
     }
 
     private void setTags(List<Tag> tags) {
@@ -323,6 +345,43 @@ public class EntryEditFragment
                 entry.getMeasurementCache().remove(indexInCache);
             }
         }
+        invalidateCategories();
+    }
+
+    /** Offers every category that is not part of the entry yet */
+    private void invalidateCategories() {
+        if (!isAdded()) {
+            // A measurement can still be moving out of the screen when the page is being closed
+            return;
+        }
+        categoryListView.removeAllViews();
+        for (Category category : viewModel.getActiveCategories()) {
+            if (!hasCategory(category)) {
+                Chip chip = (Chip) getLayoutInflater().inflate(R.layout.chip_category, categoryListView, false);
+                chip.setText(category.getStringResId());
+                chip.setChipIconResource(category.getIconImageResourceId());
+                chip.setOnClickListener(view -> {
+                    addCategory(category, false);
+                    invalidateCategories();
+                    focusCategory(category);
+                });
+                categoryListView.addView(chip);
+            }
+        }
+        categoryContainer.setVisibility(categoryListView.getChildCount() > 0 ? View.VISIBLE : View.GONE);
+    }
+
+    private void focusCategory(Category category) {
+        View measurementView = measurementContainer.getChildAt(indexOf(category));
+        // The input gets attached with the next layout
+        measurementView.post(() -> {
+            for (View view : measurementView.getFocusables(View.FOCUS_DOWN)) {
+                if (view instanceof EditText) {
+                    ViewUtils.showKeyboard(view);
+                    return;
+                }
+            }
+        });
     }
 
     private int indexOf(Category category) {
@@ -424,6 +483,7 @@ public class EntryEditFragment
                         removeCategory(category);
                     }
                 }
+                invalidateCategories();
             })
             .setNegativeButton(getString(R.string.cancel), (dialog, which) -> dialog.cancel())
             .setNeutralButton(R.string.settings, (dialog, which) -> openCategorySettings());
@@ -583,8 +643,7 @@ public class EntryEditFragment
                     LocalTime time = viewModel.getEntry().getDate() != null
                         ? viewModel.getEntry().getDate().toLocalTime()
                         : LocalTime.now();
-                    dateTime = dateTime.withTime(time);
-                    viewModel.getEntry().setDate(dateTime);
+                    viewModel.getEntry().setDate(DateTimeUtils.withTime(dateTime, time));
                     invalidateDateTime();
                 }
             })
@@ -607,11 +666,29 @@ public class EntryEditFragment
         Events.post(new PermissionRequestEvent(Permission.POST_NOTIFICATIONS, PermissionUseCase.REMINDER));
     }
 
+    /** Without this permission, the system can postpone the reminder for several minutes. */
+    private void askForExactAlarm() {
+        new MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.alarm_exact)
+            .setMessage(R.string.alarm_exact_desc)
+            .setPositiveButton(R.string.settings, (dialog, which) -> AlarmUtils.openExactAlarmSettings(requireContext()))
+            .setNegativeButton(R.string.alarm_exact_skip, null)
+            .show();
+    }
+
     private void showAlarmPicker() {
-        new NumberPickerDialog(requireContext(), R.string.minutes, viewModel.getAlarmInMinutes(), 0, 10_000, (number) -> {
-            viewModel.setAlarmInMinutes(number.intValue());
+        new NumberPickerDialog(requireContext(), R.string.alarm_reminder_in, R.string.minutes, 1, 10_000, number -> {
+            viewModel.setAlarmInMinutes(number);
             invalidateAlarm();
-        }).show(getChildFragmentManager());
+            if (number > 0 && !AlarmUtils.canBeExact(requireContext())) {
+                askForExactAlarm();
+            }
+        })
+            .setInitialValue(viewModel.getAlarmInMinutes())
+            .setSuggestions(30, 60, 90, 120)
+            .setPreview(number -> DateTimeUtils.parseInterval(requireContext(), (long) number * DateTimeConstants.MILLIS_PER_MINUTE))
+            .setReset(R.string.alarm_reminder_none)
+            .show();
     }
 
     private void openCategorySettings() {

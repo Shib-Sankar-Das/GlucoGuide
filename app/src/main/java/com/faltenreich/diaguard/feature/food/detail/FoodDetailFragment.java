@@ -65,6 +65,11 @@ public class FoodDetailFragment extends BaseFragment<FragmentFoodDetailBinding> 
     public void onResume() {
         super.onResume();
         invalidateData();
+        if (food == null || food.isDeleted()) {
+            // Deleted while being edited, the fragment can only be closed after the current transaction
+            requireView().post(this::finish);
+            return;
+        }
         invalidateLayout();
     }
 

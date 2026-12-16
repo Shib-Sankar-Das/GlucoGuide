@@ -23,6 +23,11 @@ public class FoodRepository {
 
     private static final long LATEST_FOOD_EATEN_COUNT = BaseDao.PAGE_SIZE;
 
+    public interface SearchCallback {
+        /** @param isComplete False if the online database should have been searched as well, but did not respond */
+        void onResult(List<FoodSearchListItem> items, boolean isComplete);
+    }
+
     private static FoodRepository instance;
 
     public static FoodRepository getInstance() {
@@ -34,21 +39,27 @@ public class FoodRepository {
 
     private FoodRepository() {}
 
-    public void search(Context context, String query, int page, DataCallback<List<FoodSearchListItem>> callback) {
+    public void search(Context context, String query, int page, SearchCallback callback) {
         if (page == 0
             && !StringUtils.isBlank(query)
             && PreferenceStore.getInstance().showBrandedFood()
             && NetworkingUtils.isOnline(context)
         ) {
-            searchOnline(context, query, page, result -> searchOffline(context, query, page, callback));
+            searchOnline(context, query, page, food ->
+                searchOffline(context, query, page, items -> callback.onResult(items, food != null)));
         } else {
-            searchOffline(context, query, page, callback);
+            searchOffline(context, query, page, items -> callback.onResult(items, true));
         }
     }
 
+    /** The result is null if the service did not respond. */
     private void searchOnline(Context context, String query, int page, DataCallback<List<Food>> callback) {
         OpenFoodFactsService.getInstance().search(query, page, (dto) -> {
-            if (dto == null || dto.products == null || dto.products.isEmpty()) {
+            if (dto == null) {
+                callback.onResult(null);
+                return;
+            }
+            if (dto.products == null || dto.products.isEmpty()) {
                 callback.onResult(new ArrayList<>());
                 return;
             }

@@ -1,14 +1,29 @@
 package com.faltenreich.diaguard;
 
-import android.os.Parcel;
-import android.os.Parcelable;
+import android.os.Bundle;
+import android.util.Log;
+
+import androidx.annotation.Nullable;
 
 import com.google.firebase.Timestamp;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.Exclude;
+import com.google.firebase.firestore.IgnoreExtraProperties;
 
-import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 
-public class Medicine implements Serializable, Parcelable {
+/**
+ * Medicine of the catalogue. Copies of it are part of the cart and of orders, where they have a quantity.
+ *
+ * It must not implement Parcelable: Firestore stores every getter, and that interface has a hidden one on newer devices.
+ * The Firestore rules reject unknown fields.
+ */
+@IgnoreExtraProperties
+public class Medicine {
+
+    private static final String TAG = Medicine.class.getSimpleName();
+
     private String name;
     private String description;
     private int availableUnits;
@@ -17,50 +32,67 @@ public class Medicine implements Serializable, Parcelable {
     private Timestamp expiryDate;
     private List<String> usedDrugs;
     private String imagePath;
+    private int quantity = 1;
 
-    public Medicine() {}
-
-    protected Medicine(Parcel in) {
-        name = in.readString();
-        description = in.readString();
-        availableUnits = in.readInt();
-        price = in.readDouble();
-        manufacturingDate = in.readParcelable(Timestamp.class.getClassLoader());
-        expiryDate = in.readParcelable(Timestamp.class.getClassLoader());
-        usedDrugs = in.createStringArrayList();
-        imagePath = in.readString();
+    /** Required by Firestore */
+    public Medicine() {
     }
 
-    public static final Parcelable.Creator<Medicine> CREATOR = new Parcelable.Creator<Medicine>() {
-        @Override
-        public Medicine createFromParcel(Parcel in) {
-            return new Medicine(in);
+    /** Returns null if the medicine does not exist or cannot be read. */
+    @Nullable
+    static Medicine from(DocumentSnapshot document) {
+        Medicine medicine;
+        try {
+            medicine = document.toObject(Medicine.class);
+        } catch (RuntimeException exception) {
+            Log.e(TAG, "Invalid medicine: " + document.getId(), exception);
+            return null;
         }
-
-        @Override
-        public Medicine[] newArray(int size) {
-            return new Medicine[size];
+        if (medicine == null) {
+            return null;
         }
-    };
-
-    @Override
-    public int describeContents() {
-        return 0;
+        // The name is the key of the cart and checked against the document id by the Firestore rules
+        medicine.name = document.getId();
+        if (medicine.imagePath == null && document.get("ImagePath") instanceof String) {
+            // Spelling of some entries in the catalogue
+            medicine.imagePath = document.getString("ImagePath");
+        }
+        return medicine;
     }
 
-    @Override
-    public void writeToParcel(Parcel dest, int flags) {
-        dest.writeString(name);
-        dest.writeString(description);
-        dest.writeInt(availableUnits);
-        dest.writeDouble(price);
-        dest.writeParcelable(manufacturingDate, flags);
-        dest.writeParcelable(expiryDate, flags);
-        dest.writeStringList(usedDrugs);
-        dest.writeString(imagePath);
+    /** Restores a medicine that has been passed to another screen. */
+    @Nullable
+    static Medicine from(@Nullable Bundle bundle) {
+        if (bundle == null || bundle.getString("name") == null) {
+            return null;
+        }
+        Medicine medicine = new Medicine();
+        medicine.name = bundle.getString("name");
+        medicine.description = bundle.getString("description");
+        medicine.availableUnits = bundle.getInt("availableUnits");
+        medicine.price = bundle.getDouble("price");
+        medicine.manufacturingDate = bundle.getParcelable("manufacturingDate");
+        medicine.expiryDate = bundle.getParcelable("expiryDate");
+        medicine.usedDrugs = bundle.getStringArrayList("usedDrugs");
+        medicine.imagePath = bundle.getString("imagePath");
+        medicine.quantity = bundle.getInt("quantity", 1);
+        return medicine;
     }
 
-    // Getters and Setters
+    Bundle toBundle() {
+        Bundle bundle = new Bundle();
+        bundle.putString("name", name);
+        bundle.putString("description", description);
+        bundle.putInt("availableUnits", availableUnits);
+        bundle.putDouble("price", price);
+        bundle.putParcelable("manufacturingDate", manufacturingDate);
+        bundle.putParcelable("expiryDate", expiryDate);
+        bundle.putStringArrayList("usedDrugs", usedDrugs != null ? new ArrayList<>(usedDrugs) : null);
+        bundle.putString("imagePath", imagePath);
+        bundle.putInt("quantity", quantity);
+        return bundle;
+    }
+
     public String getName() {
         return name;
     }
@@ -125,4 +157,32 @@ public class Medicine implements Serializable, Parcelable {
         this.imagePath = imagePath;
     }
 
+    /** Packages in the cart or order. Always one for the catalogue and for orders of previous versions. */
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
+
+    /** Most packages that can be ordered at once. */
+    @Exclude
+    int getMaxQuantity() {
+        return Math.min(Cart.MAX_QUANTITY, availableUnits);
+    }
+
+    @Exclude
+    double getTotal() {
+        return price * quantity;
+    }
+
+    @Exclude
+    static double getTotal(List<Medicine> medicines) {
+        double total = 0;
+        for (Medicine medicine : medicines) {
+            total += medicine.getTotal();
+        }
+        return total;
+    }
 }

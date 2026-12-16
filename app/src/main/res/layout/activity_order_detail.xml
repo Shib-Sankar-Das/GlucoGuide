@@ -1,153 +1,217 @@
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="10dp">
+    android:orientation="vertical">
 
-    <ImageView
-        android:id="@+id/medicine_image"
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="200dp"
-        android:layout_alignParentStart="true"
-        android:layout_margin="10dp"
-        android:src="@drawable/medicine_1"/>
+        android:layout_height="?attr/actionBarSize" />
 
-    <ScrollView
-        android:id="@+id/scroll_view"
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/medicine_image"
-        android:layout_marginTop="10dp">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-        <RelativeLayout
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/content"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="match_parent"
+            android:visibility="gone">
 
-            <TextView
-                android:id="@+id/medicine_name"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Medicine Name"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:layout_margin="8dp"/>
+                android:orientation="vertical"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="24dp">
 
-            <TextView
-                android:id="@+id/medicine_description"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_below="@id/medicine_name"
-                android:text="Description"
-                android:textSize="16sp"
-                android:layout_margin="8dp"/>
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
 
-            <TextView
-                android:id="@+id/medicine_price_placeholder"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_below="@id/medicine_description"
-                android:text="Price :"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:layout_margin="8dp"/>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
 
-            <TextView
-                android:id="@+id/medicine_price"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_below="@id/medicine_description"
-                android:layout_toEndOf="@+id/medicine_price_placeholder"
-                android:text="Price"
-                android:textSize="16sp"
-                android:layout_margin="8dp"/>
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="top">
 
-            <TextView
-                android:id="@+id/address_placeholder"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_below="@id/medicine_price"
-                android:text="Address :"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:layout_margin="8dp"/>
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:layout_weight="1"
+                                android:gravity="center_horizontal">
 
-            <TextView
-                android:id="@+id/address"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/address_placeholder"
-                android:text="Address"
-                android:textSize="16sp"
-                android:layout_margin="8dp"/>
+                                <ImageView
+                                    android:id="@+id/placedIcon"
+                                    android:layout_width="44dp"
+                                    android:layout_height="44dp"
+                                    app:srcCompat="@drawable/care_ic_receipt_long"
+                                    android:padding="11dp"
+                                    android:background="@drawable/care_tile"
+                                    android:backgroundTint="@color/care_teal_container"
+                                    app:tint="@color/care_on_teal_container"
+                                    android:importantForAccessibility="no" />
 
-            <TextView
-                android:id="@+id/date_time_placeholder"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_below="@id/address"
-                android:text="Date and Time :"
-                android:textStyle="bold"
-                android:textSize="16sp"
-                android:layout_margin="8dp"/>
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/order_placed"
+                                    android:layout_marginTop="6dp"
+                                    android:gravity="center"
+                                    android:textAppearance="@style/Care.Text.Caption" />
 
-            <TextView
-                android:id="@+id/date_time"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_below="@id/address"
-                android:layout_toEndOf="@+id/date_time_placeholder"
-                android:text="Date and Time"
-                android:textSize="16sp"
-                android:layout_margin="8dp"/>
+                            </LinearLayout>
 
-            <TextView
-                android:id="@+id/payment_method_placeholder"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_below="@id/date_time"
-                android:text="Payment Method :"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:layout_margin="8dp"/>
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:layout_weight="1"
+                                android:gravity="center_horizontal">
 
-            <TextView
-                android:id="@+id/payment_method"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_below="@id/date_time"
-                android:layout_toEndOf="@+id/payment_method_placeholder"
-                android:text="Payment Method"
-                android:textSize="16sp"
-                android:layout_margin="8dp"/>
+                                <ImageView
+                                    android:id="@+id/wayIcon"
+                                    android:layout_width="44dp"
+                                    android:layout_height="44dp"
+                                    app:srcCompat="@drawable/care_ic_local_shipping"
+                                    android:padding="11dp"
+                                    android:background="@drawable/care_tile"
+                                    android:backgroundTint="@color/care_teal_container"
+                                    app:tint="@color/care_on_teal_container"
+                                    android:importantForAccessibility="no" />
 
-            <TextView
-                android:id="@+id/order_id_placeholder"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_below="@id/payment_method"
-                android:text="Order ID :"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:layout_margin="8dp"/>
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/order_on_the_way"
+                                    android:layout_marginTop="6dp"
+                                    android:gravity="center"
+                                    android:textAppearance="@style/Care.Text.Caption" />
 
-            <TextView
-                android:id="@+id/order_id"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_below="@id/payment_method"
-                android:layout_toEndOf="@+id/order_id_placeholder"
-                android:text="Order ID"
-                android:textSize="16sp"
-                android:layout_margin="8dp"/>
+                            </LinearLayout>
 
-        </RelativeLayout>
-    </ScrollView>
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:layout_weight="1"
+                                android:gravity="center_horizontal">
 
-    <android.widget.Button
-        android:id="@+id/cancel_button"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/scroll_view"
-        android:layout_marginTop="20dp"
-        android:text="Cancel"
-        android:layout_margin="10dp"/>
-</RelativeLayout>
+                                <ImageView
+                                    android:id="@+id/deliveredIcon"
+                                    android:layout_width="44dp"
+                                    android:layout_height="44dp"
+                                    app:srcCompat="@drawable/care_ic_check_circle"
+                                    android:padding="11dp"
+                                    android:background="@drawable/care_tile"
+                                    android:backgroundTint="@color/care_teal_container"
+                                    app:tint="@color/care_on_teal_container"
+                                    android:importantForAccessibility="no" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/order_delivered"
+                                    android:layout_marginTop="6dp"
+                                    android:gravity="center"
+                                    android:textAppearance="@style/Care.Text.Caption" />
+
+                            </LinearLayout>
+
+                        </LinearLayout>
+
+                        <com.google.android.material.progressindicator.LinearProgressIndicator
+                            android:id="@+id/progress"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:max="100"
+                            app:trackCornerRadius="4dp"
+                            app:trackThickness="6dp" />
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/order_medicines"
+                    android:layout_marginTop="20dp"
+                    android:textAppearance="@style/Care.Text.Section" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp">
+
+                    <LinearLayout
+                        android:id="@+id/items"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp" />
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/order_details"
+                    android:layout_marginTop="20dp"
+                    android:textAppearance="@style/Care.Text.Section" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp">
+
+                    <LinearLayout
+                        android:id="@+id/info"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp" />
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/cancelOrder"
+                    style="@style/Care.Button.Danger"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/order_cancel"
+                    android:layout_marginTop="20dp" />
+
+            </LinearLayout>
+
+        </androidx.core.widget.NestedScrollView>
+
+        <include
+            android:id="@+id/state"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            layout="@layout/view_state" />
+
+    </FrameLayout>
+
+</LinearLayout>

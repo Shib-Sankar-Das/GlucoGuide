@@ -34,6 +34,27 @@ public class NutrientInputView extends StickyHintInputView {
         return getEditText().getNumber();
     }
 
+    /**
+     * Carbohydrates are required, since a missing value would be calculated as 0 g in meals and for insulin
+     */
+    public boolean isValid() {
+        String text = getText().trim();
+        Float value = getValue();
+        if (text.isEmpty()) {
+            if (nutrient == Food.Nutrient.CARBOHYDRATES) {
+                setError(getContext().getString(R.string.validator_value_empty));
+                return false;
+            }
+        } else if (value == null) {
+            setError(getContext().getString(R.string.validator_value_number));
+            return false;
+        } else if (value < 0 || value > nutrient.getMaximumPer100g()) {
+            setError(getContext().getString(R.string.validator_value_unrealistic));
+            return false;
+        }
+        return true;
+    }
+
     public void setValue(float value) {
         getEditText().setText(FloatUtils.parseFloat(value));
     }

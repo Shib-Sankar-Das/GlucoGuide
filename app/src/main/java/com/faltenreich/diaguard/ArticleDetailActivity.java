@@ -1,52 +1,56 @@
 package com.faltenreich.diaguard;
 
-import android.content.ActivityNotFoundException;
-import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
-import android.widget.Button;
-import android.widget.ImageView;
-import android.widget.TextView;
-import android.widget.Toast;
+import android.text.TextUtils;
+import android.view.LayoutInflater;
+import android.view.MenuItem;
+import android.view.View;
 
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
+import com.faltenreich.diaguard.databinding.ActivityArticleDetailBinding;
 import com.faltenreich.diaguard.shared.security.SafeLink;
 
-public class ArticleDetailActivity extends AppCompatActivity {
+/** Summary of an article with a link to the website it comes from. */
+public class ArticleDetailActivity extends CareActivity<ActivityArticleDetailBinding> {
+
+    static final String EXTRA_TITLE = "title";
+    static final String EXTRA_IMAGE = "imageUrl";
+    static final String EXTRA_DESCRIPTION = "description";
+    static final String EXTRA_LINK = "link";
+    static final String EXTRA_DATE = "date";
+
+    private String link;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_article_detail);
+    protected ActivityArticleDetailBinding createBinding(LayoutInflater inflater) {
+        return ActivityArticleDetailBinding.inflate(inflater);
+    }
 
-        TextView tvArticleDetailTitle = findViewById(R.id.tvArticleDetailTitle);
-        ImageView ivArticleDetailImage = findViewById(R.id.ivArticleDetailImage);
-        TextView tvArticleDetailDescription = findViewById(R.id.tvArticleDetailDescription);
-        Button btnMore = findViewById(R.id.btnMore);
+    @Override
+    protected void onReady(@Nullable Bundle savedInstanceState) {
+        ActivityArticleDetailBinding binding = getBinding();
+        link = SafeLink.httpsOrNull(getIntent().getStringExtra(EXTRA_LINK));
+        String date = getIntent().getStringExtra(EXTRA_DATE);
+        String image = getIntent().getStringExtra(EXTRA_IMAGE);
+        if (TextUtils.isEmpty(image)) {
+            binding.frame.setVisibility(View.GONE);
+        } else {
+            CatalogueImage.load(binding.image, image, R.drawable.care_placeholder_article);
+        }
+        binding.title.setText(getIntent().getStringExtra(EXTRA_TITLE));
+        binding.date.setText(date);
+        binding.date.setVisibility(date == null || date.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.description.setText(getIntent().getStringExtra(EXTRA_DESCRIPTION));
+        binding.bottomBar.setVisibility(link != null ? View.VISIBLE : View.GONE);
+        binding.more.setOnClickListener(view -> Links.web(this, link));
+        binding.toolbar.getMenu().findItem(R.id.share).setVisible(link != null);
+    }
 
-        Intent intent = getIntent();
-        String title = intent.getStringExtra("title");
-        String imageUrl = intent.getStringExtra("imageUrl");
-        String description = intent.getStringExtra("description");
-
-        tvArticleDetailTitle.setText(title);
-        tvArticleDetailDescription.setText(description);
-
-        CatalogueImage.load(ivArticleDetailImage, imageUrl, R.drawable.medicine_1);
-
-        // The feed is remote content, so it may only open websites
-        String link = SafeLink.httpsOrNull(intent.getStringExtra("link"));
-        btnMore.setOnClickListener(v -> {
-            if (link == null) {
-                Toast.makeText(this, "No link available", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(link)));
-            } catch (ActivityNotFoundException e) {
-                Toast.makeText(this, "No browser found", Toast.LENGTH_SHORT).show();
-            }
-        });
+    @Override
+    protected boolean onMenuItemClick(@NonNull MenuItem item) {
+        Links.share(this, getIntent().getStringExtra(EXTRA_TITLE), link);
+        return true;
     }
 }

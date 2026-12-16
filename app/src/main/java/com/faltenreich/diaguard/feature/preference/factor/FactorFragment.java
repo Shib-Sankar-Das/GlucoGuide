@@ -57,7 +57,7 @@ public class FactorFragment extends BaseFragment<FragmentFactorBinding> implemen
 
     @Override
     public FabDescription getFabDescription() {
-        return new FabDescription(FabProperties.confirmButton((view) -> store()), false);
+        return new FabDescription(FabProperties.confirmButton(R.string.save, (view) -> store()), false);
     }
 
     @Override

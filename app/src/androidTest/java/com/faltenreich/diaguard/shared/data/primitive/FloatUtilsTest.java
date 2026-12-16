@@ -40,6 +40,13 @@ public class FloatUtilsTest {
    }
 
    @Test
+   public void neverGroupsNumbers_becauseTheyAreReadAgain() {
+      Assert.assertEquals("1200", FloatUtils.parseFloat(1200, 1, Locale.US));
+      Assert.assertEquals("1200", FloatUtils.parseFloat(1200, 1, Locale.GERMANY));
+      Assert.assertEquals(1200.5f, FloatUtils.parseNumber(FloatUtils.parseFloat(1200.5f, 1, Locale.GERMANY)), 0);
+   }
+
+   @Test
    public void formatsFloatForEnglish() {
       int scale = 1;
       float input = 0.123456789f;

@@ -25,11 +25,11 @@ public class DatePicker {
     public void show(FragmentManager fragmentManager) {
         MaterialDatePicker<Long> picker = MaterialDatePicker.Builder
             .datePicker()
-            .setSelection(date.getMillis())
+            .setSelection(DateTimeUtils.toPicker(date))
             .build();
         if (callback != null) {
             picker.addOnNegativeButtonClickListener(view -> callback.accept(null));
-            picker.addOnPositiveButtonClickListener(selection -> callback.accept(new DateTime(selection)));
+            picker.addOnPositiveButtonClickListener(selection -> callback.accept(DateTimeUtils.fromPicker(selection)));
         }
         picker.show(fragmentManager, null);
     }

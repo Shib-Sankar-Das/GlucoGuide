@@ -1,5 +1,9 @@
 package com.faltenreich.diaguard;
 
+import androidx.annotation.Nullable;
+
+import org.joda.time.DateTime;
+import org.joda.time.format.DateTimeFormat;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -7,6 +11,7 @@ import org.jsoup.parser.Parser;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** Reads the articles of a RSS feed as plain text. */
 final class ArticleFeed {
@@ -30,5 +35,19 @@ final class ArticleFeed {
             articles.add(article);
         }
         return articles;
+    }
+
+    /** Returns the date as it is if its format is unknown. */
+    static String describeDate(@Nullable String date, Locale locale) {
+        if (date == null || date.isEmpty()) {
+            return "";
+        }
+        try {
+            DateTime dateTime = DateTimeFormat.forPattern("EEE, d MMM yyyy HH:mm:ss Z").withLocale(Locale.ENGLISH).withOffsetParsed()
+                .parseDateTime(date.replace("GMT", "+0000").trim());
+            return DateTimeFormat.mediumDate().withLocale(locale).print(dateTime);
+        } catch (IllegalArgumentException exception) {
+            return date;
+        }
     }
 }

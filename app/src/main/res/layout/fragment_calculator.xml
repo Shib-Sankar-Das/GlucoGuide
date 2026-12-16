@@ -125,8 +125,8 @@
 
                 <LinearLayout
                     style="@style/LayoutRow"
-                    android:paddingEnd="0dp"
-                    android:paddingRight="0dp">
+                    android:paddingEnd="@dimen/margin_between"
+                    android:paddingRight="@dimen/margin_between">
 
                     <ImageView
                         style="@style/LayoutRowImage"

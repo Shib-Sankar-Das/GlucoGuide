@@ -23,18 +23,23 @@
         android:id="@+id/other">
         <item
             android:id="@+id/nav_calculator"
+            android:icon="@drawable/care_ic_calculate"
             android:title="@string/calculator" />
         <item
             android:id="@+id/nav_food_database"
+            android:icon="@drawable/care_ic_restaurant"
             android:title="@string/food" />
         <item
             android:id="@+id/nav_statistics"
+            android:icon="@drawable/care_ic_insights"
             android:title="@string/statistics" />
         <item
             android:id="@+id/nav_export"
+            android:icon="@drawable/care_ic_share"
             android:title="@string/export" />
         <item
             android:id="@+id/nav_settings"
+            android:icon="@drawable/care_ic_settings"
             android:title="@string/settings" />
     </group>
 

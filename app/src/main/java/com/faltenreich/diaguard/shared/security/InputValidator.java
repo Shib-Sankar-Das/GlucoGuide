@@ -31,6 +31,27 @@ public final class InputValidator {
         return hasLetter && hasDigit;
     }
 
+    /** Returns 0 if the password is not allowed and otherwise 1 for a weak, 2 for a good and 3 for a strong one. */
+    public static int getPasswordStrength(String input) {
+        if (!isStrongPassword(input)) {
+            return 0;
+        }
+        boolean hasLower = false;
+        boolean hasUpper = false;
+        boolean hasSpecial = false;
+        for (char character : input.toCharArray()) {
+            hasLower |= Character.isLowerCase(character);
+            hasUpper |= Character.isUpperCase(character);
+            hasSpecial |= !Character.isLetterOrDigit(character);
+        }
+        // Length contributes more than different kinds of characters
+        int points = (input.length() >= 12 ? 1 : 0)
+            + (input.length() >= 16 ? 1 : 0)
+            + (hasLower && hasUpper ? 1 : 0)
+            + (hasSpecial ? 1 : 0);
+        return points >= 3 ? 3 : points >= 1 ? 2 : 1;
+    }
+
     /** Returns the parsed number, or null if the input is not a number between min and max. */
     public static Float parseInRange(String input, float min, float max) {
         if (input == null) {

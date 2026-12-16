@@ -39,15 +39,16 @@
 
     </LinearLayout>
 
-    <androidx.appcompat.widget.AppCompatButton
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/amount_button"
+        style="@style/Widget.Material3.Button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginLeft="@dimen/margin_between"
         android:layout_marginStart="@dimen/margin_between"
         android:textAllCaps="false"
         android:text="@string/amount"
-        android:textColor="@android:color/white"
+        android:textColor="?colorOnPrimary"
         app:backgroundTint="?colorPrimary"/>
 
     <ImageView

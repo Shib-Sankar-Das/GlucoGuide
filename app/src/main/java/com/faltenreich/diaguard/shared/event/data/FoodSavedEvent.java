@@ -8,7 +8,10 @@ import com.faltenreich.diaguard.shared.event.BaseContextEvent;
  */
 public class FoodSavedEvent extends BaseContextEvent<Food> {
 
-    public FoodSavedEvent(Food food) {
+    public final boolean isNew;
+
+    public FoodSavedEvent(Food food, boolean isNew) {
         super(food);
+        this.isNew = isNew;
     }
 }

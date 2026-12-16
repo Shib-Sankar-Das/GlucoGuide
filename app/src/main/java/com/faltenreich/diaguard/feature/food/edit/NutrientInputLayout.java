@@ -15,6 +15,9 @@ import java.util.Map;
 
 public class NutrientInputLayout extends LinearLayout {
 
+    /** Differs from the ids in resources (0x7f......) and from generated ids, which start with 1 */
+    private static final int FIRST_VIEW_ID = 0x00f00d00;
+
     public NutrientInputLayout(Context context) {
         super(context);
     }
@@ -32,7 +35,21 @@ public class NutrientInputLayout extends LinearLayout {
     }
 
     public void addNutrient(@NonNull Food.Nutrient nutrient, @Nullable Float value) {
-        addView(new NutrientInputView(getContext(), nutrient, value));
+        NutrientInputView view = new NutrientInputView(getContext(), nutrient, value);
+        // The system keeps the input only for views with an id, for example when it recreates the page
+        view.setId(FIRST_VIEW_ID + nutrient.ordinal());
+        addView(view);
+    }
+
+    /** Stops at the first invalid value, so that its explanation stays visible */
+    public boolean isValid() {
+        for (int index = 0; index < getChildCount(); index++) {
+            View view = getChildAt(index);
+            if (view instanceof NutrientInputView && !((NutrientInputView) view).isValid()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public Map<Food.Nutrient, Float> getValues() {

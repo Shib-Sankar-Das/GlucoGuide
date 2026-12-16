@@ -2,8 +2,6 @@
 
 <resources>
 
-    <string name="app_privacy_policy">https://github.com/Faltenreich/Diaguard/tree/master/resource/legal/privacy/PRIVACY_POLICY_DE.md</string>
-    <string name="app_terms_and_conditions">https://github.com/Faltenreich/Diaguard/tree/master/resource/legal/terms/TERMS_AND_CONDITIONS_DE.md</string>
     <string name="about">Über</string>
     <string name="active">aktiv</string>
     <string name="activity">Aktivität</string>
@@ -75,7 +73,6 @@
     <string name="food_common">Grundnahrungsmittel</string>
     <string name="food_delete">Lebensmittel löschen</string>
     <string name="food_deleted">Lebensmittel gelöscht</string>
-    <string name="food_eaten_placeholder">%d verzehrte Mahlzeiten sind betroffen</string>
     <string name="food_edit">Lebensmittel bearbeiten</string>
     <string name="food_new">Neues Lebensmittel</string>
     <string name="food_search">Lebensmittel suchen</string>
@@ -84,7 +81,6 @@
     <string name="hba1c">HbA1c</string>
     <string name="hba1c_estimated">Geschätzter HbA1c</string>
     <string name="hba1c_on">HbA1c am %s</string>
-    <string name="home">Übersicht</string>
     <string name="homepage">Website</string>
     <string name="hyper">Hyper</string>
     <string name="hyper_per_day">Hypers pro Tag</string>
@@ -129,7 +125,7 @@
     <string name="to">zu</string>
     <string name="today">Heute</string>
     <string name="trend">Trend</string>
-    <string name="try_again">Versuche es nochmal</string>
+    <string name="try_again">Erneut versuchen</string>
     <string name="undo">Rückgängig</string>
     <string name="units">Einheiten</string>
     <string name="weight">Gewicht</string>
@@ -263,17 +259,17 @@
     <!-- VALIDATORS -->
     <string name="validator_value_number">Nur Zahlen sind erlaubt</string>
     <string name="validator_value_infuture">Ereignis darf nicht in der Zukunft liegen</string>
-    <string name="validator_value_empty">Bitte geben Sie einen Wert an</string>
+    <string name="validator_value_empty">Bitte gib einen Wert ein</string>
     <string name="validator_value_empty_list">Mindestens eine Kategorie muss ausgewählt sein</string>
     <string name="validator_value_none">Eintrag enthält keine Ereignisse</string>
     <string name="validator_value_unrealistic">Unrealistischer Wert</string>
 
     <!-- ERRORS -->
     <string name="error_unexpected">Etwas ist schief gelaufen</string>
-    <string name="error_no_connection">Keine Verbindung?</string>
+    <string name="error_no_connection">Keine Verbindung</string>
     <string name="error_no_connection_desc">Geh online, um mehr Informationen zu erhalten</string>
-    <string name="error_no_data">Gähnende Leere?</string>
-    <string name="error_no_data_desc">Versuche es mit einem anderen Suchbegriff oder erstelle ein</string>
+    <string name="error_no_data">Nichts gefunden</string>
+    <string name="error_no_data_desc">Versuche es mit einem anderen Suchbegriff oder lege das Lebensmittel selbst an</string>
     <string name="error_no_data_settings_desc">Ändere die Einstellungen für mehr Ergebnisse</string>
     <string name="error_no_mail">Keine App zum Senden von E-Mails gefunden</string>
     <string name="error_no_app">Keine App zum Öffnen der Datei gefunden</string>
@@ -287,7 +283,7 @@
     <string name="pref_therapy_targets_target">Zielwert</string>
     <string name="pref_therapy_limits">Grenzwerte</string>
     <string name="pref_therapy_targets_highlight">Grenzbereiche hervorheben?</string>
-    <string name="pref_therapy_targets_highlight_desc">Markiert Überzucker rot und Unterzucker blau</string>
+    <string name="pref_therapy_targets_highlight_desc">Zeigt hohe Werte in Orange und niedrige Werte in Rot</string>
     <string name="pref_therapy_targets_hyperclycemia">Grenze für Überzuckerung</string>
     <string name="pref_therapy_targets_hypoclycemia">Grenze für Unterzuckerung</string>
 
@@ -307,11 +303,10 @@
 
     <string name="tag">Stimmung</string>
     <string name="tags">Stimmungen</string>
-    <string name="search">Suche</string>
+    <string name="search">Suchen</string>
     <string name="search_hint">Notizen, Stimmungen, …</string>
     <string name="no_results_found">Keine Ergebnisse gefunden</string>
     <string name="tag_delete">Stimmung löschen</string>
-    <string name="tag_delete_confirmation">%d Einträge verlieren diese Stimmung</string>
     <string name="tag_new">Neue Stimmung</string>
     <string name="tag_duplicate">Stimmung ist bereits verfügbar</string>
     <string name="food_append">Lebensmittel anhängen</string>
@@ -356,7 +351,7 @@
     <string name="food_branded">Markenprodukte</string>
     <string name="show_common_food">Grundnahrungsmittel anzeigen</string>
     <string name="show_common_food_desc">Umfasst hunderte von essentiellen Lebensmitteln, die mit der App ausgeliefert worden sind</string>
-    <string name="food_preferences">Lebensmittel Einstellungen</string>
+    <string name="food_preferences">Lebensmitteleinstellungen</string>
     <string name="food_custom">Eigene Lebensmittel</string>
     <string name="show_custom_food">Eigene Lebensmittel anzeigen</string>
     <string name="show_custom_food_desc">Umfasst alle Lebensmittel, die manuell eingegeben worden sind</string>

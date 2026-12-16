@@ -72,7 +72,8 @@ public enum TimeSpan {
             case WEEK:
                 return DateTimeUtils.toWeekDayShort(dateTime);
             case MONTH:
-                return dateTime.toString("w");
+                // The number of a week would be hard to classify
+                return dateTime.toString("d MMM");
             case QUARTER:
             case YEAR:
                 return dateTime.toString("MMM");

@@ -1,182 +1,140 @@
 package com.faltenreich.diaguard;
 
-import android.content.BroadcastReceiver;
-import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.os.Bundle;
+import android.text.TextUtils;
+import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
-import android.widget.Button;
-import android.widget.CheckBox;
-import android.widget.CompoundButton;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
-import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.pdfjet.Text;
+import com.faltenreich.diaguard.databinding.ActivityDoctorDetailsBinding;
+import com.faltenreich.diaguard.feature.shortcut.Shortcut;
 
-public class DoctorDetailsActivity extends AppCompatActivity {
+/** Contact of a doctor with shortcuts to get in touch. */
+public class DoctorDetailsActivity extends CareActivity<ActivityDoctorDetailsBinding> {
 
-    private TextView doctorName, doctorSpeciality, doctorAddress, doctorHospital, doctorEmail, doctorContact, textEdit;
-    private CheckBox doctorStatus;
-    private LinearLayout myLinearLayout;
-    private boolean status;
-    private String email;
-    private FloatingActionButton saveButton;
-    private ImageView backButton;
-    private BroadcastReceiver updateReceiver;
+    static final String EXTRA_EMAIL = "email";
+
+    private final ActivityResultLauncher<Intent> editor = registerForActivityResult(
+        new ActivityResultContracts.StartActivityForResult(), result -> {
+            if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                getIntent().putExtra(EXTRA_EMAIL, result.getData().getStringExtra(EXTRA_EMAIL));
+                loadDoctor();
+            }
+        });
+
+    private DoctorModle doctor;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_doctor_details);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
-
-        doctorName = findViewById(R.id.Dname);
-        doctorSpeciality = findViewById(R.id.Dspeciality);
-        doctorAddress = findViewById(R.id.Daddress);
-        doctorHospital = findViewById(R.id.Dhospital);
-        doctorEmail = findViewById(R.id.Demail);
-        doctorContact = findViewById(R.id.Dcontact);
-        doctorStatus = findViewById(R.id.Dstatus);
-        myLinearLayout = findViewById(R.id.ReportLayout);
-        saveButton = findViewById(R.id.saveButton);
-        backButton = findViewById(R.id.backButton);
-        textEdit = findViewById(R.id.TextEdit);
-
-        Intent intent = getIntent();
-        String name = intent.getStringExtra("DOCTOR_NAME");
-        String speciality = intent.getStringExtra("DOCTOR_SPECIALITY");
-        String address = intent.getStringExtra("DOCTOR_ADDRESS");
-        String hospital = intent.getStringExtra("DOCTOR_HOSPITAL");
-        email = intent.getStringExtra("DOCTOR_EMAIL");
-        String contact = intent.getStringExtra("DOCTOR_CONTACT");
-        status = intent.getBooleanExtra("DOCTOR_STATUS", false);
-
-        doctorName.setText(name);
-        doctorSpeciality.setText(speciality);
-        doctorAddress.setText(address);
-        doctorHospital.setText(hospital);
-        doctorEmail.setText(email);
-        doctorContact.setText(contact);
-        doctorStatus.setChecked(status);
-
-        backButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                DoctorDetailsActivity.this.finish();
-            }
-        });
-
-        textEdit.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(DoctorDetailsActivity.this, EditDoctor.class);
-                intent.putExtra("DOCTOR_NAME", doctorName.getText().toString());
-                intent.putExtra("DOCTOR_SPECIALITY", doctorSpeciality.getText().toString());
-                intent.putExtra("DOCTOR_ADDRESS", doctorAddress.getText().toString());
-                intent.putExtra("DOCTOR_HOSPITAL", doctorHospital.getText().toString());
-                intent.putExtra("DOCTOR_EMAIL", email);
-                intent.putExtra("DOCTOR_CONTACT", doctorContact.getText().toString());
-                intent.putExtra("DOCTOR_STATUS", status);
-                startActivity(intent);
-            }
-        });
-
-        myLinearLayout.setVisibility(doctorStatus.isChecked() ? View.VISIBLE : View.GONE);
-
-        doctorStatus.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                if (isChecked) {
-                    myLinearLayout.setVisibility(View.VISIBLE);
-                } else {
-                    myLinearLayout.setVisibility(View.GONE);
-                }
-            }
-        });
-
-        saveButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                boolean newStatus = doctorStatus.isChecked();
-                if (newStatus != status) {
-                    updateDoctorStatus(newStatus);
-                }
-            }
-        });
-
-        updateReceiver = new BroadcastReceiver() {
-            @Override
-            public void onReceive(Context context, Intent intent) {
-                if ("DOCTOR_DATA_UPDATED".equals(intent.getAction())) {
-                    String name = intent.getStringExtra("DOCTOR_NAME");
-                    String speciality = intent.getStringExtra("DOCTOR_SPECIALITY");
-                    String address = intent.getStringExtra("DOCTOR_ADDRESS");
-                    String hospital = intent.getStringExtra("DOCTOR_HOSPITAL");
-                    String email = intent.getStringExtra("DOCTOR_EMAIL");
-                    String contact = intent.getStringExtra("DOCTOR_CONTACT");
-                    boolean status = intent.getBooleanExtra("DOCTOR_STATUS", false);
-
-                    updateUI(name, speciality, address, hospital, email, contact, status);
-                }
-            }
-        };
-        // Sent by the edit screen while this one is paused
-        LocalBroadcastManager.getInstance(this).registerReceiver(updateReceiver, new IntentFilter("DOCTOR_DATA_UPDATED"));
+    protected ActivityDoctorDetailsBinding createBinding(LayoutInflater inflater) {
+        return ActivityDoctorDetailsBinding.inflate(inflater);
     }
 
     @Override
-    protected void onDestroy() {
-        LocalBroadcastManager.getInstance(this).unregisterReceiver(updateReceiver);
-        super.onDestroy();
-    }
-
-    private void updateUI(String name, String speciality, String address, String hospital, String email, String contact, boolean status) {
-        doctorName.setText(name);
-        doctorSpeciality.setText(speciality);
-        doctorAddress.setText(address);
-        doctorHospital.setText(hospital);
-        doctorEmail.setText(email);
-        doctorContact.setText(contact);
-        doctorStatus.setChecked(status);
-        this.email = email;
-        this.status = status;
-    }
-
-
-        private void updateDoctorStatus(boolean newStatus) {
-            DbQuery.updateDoctorStatus(email, newStatus, new MyCompleteListener() {
-                @Override
-                public void onSuccess() {
-                    Toast.makeText(DoctorDetailsActivity.this, "Doctor status updated successfully", Toast.LENGTH_SHORT).show();
-                    status = newStatus;
-                    finish();
-                    // Optionally, you can finish the activity or update the UI as needed
-                }
-
-                @Override
-                public void onFailure() {
-                    Toast.makeText(DoctorDetailsActivity.this, "Failed to update doctor status", Toast.LENGTH_SHORT).show();
-                    // Reset the switch to its previous state
-                    doctorStatus.setChecked(status);
-                }
-            });
+    protected void onReady(@Nullable Bundle savedInstanceState) {
+        DoctorModle loaded = DbQuery.findDoctor(getEmail());
+        if (loaded != null) {
+            showDoctor(loaded);
+        } else {
+            loadDoctor();
         }
-
-
     }
+
+    private String getEmail() {
+        return getIntent().getStringExtra(EXTRA_EMAIL);
+    }
+
+    private void loadDoctor() {
+        DbQuery.loadDoctorsData(new MyCompleteListener() {
+            @Override
+            public void onSuccess() {
+                onLoaded();
+            }
+
+            @Override
+            public void onFailure() {
+                onLoaded();
+            }
+        });
+    }
+
+    private void onLoaded() {
+        if (isDestroyed()) {
+            return;
+        }
+        DoctorModle loaded = DbQuery.findDoctor(getEmail());
+        if (loaded != null) {
+            showDoctor(loaded);
+        } else {
+            finishWith(R.string.doctor_missing);
+        }
+    }
+
+    private void showDoctor(DoctorModle loaded) {
+        doctor = loaded;
+        ActivityDoctorDetailsBinding binding = getBinding();
+        binding.avatar.setText(Initials.of(doctor.getDoctorName()));
+        binding.name.setText(doctor.getDoctorName());
+        boolean hasSpeciality = doctor.getDocSpeciality() != null && !doctor.getDocSpeciality().isEmpty();
+        binding.speciality.setText(doctor.getDocSpeciality());
+        binding.speciality.setVisibility(hasSpeciality ? View.VISIBLE : View.GONE);
+        binding.call.setVisibility(TextUtils.isEmpty(doctor.getDocContact()) ? View.GONE : View.VISIBLE);
+        binding.map.setVisibility(TextUtils.isEmpty(doctor.getDocAddress()) && TextUtils.isEmpty(doctor.getDocHospital()) ? View.GONE : View.VISIBLE);
+        binding.call.setOnClickListener(view -> call());
+        binding.mail.setOnClickListener(view -> mail());
+        binding.map.setOnClickListener(view -> map());
+
+        binding.info.removeAllViews();
+        addInfo(binding.info, R.drawable.care_ic_local_hospital, R.string.doctor_hospital, doctor.getDocHospital(), null);
+        addInfo(binding.info, R.drawable.care_ic_location_on, R.string.doctor_address, doctor.getDocAddress(), this::map);
+        addInfo(binding.info, R.drawable.care_ic_call, R.string.doctor_phone, doctor.getDocContact(), this::call);
+        addInfo(binding.info, R.drawable.care_ic_email, R.string.email, doctor.getDocEmail(), this::mail);
+
+        binding.current.setOnCheckedChangeListener(null);
+        binding.current.setChecked(doctor.isDocStatus());
+        binding.current.setOnCheckedChangeListener((view, isChecked) -> setCurrent(isChecked));
+        binding.report.setOnClickListener(view -> openDiary(Shortcut.OPEN_EXPORT));
+    }
+
+    private void call() {
+        Links.call(this, doctor.getDocContact());
+    }
+
+    private void mail() {
+        Links.mail(this, doctor.getDocEmail());
+    }
+
+    private void map() {
+        Links.map(this, doctor.getDocHospital(), doctor.getDocAddress());
+    }
+
+    private void setCurrent(boolean isCurrent) {
+        DoctorModle changed = doctor;
+        changed.setDocStatus(isCurrent);
+        DbQuery.updateDoctorStatus(changed.getDocEmail(), isCurrent).addOnFailureListener(this, exception -> {
+            changed.setDocStatus(!isCurrent);
+            showDoctor(changed);
+            showMessage(R.string.error_save);
+        });
+    }
+
+    @Override
+    protected boolean onMenuItemClick(@NonNull MenuItem item) {
+        if (doctor == null) {
+            return true;
+        }
+        if (item.getItemId() == R.id.edit) {
+            editor.launch(new Intent(this, EditDoctor.class).putExtra(EXTRA_EMAIL, doctor.getDocEmail()));
+        } else {
+            confirm(R.string.doctor_delete, getString(R.string.doctor_delete_text, doctor.getDoctorName()), R.string.delete, () ->
+                store(DbQuery.deleteDoctor(doctor.getDocEmail()), R.string.doctor_deleting, R.string.error_save, () ->
+                    finishWith(R.string.doctor_deleted)));
+        }
+        return true;
+    }
+}

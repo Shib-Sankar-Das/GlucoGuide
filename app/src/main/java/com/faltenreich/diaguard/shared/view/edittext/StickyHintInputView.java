@@ -2,10 +2,13 @@ package com.faltenreich.diaguard.shared.view.edittext;
 
 import android.content.Context;
 import android.content.res.TypedArray;
+import android.os.Bundle;
+import android.os.Parcelable;
 import android.text.Editable;
 import android.text.InputType;
 import android.text.TextWatcher;
 import android.util.AttributeSet;
+import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -23,6 +26,9 @@ public class StickyHintInputView extends LinearLayout implements ViewBindable<Vi
     private static final int INPUT_TYPE_DEFAULT = InputType.TYPE_CLASS_NUMBER
         | InputType.TYPE_NUMBER_FLAG_DECIMAL
         | InputType.TYPE_NUMBER_FLAG_SIGNED;
+
+    private static final String STATE_SUPER = "super";
+    private static final String STATE_TEXT = "text";
 
     private ViewStickyHintInputBinding binding;
 
@@ -100,6 +106,39 @@ public class StickyHintInputView extends LinearLayout implements ViewBindable<Vi
         hintLabel.setOnClickListener(view -> ViewUtils.showKeyboard(inputField));
     }
 
+    /**
+     * The inner field has the same id in every view of this class. If the system saved it on its own,
+     * all fields of a page would get the text of the last one, so this view saves the text with its own id.
+     */
+    @Override
+    protected void dispatchSaveInstanceState(SparseArray<Parcelable> container) {
+        dispatchFreezeSelfOnly(container);
+    }
+
+    @Override
+    protected void dispatchRestoreInstanceState(SparseArray<Parcelable> container) {
+        dispatchThawSelfOnly(container);
+    }
+
+    @Override
+    protected Parcelable onSaveInstanceState() {
+        Bundle state = new Bundle();
+        state.putParcelable(STATE_SUPER, super.onSaveInstanceState());
+        if (inputField.isSaveEnabled()) {
+            state.putCharSequence(STATE_TEXT, String.valueOf(inputField.getText()));
+        }
+        return state;
+    }
+
+    @Override
+    protected void onRestoreInstanceState(Parcelable parcelable) {
+        Bundle state = (Bundle) parcelable;
+        super.onRestoreInstanceState(state.getParcelable(STATE_SUPER));
+        if (inputField.isSaveEnabled() && state.containsKey(STATE_TEXT)) {
+            inputField.setText(state.getCharSequence(STATE_TEXT));
+        }
+    }
+
     private void update() {
         boolean isVisible = inputField.getText() != null && inputField.getText().toString().length() > 0;
         hintLabel.setVisibility(isVisible ? VISIBLE : GONE);
@@ -128,5 +167,9 @@ public class StickyHintInputView extends LinearLayout implements ViewBindable<Vi
 
     public void setError(String error) {
         inputField.setError(error);
+        if (error != null) {
+            // The platform explains the error only next to the focused field
+            inputField.requestFocus();
+        }
     }
 }

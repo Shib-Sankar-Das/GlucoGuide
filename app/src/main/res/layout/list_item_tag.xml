@@ -6,6 +6,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="?selectableItemBackground"
     android:divider="@drawable/divider_large"
     android:gravity="center_vertical"
     android:orientation="horizontal"
@@ -43,12 +44,13 @@
 
     <ImageView
         android:id="@+id/delete_button"
-        android:layout_width="@dimen/size_image"
-        android:layout_height="@dimen/size_image"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:clickable="true"
         android:contentDescription="@string/delete"
         android:focusable="true"
+        android:padding="8dp"
         android:src="@drawable/ic_delete"
         app:tint="?iconColorPrimary" />
 

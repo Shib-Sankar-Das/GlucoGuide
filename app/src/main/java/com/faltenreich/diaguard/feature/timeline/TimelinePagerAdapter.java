@@ -21,16 +21,19 @@ public class TimelinePagerAdapter extends FragmentStatePagerAdapter {
 
     private final List<TimelineDayFragment> fragments;
     private final DateTime dateTime;
+    private final int scrollOffset;
     private final NestedScrollView.OnScrollChangeListener onScrollListener;
 
     TimelinePagerAdapter(
         FragmentManager fragmentManager,
         DateTime dateTime,
+        int scrollOffset,
         NestedScrollView.OnScrollChangeListener onScrollListener
     ) {
         super(fragmentManager, BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT);
         this.fragments = new ArrayList<>();
         this.dateTime = dateTime;
+        this.scrollOffset = scrollOffset;
         this.onScrollListener = onScrollListener;
     }
 
@@ -39,6 +42,7 @@ public class TimelinePagerAdapter extends FragmentStatePagerAdapter {
     public Fragment getItem(int position) {
         DateTime day = dateTime.minusDays(getMiddle()).plusDays(position);
         TimelineDayFragment fragment = TimelineDayFragment.createInstance(day);
+        fragment.setInitialScrollOffset(scrollOffset);
         // FIXME: Fix memory leak by removing fragment property, e.g. via shared view model
         fragment.setOnScrollListener(onScrollListener);
         fragments.add(position < fragments.size() ? 0 : fragments.size(), fragment);

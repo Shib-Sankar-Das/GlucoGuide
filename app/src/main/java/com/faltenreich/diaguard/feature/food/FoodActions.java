@@ -7,7 +7,6 @@ import androidx.annotation.Nullable;
 
 import com.faltenreich.diaguard.R;
 import com.faltenreich.diaguard.shared.data.database.dao.FoodDao;
-import com.faltenreich.diaguard.shared.data.database.dao.FoodEatenDao;
 import com.faltenreich.diaguard.shared.data.database.entity.Food;
 import com.faltenreich.diaguard.shared.event.Events;
 import com.faltenreich.diaguard.shared.event.data.FoodDeletedEvent;
@@ -16,11 +15,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 public class FoodActions {
 
     public static void deleteFoodIfConfirmed(@NonNull Context context, @NonNull Food food, @Nullable Callback callback) {
-        long foodEaten = FoodEatenDao.getInstance().count(food);
-        String message = String.format(context.getString(R.string.food_eaten_placeholder), foodEaten);
         new MaterialAlertDialogBuilder(context)
             .setTitle(R.string.food_delete)
-            .setMessage(message)
+            .setMessage(R.string.food_delete_text)
             .setNegativeButton(R.string.cancel, (dialog, id) -> {})
             .setPositiveButton(R.string.delete, (dialog, id) -> deleteFood(food, callback))
             .create()

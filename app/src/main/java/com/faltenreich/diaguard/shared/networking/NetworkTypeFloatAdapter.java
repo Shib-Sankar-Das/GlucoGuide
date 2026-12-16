@@ -13,19 +13,17 @@ import java.io.IOException;
 
 public class NetworkTypeFloatAdapter extends TypeAdapter<Float> {
 
-    private static String TAG = NetworkTypeFloatAdapter.class.getSimpleName();
-
     @Override
     public Float read(JsonReader reader) throws IOException {
-        if (reader.peek() == JsonToken.NULL) {
-            reader.nextNull();
+        JsonToken token = reader.peek();
+        if (token != JsonToken.NUMBER && token != JsonToken.STRING) {
+            reader.skipValue();
             return null;
-        } else {
-            try {
-                return Float.parseFloat(reader.nextString());
-            } catch (NumberFormatException exception) {
-                return null;
-            }
+        }
+        try {
+            return Float.parseFloat(reader.nextString());
+        } catch (NumberFormatException exception) {
+            return null;
         }
     }
 

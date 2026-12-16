@@ -111,8 +111,10 @@
   public *** get*();
   public *** is*();
 }
+# Also private fields: without them, Gson can neither see their names nor fill them in the release APK.
 -keepclassmembers class com.faltenreich.diaguard.feature.food.networking.dto.** {
-      public <fields>;
+      <init>();
+      <fields>;
 }
 ##---------------End: Retrofit ----------
 

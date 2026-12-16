@@ -41,6 +41,8 @@ public class ChartUtils {
         chart.setPinchZoom(false);
         chart.setScaleEnabled(false);
         chart.setExtraLeftOffset(VIEW_PORT_OFFSET);
+        // Half of the last label
+        chart.setExtraRightOffset(VIEW_PORT_OFFSET * 2);
         chart.setExtraBottomOffset(VIEW_PORT_OFFSET);
 
         // Text

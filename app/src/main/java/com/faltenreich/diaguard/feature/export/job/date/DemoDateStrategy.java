@@ -1,5 +1,7 @@
 package com.faltenreich.diaguard.feature.export.job.date;
 
+import com.faltenreich.diaguard.feature.datetime.DateTimeUtils;
+
 import org.joda.time.DateTime;
 import org.joda.time.Days;
 
@@ -14,6 +16,6 @@ public class DemoDateStrategy implements DateStrategy {
     @Override
     public DateTime convertDate(DateTime origin) {
         int differenceInDays = Days.daysBetween(origin.withTimeAtStartOfDay(), maxDate.withTimeAtStartOfDay()).getDays();
-        return DateTime.now().minusDays(differenceInDays).withTime(origin.toLocalTime());
+        return DateTimeUtils.withTime(DateTime.now().minusDays(differenceInDays), origin.toLocalTime());
     }
 }

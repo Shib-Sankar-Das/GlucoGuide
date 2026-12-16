@@ -148,7 +148,10 @@ public class MeasurementDao <M extends Measurement> extends BaseDao<M> {
                 Meal meal = new Meal();
                 float avg = function(SqlFunction.SUM, Meal.Column.CARBOHYDRATES, interval) / daysBetween;
                 float foodEatenSum = 0;
-                List<FoodEaten> foodEatenList = FoodEatenDao.getInstance().getAll(interval);
+                // Whole days like in function()
+                List<FoodEaten> foodEatenList = FoodEatenDao.getInstance().getAll(new Interval(
+                    interval.getStart().withTimeAtStartOfDay(),
+                    interval.getEnd().millisOfDay().withMaximumValue()));
                 for (FoodEaten foodEaten : foodEatenList) {
                     foodEatenSum += foodEaten.getCarbohydrates();
                 }

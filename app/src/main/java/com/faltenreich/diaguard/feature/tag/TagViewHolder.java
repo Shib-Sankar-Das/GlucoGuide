@@ -28,6 +28,11 @@ class TagViewHolder extends BaseViewHolder<ListItemTagBinding, Tag> {
     }
 
     private void initLayout() {
+        itemView.setOnClickListener((view) -> {
+            if (listener != null) {
+                listener.onTagSelected(getItem());
+            }
+        });
         getBinding().deleteButton.setOnClickListener((view) -> {
             if (listener != null) {
                 listener.onTagDeleted(getItem(), view);
@@ -46,7 +51,11 @@ class TagViewHolder extends BaseViewHolder<ListItemTagBinding, Tag> {
             }
             @Override
             public void onDidLoad(Long count) {
-                getBinding().descriptionLabel.setText(String.format("%d %s", count, getContext().getString(R.string.entries)));
+                boolean isRecycled = getItem() != item;
+                if (!isRecycled) {
+                    getBinding().descriptionLabel.setText(
+                        getContext().getResources().getQuantityString(R.plurals.entry_count, count.intValue(), count.intValue()));
+                }
             }
         });
     }

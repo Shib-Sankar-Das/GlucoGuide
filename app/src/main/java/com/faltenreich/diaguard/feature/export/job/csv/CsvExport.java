@@ -64,10 +64,9 @@ public class CsvExport extends AsyncTask<Void, String, File> {
         File file = isBackup ?
             Export.getBackupFile(config, FileType.CSV) :
             Export.getExportFile(config);
-        try {
-            ICSVWriter writer = new CSVWriterBuilder(new FileWriter(file))
-                .withSeparator(CsvMeta.CSV_DELIMITER)
-                .build();
+        try (ICSVWriter writer = new CSVWriterBuilder(new FileWriter(file))
+            .withSeparator(CsvMeta.CSV_DELIMITER)
+            .build()) {
 
             if (isBackup) {
                 // Meta information to detect the data scheme in future iterations
@@ -108,12 +107,14 @@ public class CsvExport extends AsyncTask<Void, String, File> {
                 );
 
                 if (isBackup) {
-                    writer.writeNext(ArrayUtils.add(entry.getValuesForBackup(), 0, entry.getKeyForBackup()));
+                    for (String[] line : getLinesForBackup(entry)) {
+                        writer.writeNext(line);
+                    }
                 } else {
                     String dateTime = String.format("%s %s",
                         Helper.getDateFormat().print(entry.getDate()),
                         Helper.getTimeFormat().print(entry.getDate())
-                    ).toLowerCase();
+                    );
                     writer.writeNext(new String[] { dateTime});
 
                     if (config.exportNotes() && !StringUtils.isBlank(entry.getNote())) {
@@ -137,45 +138,56 @@ public class CsvExport extends AsyncTask<Void, String, File> {
                             });
                         }
                     }
-                }
 
-                List<Measurement> measurements = categories != null ?
-                    EntryDao.getInstance().getMeasurements(entry, categories) :
-                    EntryDao.getInstance().getMeasurements(entry);
-                for (Measurement measurement : measurements) {
-                    writer.writeNext(isBackup
-                        ? ArrayUtils.add(measurement.getValuesForBackup(), 0, measurement.getKeyForBackup())
-                        : CsvSanitizer.escape(measurement.getValuesForExport(config.getContext()))
-                    );
-
-                    if (isBackup && measurement instanceof Meal) {
-                        Meal meal = (Meal) measurement;
-                        for (FoodEaten foodEaten : meal.getFoodEaten()) {
-                            if (foodEaten.getMeal() != null && foodEaten.getFood() != null) {
-                                writer.writeNext(ArrayUtils.add(foodEaten.getValuesForBackup(), 0, foodEaten.getKeyForBackup()));
-                            }
-                        }
-                    }
-                }
-
-                if (isBackup) {
-                    List<EntryTag> entryTags = EntryTagDao.getInstance().getAll(entry);
-                    for (EntryTag entryTag : entryTags) {
-                        if (entryTag.getEntry() != null && entryTag.getTag() != null) {
-                            writer.writeNext(ArrayUtils.add(entryTag.getValuesForBackup(), 0, entryTag.getKeyForBackup()));
-                        }
+                    List<Measurement> measurements = categories != null ?
+                        EntryDao.getInstance().getMeasurements(entry, categories) :
+                        EntryDao.getInstance().getMeasurements(entry);
+                    for (Measurement measurement : measurements) {
+                        writer.writeNext(CsvSanitizer.escape(measurement.getValuesForExport(config.getContext())));
                     }
                 }
 
                 position++;
             }
 
-            writer.close();
+            // The writer remembers failures, e.g. a full storage, instead of throwing them
+            if (writer.checkError()) {
+                throw new IOException("File could not be written completely");
+            }
         } catch (IOException exception) {
             Log.e(TAG, exception.toString());
+            if (file != null && file.exists() && !file.delete()) {
+                Log.e(TAG, "Incomplete file could not be deleted");
+            }
+            return null;
         }
 
         return file;
+    }
+
+    /** Everything that belongs to an entry, including data of categories that are currently hidden */
+    static List<String[]> getLinesForBackup(Entry entry) {
+        List<String[]> lines = new ArrayList<>();
+        lines.add(ArrayUtils.add(entry.getValuesForBackup(), 0, entry.getKeyForBackup()));
+
+        for (Measurement measurement : EntryDao.getInstance().getMeasurements(entry, Category.values())) {
+            lines.add(ArrayUtils.add(measurement.getValuesForBackup(), 0, measurement.getKeyForBackup()));
+
+            if (measurement instanceof Meal) {
+                for (FoodEaten foodEaten : ((Meal) measurement).getFoodEaten()) {
+                    if (foodEaten.getMeal() != null && foodEaten.getFood() != null) {
+                        lines.add(ArrayUtils.add(foodEaten.getValuesForBackup(), 0, foodEaten.getKeyForBackup()));
+                    }
+                }
+            }
+        }
+
+        for (EntryTag entryTag : EntryTagDao.getInstance().getAll(entry)) {
+            if (entryTag.getEntry() != null && entryTag.getTag() != null) {
+                lines.add(ArrayUtils.add(entryTag.getValuesForBackup(), 0, entryTag.getKeyForBackup()));
+            }
+        }
+        return lines;
     }
 
     @Override

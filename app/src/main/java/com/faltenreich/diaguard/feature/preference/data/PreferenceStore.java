@@ -94,20 +94,22 @@ public class PreferenceStore {
         sharedPreferences.edit().putInt(getKey(R.string.preference_version_code), versionCode).apply();
     }
 
+    /** Only the last language counts, because an import replaces the common food of the previous language */
     public boolean didImportCommonFood(Locale locale) {
-        return sharedPreferences.getBoolean(getKey(R.string.preference_food_imported) + locale.getLanguage(), false);
+        return locale.getLanguage().equals(sharedPreferences.getString(getKey(R.string.preference_food_imported), null));
     }
 
-    public void setDidImportCommonFood(Locale locale, boolean didImport) {
-        sharedPreferences.edit().putBoolean(getKey(R.string.preference_food_imported) + locale.getLanguage(), didImport).apply();
+    public void setDidImportCommonFood(Locale locale) {
+        sharedPreferences.edit().putString(getKey(R.string.preference_food_imported), locale.getLanguage()).apply();
     }
 
+    /** Only the last language counts, because an import replaces the tags of the previous language */
     public boolean didImportTags(Locale locale) {
-        return sharedPreferences.getBoolean(getKey(R.string.preference_tags_imported) + locale.getLanguage(), false);
+        return locale.getLanguage().equals(sharedPreferences.getString(getKey(R.string.preference_tags_imported), null));
     }
 
-    public void setDidImportTags(Locale locale, boolean didImport) {
-        sharedPreferences.edit().putBoolean(getKey(R.string.preference_tags_imported) + locale.getLanguage(), didImport).apply();
+    public void setDidImportTags(Locale locale) {
+        sharedPreferences.edit().putString(getKey(R.string.preference_tags_imported), locale.getLanguage()).apply();
     }
 
     public long getAlarmStartInMillis() {

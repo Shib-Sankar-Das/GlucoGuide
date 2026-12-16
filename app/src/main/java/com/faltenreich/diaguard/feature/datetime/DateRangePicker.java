@@ -26,13 +26,16 @@ public class DateRangePicker {
     }
 
     public void show(FragmentManager fragmentManager) {
-        MaterialDatePicker<Pair<Long, Long>> picker = MaterialDatePicker.Builder
-            .dateRangePicker()
-            .setSelection(new Pair<>(startDate != null ? startDate.getMillis() : 0, endDate != null ? endDate.getMillis() : 0))
-            .build();
+        MaterialDatePicker.Builder<Pair<Long, Long>> builder = MaterialDatePicker.Builder.dateRangePicker();
+        if (startDate != null && endDate != null) {
+            builder.setSelection(new Pair<>(DateTimeUtils.toPicker(startDate), DateTimeUtils.toPicker(endDate)));
+        }
+        MaterialDatePicker<Pair<Long, Long>> picker = builder.build();
         if (callback != null) {
             picker.addOnNegativeButtonClickListener(view -> callback.accept(null));
-            picker.addOnPositiveButtonClickListener(selection -> callback.accept(new Pair<>(new DateTime(selection.first), new DateTime(selection.second))));
+            picker.addOnPositiveButtonClickListener(selection -> callback.accept(new Pair<>(
+                DateTimeUtils.fromPicker(selection.first),
+                DateTimeUtils.fromPicker(selection.second))));
         }
         picker.show(fragmentManager, null);
     }

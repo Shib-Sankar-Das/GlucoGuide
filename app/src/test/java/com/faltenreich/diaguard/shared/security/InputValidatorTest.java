@@ -44,6 +44,16 @@ public class InputValidatorTest {
     }
 
     @Test
+    public void strengthOfPasswordsGrowsWithLengthAndVariety() {
+        assertEquals(0, InputValidator.getPasswordStrength(null));
+        assertEquals(0, InputValidator.getPasswordStrength("sugar1"));
+        assertEquals(1, InputValidator.getPasswordStrength("sugar2026"));
+        assertEquals(2, InputValidator.getPasswordStrength("Sugar2026"));
+        assertEquals(2, InputValidator.getPasswordStrength("sugarsugar2026"));
+        assertEquals(3, InputValidator.getPasswordStrength("Sugar-and-2026-more"));
+    }
+
+    @Test
     public void numbersOutsideTheRangeAreRejected() {
         assertEquals(Float.valueOf(120), InputValidator.parseInRange("120", 1, 600));
         assertEquals(Float.valueOf(25.5f), InputValidator.parseInRange(" 25.5 ", 5, 100));

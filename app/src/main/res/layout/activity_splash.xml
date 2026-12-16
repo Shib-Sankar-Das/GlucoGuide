@@ -1,48 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".SplashActivity"
-    android:background="@drawable/gadiant_backgroung">
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="@drawable/care_splash">
 
     <ImageView
-        android:id="@+id/imageView"
-        android:layout_width="250dp"
-        android:layout_height="250dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/logo" />
+        android:id="@+id/logo"
+        android:layout_width="160dp"
+        android:layout_height="160dp"
+        app:srcCompat="@drawable/logo"
+        android:importantForAccessibility="no" />
 
     <TextView
-        android:id="@+id/App_name"
+        android:id="@+id/name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="16dp"
-        android:layout_marginEnd="16dp"
         android:text="@string/app_name"
-        android:textSize="60sp"
-        android:textColor="@color/bpWhite"
-        android:gravity="center"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/imageView" />
+        android:layout_marginTop="20dp"
+        android:textColor="@android:color/white"
+        android:textAppearance="@style/Care.Text.Display" />
+
+    <TextView
+        android:id="@+id/slogan"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/app_slogan"
+        android:layout_marginTop="4dp"
+        android:textColor="@android:color/white"
+        android:textAppearance="@style/Care.Text.Body" />
 
     <com.google.android.material.progressindicator.CircularProgressIndicator
-        android:id="@+id/splashProgress"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="40dp"
         android:indeterminate="true"
-        app:indicatorColor="@color/bpWhite"
-        app:indicatorSize="36dp"
-        app:trackThickness="3dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/App_name" />
-</androidx.constraintlayout.widget.ConstraintLayout>
+        app:indicatorColor="@android:color/white"
+        app:indicatorSize="32dp"
+        app:trackThickness="3dp" />
+
+</LinearLayout>

@@ -38,7 +38,7 @@ public class MeasurementAverageTask extends BaseAsyncTask<Void, Void, LineData> 
 
     private final Category category;
     private final TimeSpan timeSpan;
-    private final int dataSetColor;
+    private final int[] dataSetColors;
     private final boolean forceDrawing;
     private final boolean fillDrawing;
 
@@ -55,12 +55,16 @@ public class MeasurementAverageTask extends BaseAsyncTask<Void, Void, LineData> 
         this.timeSpan = timeSpan;
         this.forceDrawing = forceDrawing;
         this.fillDrawing = fillDrawing;
-        this.dataSetColor = ContextCompat.getColor(context, R.color.green_light);
+        this.dataSetColors = new int[] {
+            ContextCompat.getColor(context, R.color.primary),
+            ContextCompat.getColor(context, R.color.care_teal)
+        };
     }
 
     @Override
     protected LineData doInBackground(Void... params) {
-        List<Entry> entries = new ArrayList<>();
+        // Every value of a measurement has its own line, for example the systolic and diastolic blood pressure
+        List<List<Entry>> lines = new ArrayList<>();
 
         DateTime endDateTime = DateTimeUtils.atEndOfDay(DateTime.now());
         DateTime startDateTime = timeSpan.getInterval(endDateTime, -1).getStart();
@@ -70,35 +74,51 @@ public class MeasurementAverageTask extends BaseAsyncTask<Void, Void, LineData> 
         float highestValue = 0;
         DateTime intervalStart = startDateTime;
         while (!intervalStart.isAfter(endDateTime)) {
-            DateTime intervalEnd = timeSpan.getStep(intervalStart, 1).minusMillis(1);
+            DateTime nextStart = timeSpan.getStep(intervalStart, 1);
+            // The current week or month is not over yet, so only its past days may count for the average per day
+            DateTime intervalEnd = nextStart.isAfter(endDateTime) ? endDateTime : nextStart.minusMillis(1);
             Measurement measurement = MeasurementDao
                 .getInstance(category.toClass())
                 .getAvgMeasurement(category, new Interval(intervalStart, intervalEnd));
             if (measurement != null) {
-                for (Float avg : measurement.getValues()) {
+                float[] values = category.stackValues()
+                    ? new float[] { sum(measurement.getValues()) }
+                    : measurement.getValues();
+                for (int line = 0; line < values.length; line++) {
+                    if (lines.size() <= line) {
+                        lines.add(new ArrayList<>());
+                    }
+                    float avg = values[line];
                     if (FloatUtils.isValid(avg) && avg > 0) {
                         float yValue = PreferenceStore.getInstance().formatDefaultToCustomUnit(category, avg);
-                        entries.add(new Entry(index, yValue));
+                        lines.get(line).add(new Entry(index, yValue));
                         if (yValue > highestValue) {
                             highestValue = yValue;
                         }
                     }
                 }
             }
-            intervalStart = timeSpan.getStep(intervalStart, 1);
+            intervalStart = nextStart;
             index++;
         }
 
         ArrayList<ILineDataSet> dataSets = new ArrayList<>();
-        if (entries.size() > 0) {
-            LineDataSet dataSet = new LineDataSet(entries, "Blood sugar average per day");
+        // An area would cover the lines below it
+        boolean isFilled = fillDrawing && lines.size() == 1;
+        for (int line = 0; line < lines.size(); line++) {
+            List<Entry> entries = lines.get(line);
+            if (entries.isEmpty()) {
+                continue;
+            }
+            int dataSetColor = dataSetColors[line % dataSetColors.length];
+            LineDataSet dataSet = new LineDataSet(entries, getLabel(line));
             dataSet.setColor(dataSetColor);
-            dataSet.setLineWidth(fillDrawing ? 0 : ChartUtils.LINE_WIDTH);
+            dataSet.setLineWidth(isFilled ? 0 : ChartUtils.LINE_WIDTH);
             dataSet.setCircleColor(dataSetColor);
             dataSet.setCircleRadius(CIRCLE_RADIUS);
             dataSet.setDrawCircles(entries.size() <= 1);
             dataSet.setDrawValues(false);
-            dataSet.setDrawFilled(fillDrawing);
+            dataSet.setDrawFilled(isFilled);
             dataSet.setFillColor(dataSetColor);
             dataSets.add(dataSet);
         }
@@ -127,5 +147,20 @@ public class MeasurementAverageTask extends BaseAsyncTask<Void, Void, LineData> 
             Log.e(TAG, exception.getMessage());
             return null;
         }
+    }
+
+    private String getLabel(int line) {
+        if (category == Category.PRESSURE) {
+            return getContext().getString(line == 0 ? R.string.systolic : R.string.diastolic);
+        }
+        return getContext().getString(category.getStringResId());
+    }
+
+    private static float sum(float[] values) {
+        float sum = 0;
+        for (float value : values) {
+            sum += value;
+        }
+        return sum;
     }
 }

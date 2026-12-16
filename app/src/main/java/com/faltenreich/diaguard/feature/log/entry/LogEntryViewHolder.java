@@ -122,11 +122,11 @@ public class LogEntryViewHolder extends BaseViewHolder<ListItemLogEntryBinding, 
                     if (category == Category.BLOODSUGAR) {
                         BloodSugar bloodSugar = (BloodSugar) measurement;
                         if (PreferenceStore.getInstance().limitsAreHighlighted()) {
-                            int backgroundColor = ContextCompat.getColor(getContext(), R.color.green);
+                            int backgroundColor = ContextCompat.getColor(getContext(), R.color.value_target);
                             if (bloodSugar.getMgDl() > PreferenceStore.getInstance().getLimitHyperglycemia()) {
-                                backgroundColor = ContextCompat.getColor(getContext(), R.color.red);
+                                backgroundColor = ContextCompat.getColor(getContext(), R.color.value_high);
                             } else if (bloodSugar.getMgDl() < PreferenceStore.getInstance().getLimitHypoglycemia()) {
-                                backgroundColor = ContextCompat.getColor(getContext(), R.color.blue);
+                                backgroundColor = ContextCompat.getColor(getContext(), R.color.value_low);
                             }
                             categoryImage.setColorFilter(backgroundColor);
                         }

@@ -69,7 +69,8 @@ public class ExportHistoryFragment extends BaseFragment<FragmentExportHistoryBin
         Events.register(this);
         bindViews();
         initLayout();
-        checkPermissions();
+        // The activity cannot answer yet, if it is being recreated together with this page
+        view.post(this::checkPermissions);
     }
 
     @Override

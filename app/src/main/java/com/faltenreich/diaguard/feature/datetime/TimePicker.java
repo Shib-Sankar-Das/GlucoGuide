@@ -27,15 +27,15 @@ public class TimePicker {
         MaterialTimePicker picker = new MaterialTimePicker.Builder()
             .setTimeFormat(TimeFormat.CLOCK_24H)
             .setHour(time.getHourOfDay())
-            .setMinute(time.getMinuteOfDay())
+            .setMinute(time.getMinuteOfHour())
             // Workaround: com.google.android.material:material:1.7.+ changed the default inputMode to INPUT_MODE_KEYBOARD
             .setInputMode(MaterialTimePicker.INPUT_MODE_CLOCK)
             .build();
         if (callback != null) {
-            picker.addOnNegativeButtonClickListener(view -> callback.accept(null));
-            picker.addOnPositiveButtonClickListener(selection -> callback.accept(time
-                .withHourOfDay(picker.getHour())
-                .withMinuteOfHour(picker.getMinute())));
+            picker.addOnPositiveButtonClickListener(selection -> callback.accept(
+                DateTimeUtils.withTime(time, time.toLocalTime()
+                    .withHourOfDay(picker.getHour())
+                    .withMinuteOfHour(picker.getMinute()))));
         }
         picker.show(fragmentManager, null);
     }

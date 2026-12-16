@@ -57,6 +57,8 @@ import java.util.List;
 public class ExportFragment extends BaseFragment<FragmentExportBinding> implements ToolbarDescribing, ExportCallback, FabDescribing {
 
     private static final String TAG = ExportFragment.class.getSimpleName();
+    private static final String STATE_DATE_START = "dateStart";
+    private static final String STATE_DATE_END = "dateEnd";
 
     private final ProgressComponent progressComponent = new ProgressComponent();
     private ExportCategoryListAdapter categoryListAdapter;
@@ -81,6 +83,17 @@ public class ExportFragment extends BaseFragment<FragmentExportBinding> implemen
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         init();
+        if (savedInstanceState != null) {
+            dateStart = new DateTime(savedInstanceState.getLong(STATE_DATE_START));
+            dateEnd = new DateTime(savedInstanceState.getLong(STATE_DATE_END));
+        }
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putLong(STATE_DATE_START, dateStart.getMillis());
+        outState.putLong(STATE_DATE_END, dateEnd.getMillis());
     }
 
     @Override
@@ -301,19 +314,24 @@ public class ExportFragment extends BaseFragment<FragmentExportBinding> implemen
     @Override
     public void onSuccess(@NonNull File file, @NonNull String mimeType) {
         progressComponent.dismiss();
-        ViewUtils.showToast(getContext(), getString(R.string.export_complete, file.getAbsolutePath()));
-        openFile(file);
+        // The file can still be opened from the history, if this page has been closed in the meantime
+        if (isAdded()) {
+            ViewUtils.showToast(getContext(), getString(R.string.export_complete, file.getName()));
+            openFile(file);
+        }
     }
 
     @Override
     public void onError(@NonNull String message) {
         progressComponent.dismiss();
-        ViewUtils.showSnackbar(getView(), message);
+        if (getView() != null) {
+            ViewUtils.showSnackbar(getView(), message);
+        }
     }
 
     @Override
     public FabDescription getFabDescription() {
-        return new FabDescription(FabProperties.confirmButton(view -> exportIfInputIsValid()), false);
+        return new FabDescription(FabProperties.confirmButton(R.string.create, view -> exportIfInputIsValid()), false);
     }
 
     private void openDateRangePicker() {

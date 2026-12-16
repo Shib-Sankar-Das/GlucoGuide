@@ -8,12 +8,14 @@ import com.faltenreich.diaguard.R;
 
 import org.joda.time.DateTime;
 import org.joda.time.DateTimeConstants;
+import org.joda.time.DateTimeZone;
 import org.joda.time.IllegalFieldValueException;
+import org.joda.time.LocalDate;
+import org.joda.time.LocalDateTime;
+import org.joda.time.LocalTime;
 import org.joda.time.format.DateTimeFormat;
 
 public class DateTimeUtils {
-
-    private static final String FORMAT_DATE = "yyyy-MM-dd";
 
     public static DateTime atStartOfDay(DateTime dateTime) {
         try {
@@ -26,6 +28,25 @@ public class DateTimeUtils {
 
     public static DateTime atEndOfDay(DateTime dateTime) {
         return dateTime.withTime(23, 59, 59, 999);
+    }
+
+    /** Takes the date of the first and the time of the second one */
+    public static DateTime withTime(DateTime date, LocalTime time) {
+        return toDateTime(date.toLocalDate().toLocalDateTime(time), date.getZone());
+    }
+
+    /** An hour is skipped when the clocks go forward, so a time in between is moved by this hour instead of failing */
+    public static DateTime toDateTime(LocalDateTime dateTime, DateTimeZone zone) {
+        return zone.isLocalDateTimeGap(dateTime) ? dateTime.plusHours(1).toDateTime(zone) : dateTime.toDateTime(zone);
+    }
+
+    /** The date pickers expect the start of a day in UTC, otherwise they would show another day in many time zones */
+    static long toPicker(DateTime dateTime) {
+        return dateTime.toLocalDate().toDateTimeAtStartOfDay(DateTimeZone.UTC).getMillis();
+    }
+
+    static DateTime fromPicker(long millis) {
+        return new LocalDate(millis, DateTimeZone.UTC).toDateTimeAtStartOfDay();
     }
 
     private static String toWeekDayShort(DateTime dateTime, boolean withDot) {
@@ -85,10 +106,6 @@ public class DateTimeUtils {
             firstMonthOfQuarter = dateTime.withMonthOfYear(DateTimeConstants.JANUARY);
         }
         return firstMonthOfQuarter.withDayOfMonth(1);
-    }
-
-    public static String toDateString(DateTime dateTime) {
-        return DateTimeFormat.forPattern(FORMAT_DATE).print(dateTime);
     }
 
     public static DateTime atStartOfWeek(DateTime dateTime) {

@@ -3,12 +3,31 @@
     <style name="AppTheme" parent="Theme.Light"/>
 
     <style name="Theme.Light" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/green</item>
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/care_on_primary</item>
+        <item name="colorSecondary">@color/care_primary</item>
+        <item name="colorOnSecondaryContainer">@color/care_on_primary_container</item>
+        <item name="colorTertiary">@color/care_teal</item>
+        <item name="colorSurface">@color/care_surface</item>
+        <item name="colorOnSurface">@color/care_text</item>
+        <item name="colorSurfaceVariant">@color/care_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/care_text_secondary</item>
+        <item name="colorOutline">@color/care_outline</item>
+        <item name="colorError">@color/care_rose</item>
+        <item name="colorPrimaryInverse">@color/care_primary_inverse</item>
+        <item name="colorSurfaceInverse">@color/care_text</item>
+        <item name="android:colorBackgroundFloating">@color/care_surface</item>
+        <item name="alertDialogTheme">@style/DialogTheme</item>
+        <item name="colorBackgroundFloating">@color/care_popup</item>
+        <item name="android:colorBackground">@color/care_popup</item>
+        <item name="colorOnSurfaceInverse">@color/care_background</item>
+        <item name="android:textColorPrimary">@color/care_text</item>
+        <item name="android:textColorSecondary">@color/care_text_secondary</item>
         <item name="colorPrimaryDark">@color/green_darker</item>
-        <item name="colorAccent">@color/green</item>
+        <item name="colorAccent">@color/primary</item>
         <item name="colorPrimaryContainer">@color/green</item>
         <item name="colorOnPrimaryContainer">@android:color/white</item>
-        <item name="colorSecondaryContainer">@color/background_light_tertiary</item>
+        <item name="colorSecondaryContainer">@color/care_primary_container</item>
         <item name="backgroundColorGreen">@color/green</item>
         <item name="backgroundColorGreenDark">@color/green_darker</item>
         <item name="backgroundColorGreenTranslucent">@color/green_transparent</item>
@@ -19,6 +38,8 @@
         <item name="iconColorPrimary">@color/gray_darker</item>
         <item name="iconColorSecondary">@color/gray</item>
         <item name="android:windowBackground">@color/background_light_primary</item>
+        <item name="android:navigationBarColor">@color/background_light_primary</item>
+        <item name="android:windowLightNavigationBar" tools:ignore="NewApi">@bool/care_is_light</item>
         <item name="android:windowSharedElementsUseOverlay" tools:ignore="NewApi">false</item>
         <item name="android:windowDrawsSystemBarBackgrounds" tools:ignore="NewApi">true</item>
         <item name="windowActionBar">false</item>
@@ -31,12 +52,31 @@
     </style>
 
     <style name="Theme.Dark" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/green</item>
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/care_on_primary</item>
+        <item name="colorSecondary">@color/care_primary</item>
+        <item name="colorOnSecondaryContainer">@color/care_on_primary_container</item>
+        <item name="colorTertiary">@color/care_teal</item>
+        <item name="colorSurface">@color/care_surface</item>
+        <item name="colorOnSurface">@color/care_text</item>
+        <item name="colorSurfaceVariant">@color/care_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/care_text_secondary</item>
+        <item name="colorOutline">@color/care_outline</item>
+        <item name="colorError">@color/care_rose</item>
+        <item name="colorPrimaryInverse">@color/care_primary_inverse</item>
+        <item name="colorSurfaceInverse">@color/care_text</item>
+        <item name="android:colorBackgroundFloating">@color/care_surface</item>
+        <item name="alertDialogTheme">@style/DialogTheme</item>
+        <item name="colorBackgroundFloating">@color/care_popup</item>
+        <item name="android:colorBackground">@color/care_popup</item>
+        <item name="colorOnSurfaceInverse">@color/care_background</item>
+        <item name="android:textColorPrimary">@color/care_text</item>
+        <item name="android:textColorSecondary">@color/care_text_secondary</item>
         <item name="colorPrimaryDark">@color/green_darker</item>
-        <item name="colorAccent">@color/green</item>
+        <item name="colorAccent">@color/primary</item>
         <item name="colorPrimaryContainer">@color/green</item>
         <item name="colorOnPrimaryContainer">@android:color/white</item>
-        <item name="colorSecondaryContainer">@color/background_dark_secondary</item>
+        <item name="colorSecondaryContainer">@color/care_primary_container</item>
         <item name="backgroundColorGreen">@color/green_dark</item>
         <item name="backgroundColorGreenDark">@color/green_darkest</item>
         <item name="backgroundColorGreenTranslucent">@color/green_dark_transparent</item>
@@ -47,6 +87,8 @@
         <item name="iconColorPrimary">@color/gray</item>
         <item name="iconColorSecondary">@color/gray_dark</item>
         <item name="android:windowBackground">@color/background_dark_primary</item>
+        <item name="android:navigationBarColor">@color/background_dark_primary</item>
+        <item name="android:windowLightNavigationBar" tools:ignore="NewApi">@bool/care_is_light</item>
         <item name="android:windowSharedElementsUseOverlay" tools:ignore="NewApi">false</item>
         <item name="android:windowDrawsSystemBarBackgrounds" tools:ignore="NewApi">true</item>
         <item name="windowActionBar">false</item>
@@ -56,6 +98,10 @@
         <item name="materialButtonStyle">@style/Button</item>
         <item name="android:windowSplashScreenBackground" tools:ignore="NewApi">@color/green_darker</item>
         <item name="android:windowSplashScreenIconBackgroundColor" tools:ignore="NewApi">@color/green</item>
+    </style>
+
+    <style name="DialogTheme" parent="ThemeOverlay.Material3.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_background</item>
     </style>
 
     <style name="AppTheme.Transparent">
@@ -205,14 +251,6 @@
         <item name="android:paddingStart">@dimen/list_header_width</item>
         <item name="android:paddingRight">@dimen/activity_horizontal_margin</item>
         <item name="android:paddingEnd">@dimen/activity_horizontal_margin</item>
-    </style>
-
-    <style name="NumberPicker">
-        <item name="bpDialogBackground">@drawable/background_primary</item>
-        <item name="bpDividerColor">@color/background_light_tertiary</item>
-        <item name="bpTextColor">@color/text_primary</item>
-        <item name="bpDeleteIcon">@drawable/ic_backspace_light</item>
-        <item name="bpCheckIcon">@drawable/ic_check_light</item>
     </style>
 
     <style name="ListHeader" parent="Padding">

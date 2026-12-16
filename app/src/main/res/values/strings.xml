@@ -12,8 +12,8 @@
     <string name="app_mail_short" translatable="false">glucoguideofficial@gmail.com</string>
     <string name="app_sourcecode" translatable="false">https://github.com/Shib-Sankar-Das/GlucoGuide</string>
     <string name="app_sourcecode_short" translatable="false">github.com/Shib-Sankar-Das/GlucoGuide</string>
-    <string name="app_privacy_policy">https://glucoguideprivacypolicy.blogspot.com/p/privacy-policy.html</string>
-    <string name="app_terms_and_conditions">https://glucoguideprivacypolicy.blogspot.com/p/terms-and-conditions.html</string>
+    <string name="app_privacy_policy" translatable="false">https://glucoguideprivacypolicy.blogspot.com/p/privacy-policy.html</string>
+    <string name="app_terms_and_conditions" translatable="false">https://glucoguideprivacypolicy.blogspot.com/p/terms-and-conditions.html</string>
 
     <string name="food_source_common_provider" translatable="false">Schweizer Nährwertdatenbank</string>
     <string name="food_source_common_url" translatable="false">https://www.naehrwertdaten.ch</string>
@@ -53,7 +53,7 @@
     <string name="bloodsugar">Blood Sugar</string>
     <string name="bolus">Bolus</string>
     <string name="bolus_no1">It is recommended not to inject a bolus.</string>
-    <string name="bolus_no2">Instead some carbohydrate-heavy products should be consumed to prevent lower blood sugar level.</string>
+    <string name="bolus_no2">Instead, fast-acting carbohydrates should be consumed to prevent low blood sugar.</string>
     <string name="brand">Brand</string>
     <string name="calculator">Calculator</string>
     <string name="cancel">Cancel</string>
@@ -67,7 +67,7 @@
     <string name="contact">Contact</string>
     <string name="correction">Correction</string>
     <string name="correction_value">Correction factor</string>
-    <string name="correction_value_desc">Blood sugar reduction by 1 IE insulin</string>
+    <string name="correction_value_desc">Blood sugar reduction by 1 IU of insulin</string>
     <string name="data">Data</string>
     <string name="date_select">Select date</string>
     <string name="day_next">Next day</string>
@@ -104,7 +104,6 @@
     <string name="food_common">Common food</string>
     <string name="food_delete">Delete food</string>
     <string name="food_deleted">Food deleted</string>
-    <string name="food_eaten_placeholder">%d eaten meals will be affected</string>
     <string name="food_edit">Edit food</string>
     <string name="food_new">New food</string>
     <string name="food_search">Search for food</string>
@@ -117,7 +116,6 @@
     <string name="hba1c_estimated">Estimated HbA1c</string>
     <string name="hba1c_on">HbA1c on %s</string>
     <string name="hba1c_formula" translatable="false">HbA1c = 0,031 * %s 3-%s-%s + 2,393</string>
-    <string name="home">Home</string>
     <string name="homepage">Website</string>
     <string name="hyper">Hyper</string>
     <string name="hyper_per_day">Hypers per day</string>
@@ -198,7 +196,7 @@
     </string-array>
 
     <string-array name="startscreens" translatable="false">
-        <item>@string/home</item>
+        <item>@string/overview</item>
         <item>@string/timeline</item>
         <item>@string/log</item>
     </string-array>
@@ -432,10 +430,10 @@
 
     <!-- ERRORS -->
     <string name="error_unexpected">Something went wrong</string>
-    <string name="error_no_connection">No connection?</string>
+    <string name="error_no_connection">No connection</string>
     <string name="error_no_connection_desc">Go online to get more information</string>
-    <string name="error_no_data">Gaping emptiness?</string>
-    <string name="error_no_data_desc">Try another query to improve your results or</string>
+    <string name="error_no_data">Nothing found</string>
+    <string name="error_no_data_desc">Try another search term or add the food yourself</string>
     <string name="error_no_data_settings_desc">Change settings for more results</string>
     <string name="error_no_mail">No app found to send E-Mail</string>
     <string name="error_no_app">No app found to open file</string>
@@ -451,11 +449,11 @@
     <string name="pref_therapy_targets_target_default" translatable="false">120.0</string>
     <string name="pref_therapy_limits">Limits</string>
     <string name="pref_therapy_targets_highlight">Highlight limits?</string>
-    <string name="pref_therapy_targets_highlight_desc">Highlights hyperglycemia red and hypoglycemia blue</string>
-    <string name="pref_therapy_targets_hyperclycemia">Limit for hyperclycemia</string>
+    <string name="pref_therapy_targets_highlight_desc">Shows high values in amber and low values in red</string>
+    <string name="pref_therapy_targets_hyperclycemia">Limit for high blood sugar</string>
     <string name="pref_therapy_targets_hyperclycemia_default" translatable="false">180.0</string>
-    <string name="pref_therapy_targets_hypoclycemia">Limit for hypoclycemia</string>
-    <string name="pref_therapy_targets_hypoclycemia_default" translatable="false">60.0</string>
+    <string name="pref_therapy_targets_hypoclycemia">Limit for low blood sugar</string>
+    <string name="pref_therapy_targets_hypoclycemia_default" translatable="false">70.0</string>
 
     <string name="privacy_policy">Privacy Policy</string>
     <string name="terms_and_conditions">Terms and conditions</string>
@@ -484,7 +482,6 @@
     <string name="search_hint">Notes, tags, …</string>
     <string name="no_results_found">No results found</string>
     <string name="tag_delete">Delete tag</string>
-    <string name="tag_delete_confirmation">%d entries will lose this tag</string>
     <string name="tag_new">New tag</string>
     <string name="tag_duplicate">Tag is already available</string>
     <string name="food_append">Append food</string>
@@ -497,7 +494,7 @@
     <string name="pinned">pinned</string>
     <string name="change_now">Change now</string>
     <string name="help">Help</string>
-    <string name="category_preference_desc">Active:\nCategory is displayed\n\nFixed:\nCategory is automatically preselected for new entries\n\nSort:\nHold down the six-point symbol and drag up or down</string>
+    <string name="category_preference_desc">Active:\nCategory is displayed\n\nPinned:\nCategory is automatically preselected for new entries\n\nSort:\nHold the handle with the six dots and drag it up or down</string>
     <string name="insulin_split">Split up into bolus, correction and basal</string>
     <string name="highlight_limits">Highlight limits</string>
 

@@ -53,7 +53,10 @@ public class EntryDao extends BaseDao<Entry> {
 
     @Override
     public int delete(Entry entry) {
-        for (Measurement measurement : getMeasurements(entry)) {
+        List<Measurement> measurements = getMeasurements(entry, Category.values());
+        // Allows to undo the deletion completely, even if some categories are currently hidden
+        entry.setMeasurementCache(measurements);
+        for (Measurement measurement : measurements) {
             //noinspection unchecked
             MeasurementDao.getInstance(measurement.getClass()).delete(measurement);
         }
@@ -86,6 +89,21 @@ public class EntryDao extends BaseDao<Entry> {
         }
     }
 
+    /** Entries of the same second, which is the precision of a backup */
+    public List<Entry> getEntriesAt(DateTime dateTime) {
+        DateTime start = dateTime.withMillisOfSecond(0);
+        try {
+            return getQueryBuilder()
+                .where().ge(Entry.Column.DATE, start)
+                .and().lt(Entry.Column.DATE, start.plusSeconds(1))
+                .query();
+        } catch (SQLException exception) {
+            Log.e(TAG, exception.toString());
+            return new ArrayList<>();
+        }
+    }
+
+    /** Measurements of active categories only, pass all categories explicitly where nothing may get lost */
     public List<Measurement> getMeasurements(Entry entry) {
         return getMeasurements(entry, PreferenceStore.getInstance().getActiveCategories());
     }
@@ -119,6 +137,18 @@ public class EntryDao extends BaseDao<Entry> {
         } catch (SQLException exception) {
             Log.e(TAG, exception.toString());
             return null;
+        }
+    }
+
+    /** Returns the newest entries first. */
+    public <M extends Measurement> List<Entry> getLatestWithMeasurement(Class<M> clazz, long limit) {
+        try {
+            QueryBuilder<Entry, Long> queryBuilder = join(clazz).orderBy(Entry.Column.DATE, false).limit(limit);
+            queryBuilder.where().le(Entry.Column.DATE, DateTime.now());
+            return queryBuilder.query();
+        } catch (SQLException exception) {
+            Log.e(TAG, exception.toString());
+            return new ArrayList<>();
         }
     }
 

@@ -7,11 +7,9 @@ import com.faltenreich.diaguard.shared.data.database.entity.Category;
 
 import org.joda.time.DateTime;
 
-import java.lang.ref.WeakReference;
-
 public abstract class ExportConfig {
 
-    private final WeakReference<Context> contextReference;
+    private final Context context;
     private final ExportCallback callback;
     private final DateTime dateStart;
     private final DateTime dateEnd;
@@ -26,7 +24,8 @@ public abstract class ExportConfig {
         Category[] categories,
         FileType format
     ) {
-        this.contextReference = new WeakReference<>(context);
+        // The page that started the export may be closed before it is finished
+        this.context = context.getApplicationContext();
         this.callback = callback;
         this.dateStart = dateStart;
         this.dateEnd = dateEnd;
@@ -35,7 +34,7 @@ public abstract class ExportConfig {
     }
 
     public Context getContext() {
-        return contextReference.get();
+        return context;
     }
 
     public ExportCallback getCallback() {

@@ -4,9 +4,13 @@
 
     <string name="changelog">Quoi de neuf</string>
     <string name="changelog_desc">
-        - Journal: Faire des points et des lignes basculables\n\n
-        - Alimentation: Mise en évidence des aliments personnalisés et des aliments de marque dans la vue détaillée\n\n
-        - Préférences: Prise en charge des décimales dynamiques
+        • Nouveau design, clair et sombre
+        \n\n• Scannez un code-barres ou photographiez un plat pour trouver un aliment plus vite
+        \n\n• Entrées, aliments et panier : annulation possible après une suppression
+        \n\n• Touchez un mot-clé pour trouver ses entrées
+        \n\n• Rappels à l\'heure, même après un redémarrage
+        \n\n• Les sauvegardes contiennent maintenant tout votre journal
+        \n\n• Les entrées conservent votre saisie quand vous tournez le téléphone ou quittez l\'application un instant
     </string>
 
 </resources>

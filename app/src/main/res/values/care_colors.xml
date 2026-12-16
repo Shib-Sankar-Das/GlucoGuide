@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <color name="care_background">#F4F7FB</color>
+    <color name="care_surface">#FFFFFF</color>
+    <color name="care_popup">#FFFFFF</color>
+    <color name="care_surface_variant">#E6EDF5</color>
+    <color name="care_outline">#758698</color>
+    <color name="care_outline_light">#D8E0EA</color>
+    <color name="care_text">#17212B</color>
+    <color name="care_text_secondary">#4D5B69</color>
+    <color name="care_primary">#2B64A3</color>
+    <color name="care_primary_inverse">#9CC6F5</color>
+    <color name="care_on_primary">#FFFFFF</color>
+    <color name="care_primary_container">#D8E7F9</color>
+    <color name="care_on_primary_container">#0D3358</color>
+    <color name="care_teal">#17775C</color>
+    <color name="care_teal_container">#D1F0E4</color>
+    <color name="care_on_teal_container">#0A3D2F</color>
+    <color name="care_amber">#8A5A00</color>
+    <color name="care_amber_container">#FFEAC2</color>
+    <color name="care_on_amber_container">#4A3000</color>
+    <color name="care_rose">#B3343B</color>
+    <color name="care_rose_container">#FFDEDC</color>
+    <color name="care_on_rose_container">#5C1016</color>
+    <color name="care_violet_container">#E9E0FB</color>
+    <color name="care_on_violet_container">#321E5E</color>
+    <color name="care_neutral_container">#E6EDF5</color>
+    <color name="care_on_neutral_container">#384653</color>
+    <bool name="care_is_light">true</bool>
+
+</resources>

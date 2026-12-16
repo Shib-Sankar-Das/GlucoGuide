@@ -102,11 +102,12 @@ public class LogListAdapter
         return -1;
     }
 
+    /** @return Position of the first entry of this day, so that all of them can be read from there */
     int getDayPosition(DateTime dateTime) {
-        for (int position = getItemCount() - 1; position >= 0; position--) {
+        for (int position = 0; position < getItemCount(); position++) {
             LogListItem listItem = getItem(position);
             boolean isSameDay = listItem.getDateTime().withTimeAtStartOfDay().isEqual(dateTime.withTimeAtStartOfDay());
-            if (isSameDay) {
+            if (isSameDay && !(listItem instanceof LogMonthListItem)) {
                 return position;
             }
         }

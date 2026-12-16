@@ -65,8 +65,10 @@ public class TagEditFragment extends BaseDialogFragment<DialogTagEditBinding> {
             public void onDidLoad(TagResult result) {
                 if (result.tag != null) {
                     Events.post(new TagSavedEvent(result.tag));
-                    dismiss();
-                } else {
+                    if (isAdded()) {
+                        dismissAllowingStateLoss();
+                    }
+                } else if (isAdded()) {
                     String error = getString(result.error != null
                         ? result.error.textResId
                         : R.string.error_unexpected);

@@ -27,6 +27,8 @@ public class FloatUtils {
     public static String parseFloat(float number, int scale, Locale locale) {
         NumberFormat format = NumberFormat.getNumberInstance(locale);
         format.setMaximumFractionDigits(scale);
+        // Grouped numbers like 1,200 would be read as 1.2, as soon as they are edited and saved again
+        format.setGroupingUsed(false);
         return format.format(number);
     }
 

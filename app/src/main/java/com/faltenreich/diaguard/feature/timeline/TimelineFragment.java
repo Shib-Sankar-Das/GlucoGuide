@@ -8,6 +8,8 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentTransaction;
 import androidx.viewpager.widget.ViewPager;
 
 import com.faltenreich.diaguard.R;
@@ -41,6 +43,8 @@ public class TimelineFragment
     implements ToolbarDescribing, FabDescribing, DatePicking, ViewPager.OnPageChangeListener
 {
 
+    private static final String STATE_DAY = "day";
+
     private ViewPager viewPager;
     private TimelinePagerAdapter adapter;
 
@@ -72,7 +76,7 @@ public class TimelineFragment
 
     @Override
     public FabDescription getFabDescription() {
-        return new FabDescription(FabProperties.addButton(view -> {
+        return new FabDescription(FabProperties.addButton(R.string.entry_new, view -> {
             if (getContext() != null) {
                 // Date will not be passed through to compensate negative user feedback
                 openFragment(new EntryEditFragment(), true);
@@ -83,7 +87,9 @@ public class TimelineFragment
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        init();
+        day = savedInstanceState != null
+            ? new DateTime(savedInstanceState.getLong(STATE_DAY))
+            : DateTimeUtils.atStartOfDay(DateTime.now());
     }
 
     @Override
@@ -91,6 +97,12 @@ public class TimelineFragment
         super.onViewCreated(view, savedInstanceState);
         bindViews();
         initLayout();
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putLong(STATE_DAY, day.getMillis());
     }
 
     @Override
@@ -112,20 +124,25 @@ public class TimelineFragment
         return super.onOptionsItemSelected(item);
     }
 
-    private void init() {
-        day = DateTimeUtils.atStartOfDay(DateTime.now());
-        adapter = new TimelinePagerAdapter(
-            getChildFragmentManager(),
-            day,
-            (view, scrollX, scrollY, oldScrollX, oldScrollY) -> scrollOffset = scrollY
-        );
-    }
-
     private void bindViews() {
         viewPager = getBinding().viewPager;
     }
 
     private void initLayout() {
+        // The pages of a former view are in the order in which they have been swiped, which does not match their days
+        FragmentTransaction transaction = getChildFragmentManager().beginTransaction();
+        for (Fragment page : getChildFragmentManager().getFragments()) {
+            transaction.remove(page);
+        }
+        transaction.commitNowAllowingStateLoss();
+
+        adapter = new TimelinePagerAdapter(
+            getChildFragmentManager(),
+            day,
+            scrollOffset,
+            (view, scrollX, scrollY, oldScrollX, oldScrollY) -> scrollOffset = scrollY
+        );
+        viewPager.setSaveEnabled(false);
         viewPager.setAdapter(adapter);
         viewPager.setCurrentItem(adapter.getMiddle(), false);
         viewPager.addOnPageChangeListener(this);

@@ -39,8 +39,8 @@ public class PdfExportCache {
         this.fontHeader = new Font(pdf, CoreFont.HELVETICA_BOLD);
         this.fontHeader.setSize(FONT_SIZE_HEADER);
         this.colorDivider = ContextCompat.getColor(getContext(), R.color.background_light_primary);
-        this.colorHyperglycemia = ContextCompat.getColor(getContext(), R.color.red);
-        this.colorHypoglycemia = ContextCompat.getColor(getContext(), R.color.blue);
+        this.colorHyperglycemia = ContextCompat.getColor(getContext(), R.color.print_high);
+        this.colorHypoglycemia = ContextCompat.getColor(getContext(), R.color.print_low);
     }
 
     public PdfPage getPage() {

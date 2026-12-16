@@ -1,6 +1,7 @@
 package com.faltenreich.diaguard.shared;
 
 import android.content.Context;
+import android.text.format.DateUtils;
 
 import com.faltenreich.diaguard.DiaguardApplication;
 import com.faltenreich.diaguard.R;
@@ -43,6 +44,12 @@ public class Helper {
     public static String getTextAgo(Context context, int differenceInMinutes) {
         if (differenceInMinutes < 2) {
             return context.getString(R.string.latest_moments);
+        }
+        // Like on the home screen, but a week and more is counted in days instead of being shown as date
+        if (differenceInMinutes < DateUtils.WEEK_IN_MILLIS / DateUtils.MINUTE_IN_MILLIS) {
+            long now = System.currentTimeMillis();
+            return DateUtils.getRelativeTimeSpanString(
+                now - differenceInMinutes * DateUtils.MINUTE_IN_MILLIS, now, DateUtils.MINUTE_IN_MILLIS).toString();
         }
 
         String textAgo = context.getString(R.string.latest);

@@ -12,19 +12,18 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.util.Arrays;
+import java.util.List;
 
 interface CsvImport {
 
+    String FALLBACK_LANGUAGE_CODE = "en";
+
+    /** Column of the given language or of English, if there is no translation */
     static int getLanguageColumn(String languageCode, String[] row) {
-        int languageColumn = 0;
-        for (int column = 0; column < row.length; column++) {
-            String availableLanguageCode = row[column];
-            if (languageCode.startsWith(availableLanguageCode.substring(0, 1))) {
-                languageColumn = column;
-                break;
-            }
-        }
-        return languageColumn;
+        List<String> columns = Arrays.asList(row);
+        int column = columns.indexOf(languageCode);
+        return column >= 0 ? column : Math.max(columns.indexOf(FALLBACK_LANGUAGE_CODE), 0);
     }
 
     static CSVReader getCsvReader(Context context, String fileName) throws IOException {

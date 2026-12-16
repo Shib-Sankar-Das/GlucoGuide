@@ -23,15 +23,16 @@ async function set(path, data) {
 const inDays = (days) => new Date(Date.now() + days * 24 * 60 * 60 * 1000);
 
 const medicines = [
-  ['Metformin 500 mg', 'Lowers the blood sugar in type 2 diabetes. Take with meals.', 42.5, 120, ['Metformin']],
-  ['Glimepiride 2 mg', 'Stimulates the release of insulin in type 2 diabetes.', 68, 60, ['Glimepiride']],
-  ['Glucose Tablets', 'Fast acting carbohydrates against low blood sugar.', 95, 200, ['Dextrose']],
-  ['Paracetamol', 'Relieves pain and fever.', 50, 80, ['Paracetamol']],
-  ['Test Strips', 'Currently out of stock.', 499, 0, []],
+  ['Metformin 500 mg', 'Lowers the blood sugar in type 2 diabetes. Take with meals.', 42.5, 120, ['Metformin'], 640],
+  ['Glimepiride 2 mg', 'Stimulates the release of insulin in type 2 diabetes.', 68, 6, ['Glimepiride'], 420],
+  ['Glucose Tablets', 'Fast acting carbohydrates against low blood sugar.', 95, 200, ['Dextrose'], 500],
+  ['Paracetamol', 'Relieves pain and fever.', 50, 80, ['Paracetamol'], 45],
+  ['Lancets', 'Sterile lancets to take a drop of blood.', 149, 40, [], -20],
+  ['Test Strips', 'Currently out of stock.', 499, 0, [], 300],
 ];
-for (const [name, description, price, availableUnits, usedDrugs] of medicines) {
+for (const [name, description, price, availableUnits, usedDrugs, daysUntilExpiry] of medicines) {
   await set(`MEDICINES/${encodeURIComponent(name)}`, {
-    name, description, price, availableUnits, usedDrugs, manufacturingDate: inDays(-90), expiryDate: inDays(640),
+    name, description, price, availableUnits, usedDrugs, manufacturingDate: inDays(-90), expiryDate: inDays(daysUntilExpiry),
   });
 }
 

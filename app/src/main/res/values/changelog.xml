@@ -4,9 +4,13 @@
 
     <string name="changelog">What\'s new</string>
     <string name="changelog_desc">
-        - Timeline: Making dots and lines toggleable\n\n
-        - Food: Highlighting custom and branded food in detail view\n\n
-        - Preferences: Supporting dynamic decimal places
+        • New design, light and dark
+        \n\n• Scan a barcode or take a photo of a dish to find food faster
+        \n\n• Entries, food and your cart: undo after deleting
+        \n\n• Tap a tag to find its entries
+        \n\n• Reminders on time, also after a restart
+        \n\n• Backups now contain your whole diary
+        \n\n• Entries keep your input when the phone is rotated or the app is in the background
     </string>
 
 </resources>

@@ -12,7 +12,7 @@
         android:id="@+id/textViewInfo"
         android:layout_width="fill_parent"
         android:layout_height="wrap_content"
-        android:text="@string/bolus_no1"
+        android:layout_marginBottom="@dimen/margin_between_larger"
         android:textColor="?android:textColorPrimary"
         android:visibility="gone" />
 
@@ -39,6 +39,13 @@
             android:textColor="?android:textColorPrimary" />
 
     </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_between_larger"
+        android:text="@string/bolus_note"
+        android:textAppearance="?textAppearanceBodySmall" />
 
     <LinearLayout
         android:id="@+id/dialog_calculator_result_info"

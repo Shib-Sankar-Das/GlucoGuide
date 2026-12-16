@@ -107,7 +107,7 @@ public class Entry extends BaseEntity implements Backupable, Exportable {
             String.format("%s %s",
                 Helper.getDateFormat().print(date),
                 Helper.getTimeFormat().print(date)
-            ).toLowerCase(),
+            ),
             note
         };
     }

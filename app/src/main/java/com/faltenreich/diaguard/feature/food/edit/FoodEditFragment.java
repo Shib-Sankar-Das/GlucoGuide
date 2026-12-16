@@ -58,7 +58,7 @@ public class FoodEditFragment extends BaseFragment<FragmentFoodEditBinding> impl
 
     @Override
     public FabDescription getFabDescription() {
-        return new FabDescription(FabProperties.confirmButton((view) -> store()), false);
+        return new FabDescription(FabProperties.confirmButton(R.string.save, (view) -> store()), false);
     }
 
     @Override
@@ -118,39 +118,31 @@ public class FoodEditFragment extends BaseFragment<FragmentFoodEditBinding> impl
 
     private boolean isValid() {
         StickyHintInputView nameInput = getBinding().nameInput;
-        boolean isValid = true;
-        if (nameInput.getText().length() == 0) {
+        if (nameInput.getText().trim().isEmpty()) {
             nameInput.setError(getString(R.string.validator_value_empty));
-            isValid = false;
+            return false;
         }
-        return isValid;
+        return getBinding().nutrientInputLayout.isValid();
     }
 
     private void store() {
         if (isValid()) {
-            if (food == null) {
+            boolean isNew = food == null;
+            if (isNew) {
                 food = new Food();
             }
             food.setLanguageCode(Helper.getLanguageCode());
-            food.setName(getBinding().nameInput.getText());
+            food.setName(getBinding().nameInput.getText().trim());
             food.setBrand(getBinding().brandInput.getText());
             food.setIngredients(getBinding().ingredientsInput.getText());
 
-            // FIXME: 4-digit carbohydrates are stored as 1-digit with 3 decimal places
             for (Map.Entry<Food.Nutrient, Float> entry : getBinding().nutrientInputLayout.getValues().entrySet()) {
-                Food.Nutrient nutrient = entry.getKey();
                 Float value = entry.getValue();
-
-                // Auto-fill carbohydrates for user
-                if (nutrient == Food.Nutrient.CARBOHYDRATES && value == null) {
-                    value = 0f;
-                }
-
-                nutrient.setValue(food, value != null ? value : -1);
+                entry.getKey().setValue(food, value != null ? value : -1);
             }
 
             FoodDao.getInstance().createOrUpdate(food);
-            Events.post(new FoodSavedEvent(food));
+            Events.post(new FoodSavedEvent(food, isNew));
 
             finish();
         }

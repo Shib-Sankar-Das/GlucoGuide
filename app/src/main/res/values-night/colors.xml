@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Colors of texts and icons, which need more light on a dark background -->
+<resources>
+
+    <color name="primary">@color/care_primary</color>
+    <color name="gray_dark">#9AA8B6</color>
+    <color name="gray_darker">#A9B6C3</color>
+
+</resources>

@@ -1,0 +1,28 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:state_enabled="true"
+        android:state_pressed="true">
+        <set>
+            <objectAnimator
+                android:duration="90"
+                android:propertyName="scaleX"
+                android:valueTo="0.97" />
+            <objectAnimator
+                android:duration="90"
+                android:propertyName="scaleY"
+                android:valueTo="0.97" />
+        </set>
+    </item>
+    <item>
+        <set>
+            <objectAnimator
+                android:duration="160"
+                android:propertyName="scaleX"
+                android:valueTo="1" />
+            <objectAnimator
+                android:duration="160"
+                android:propertyName="scaleY"
+                android:valueTo="1" />
+        </set>
+    </item>
+</selector>

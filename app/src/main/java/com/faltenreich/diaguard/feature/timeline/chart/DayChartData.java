@@ -26,9 +26,9 @@ public class DayChartData extends CombinedData {
     private static final float Y_MAX_VALUE_OFFSET = 20;
 
     private enum DataSetType {
-        TARGET("target", R.color.green),
-        HYPER("hyperglycemia", R.color.red),
-        HYPO("hypoglycemia", R.color.blue);
+        TARGET("target", R.color.value_target),
+        HYPER("hyperglycemia", R.color.value_high),
+        HYPO("hypoglycemia", R.color.value_low);
 
         public final String label;
         public @ColorRes final int colorResId;

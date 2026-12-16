@@ -171,6 +171,7 @@ public abstract class BaseFragment<BINDING extends ViewBinding> extends Fragment
                 entryTag.setEntry(entry);
                 EntryTagDao.getInstance().createOrUpdate(entryTag);
             }
+            entry.setMeasurementCache(EntryDao.getInstance().getMeasurements(entry));
             Events.post(new EntryAddedEvent(entry, event.entryTags, event.foodEatenList));
         });
     }

@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.Application;
 import android.content.Context;
 
+import com.faltenreich.diaguard.feature.alarm.AlarmUtils;
 import com.faltenreich.diaguard.feature.alarm.NotificationUtils;
 import com.faltenreich.diaguard.feature.preference.data.PreferenceStore;
 import com.faltenreich.diaguard.shared.data.database.Database;
@@ -47,5 +48,6 @@ public class DiaguardApplication extends Application {
         ThemeUtils.setDefaultNightMode(theme);
         ThemeUtils.setUiMode(this, theme);
         ImageLoader.getInstance().init(new PicassoLoader(this));
+        AlarmUtils.restoreAlarm(this);
     }
 }

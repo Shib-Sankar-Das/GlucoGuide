@@ -12,12 +12,16 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.CheckBox;
 import android.widget.Toast;
 
+import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 
 import com.faltenreich.diaguard.R;
 import com.google.android.material.snackbar.Snackbar;
 
 public class ViewUtils {
+
+    /** There must be enough time to read the message and reach the button, for example to undo something. */
+    public static final int ACTION_DURATION_IN_MILLIS = 7_000;
 
     private static final String TAG = ViewUtils.class.getSimpleName();
 
@@ -32,7 +36,7 @@ public class ViewUtils {
         view.requestFocus();
         InputMethodManager inputMethodManager = (InputMethodManager) view.getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
         if (inputMethodManager != null) {
-            inputMethodManager.toggleSoftInput(InputMethodManager.SHOW_FORCED, InputMethodManager.HIDE_IMPLICIT_ONLY);
+            inputMethodManager.showSoftInput(view, InputMethodManager.SHOW_IMPLICIT);
         }
     }
 
@@ -63,17 +67,28 @@ public class ViewUtils {
     }
 
     private static Snackbar createSnackbar(View parentView, String text) {
-        return Snackbar.make(parentView, text, Snackbar.LENGTH_LONG);
+        Snackbar snackbar = Snackbar.make(parentView, text, Snackbar.LENGTH_LONG);
+        // Keeps the button of the diary accessible
+        View button = parentView.getRootView().findViewById(R.id.fab_primary);
+        if (button != null && button.isShown() && button.getTranslationY() == 0) {
+            snackbar.setAnchorView(button);
+        }
+        return snackbar;
     }
 
     public static void showSnackbar(View parentView, String text) {
         createSnackbar(parentView, text).show();
     }
 
-    public static void showSnackbar(View parentView, String text, View.OnClickListener onClickListener) {
+    public static void showSnackbar(View parentView, String text, View.OnClickListener onUndo) {
+        showSnackbar(parentView, text, R.string.undo, onUndo);
+    }
+
+    public static void showSnackbar(View parentView, String text, @StringRes int action, View.OnClickListener onAction) {
         createSnackbar(parentView, text)
-            .setAction(R.string.undo, onClickListener)
-            .setActionTextColor(ContextCompat.getColor(parentView.getContext(), R.color.green_light))
+            .setDuration(ACTION_DURATION_IN_MILLIS)
+            .setAction(action, onAction)
+            .setActionTextColor(ContextCompat.getColor(parentView.getContext(), R.color.care_primary_container))
             .show();
     }
 

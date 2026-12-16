@@ -1,6 +1,7 @@
 package com.faltenreich.diaguard.feature.statistic;
 
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,6 +32,7 @@ import com.github.mikephil.charting.charts.LineChart;
 import com.github.mikephil.charting.charts.PieChart;
 import com.github.mikephil.charting.components.AxisBase;
 import com.github.mikephil.charting.components.Legend;
+import com.github.mikephil.charting.data.PieData;
 import com.github.mikephil.charting.formatter.ValueFormatter;
 import com.github.mikephil.charting.interfaces.datasets.ILineDataSet;
 
@@ -138,6 +140,7 @@ public class StatisticFragment extends BaseFragment<FragmentStatisticBinding> im
         chartView.getAxisLeft().setDrawAxisLine(false);
         chartView.getLegend().setVerticalAlignment(Legend.LegendVerticalAlignment.BOTTOM);
         chartView.getLegend().setHorizontalAlignment(Legend.LegendHorizontalAlignment.RIGHT);
+        chartView.getLegend().setTextColor(ColorUtils.getTextColorPrimary(getContext()));
         chartView.getXAxis().setTextColor(textColor);
         chartView.getXAxis().setValueFormatter(new ValueFormatter() {
             @Override
@@ -153,13 +156,14 @@ public class StatisticFragment extends BaseFragment<FragmentStatisticBinding> im
     private void initDistribution() {
         PieChart chartView = getBinding().distributionChartView;
         chartView.setDrawHoleEnabled(false);
-        chartView.setUsePercentValues(true);
         chartView.setDescription(null);
         chartView.setDrawEntryLabels(false);
         chartView.setNoDataText(getString(ChartUtils.NO_DATA_TEXT_RESOURCE_ID));
         chartView.getPaint(Chart.PAINT_INFO).setColor(ContextCompat.getColor(requireContext(), ChartUtils.NO_DATA_COLOR_RESOURCE_ID));
         chartView.getLegend().setVerticalAlignment(Legend.LegendVerticalAlignment.BOTTOM);
-        chartView.getLegend().setHorizontalAlignment(Legend.LegendHorizontalAlignment.RIGHT);
+        chartView.getLegend().setHorizontalAlignment(Legend.LegendHorizontalAlignment.CENTER);
+        chartView.getLegend().setWordWrapEnabled(true);
+        chartView.getLegend().setTextSize(12);
         chartView.getLegend().setTextColor(ColorUtils.getTextColorPrimary(getContext()));
     }
 
@@ -243,20 +247,21 @@ public class StatisticFragment extends BaseFragment<FragmentStatisticBinding> im
                         float targetValue = PreferenceStore.getInstance().
                             formatDefaultToCustomUnit(Category.BLOODSUGAR,
                                 PreferenceStore.getInstance().getTargetValue());
-                        chartView.getAxisLeft().addLimitLine(ChartUtils.getLimitLine(getContext(), targetValue, R.color.green));
+                        chartView.getAxisLeft().addLimitLine(ChartUtils.getLimitLine(getContext(), targetValue, R.color.value_target));
 
                         if (PreferenceStore.getInstance().limitsAreHighlighted()) {
                             float limitHypo = PreferenceStore.getInstance().
                                 formatDefaultToCustomUnit(Category.BLOODSUGAR,
                                     PreferenceStore.getInstance().getLimitHypoglycemia());
-                            chartView.getAxisLeft().addLimitLine(ChartUtils.getLimitLine(getContext(), limitHypo, R.color.blue));
+                            chartView.getAxisLeft().addLimitLine(ChartUtils.getLimitLine(getContext(), limitHypo, R.color.value_low));
                             float limitHyper = PreferenceStore.getInstance().
                                 formatDefaultToCustomUnit(Category.BLOODSUGAR,
                                     PreferenceStore.getInstance().getLimitHyperglycemia());
-                            chartView.getAxisLeft().addLimitLine(ChartUtils.getLimitLine(getContext(), limitHyper, R.color.red));
+                            chartView.getAxisLeft().addLimitLine(ChartUtils.getLimitLine(getContext(), limitHyper, R.color.value_high));
                         }
                     }
 
+                    chartView.getLegend().setEnabled(lineData.getDataSetCount() > 1);
                     chartView.setData(lineData);
                     chartView.getXAxis().setAxisMinimum(0);
                     chartView.getXAxis().setLabelCount(timeSpan.stepsPerIntervalForUi);
@@ -269,6 +274,14 @@ public class StatisticFragment extends BaseFragment<FragmentStatisticBinding> im
         }).execute();
     }
 
+    private String getDescription(PieData pieData) {
+        List<String> labels = new ArrayList<>();
+        for (int index = 0; index < pieData.getDataSet().getEntryCount(); index++) {
+            labels.add(pieData.getDataSet().getEntryForIndex(index).getLabel());
+        }
+        return TextUtils.join(", ", labels);
+    }
+
     private void invalidateDistribution() {
         if (category == Category.BLOODSUGAR) {
             getBinding().distributionLayout.setVisibility(View.VISIBLE);
@@ -277,6 +290,7 @@ public class StatisticFragment extends BaseFragment<FragmentStatisticBinding> im
                     PieChart chartView = getBinding().distributionChartView;
                     boolean hasData = pieData.getDataSet().getEntryCount() > 0;
                     chartView.setData(hasData ? pieData : null);
+                    chartView.setContentDescription(hasData ? getDescription(pieData) : null);
                     ViewGroup.LayoutParams params = chartView.getLayoutParams();
                     params.height = hasData ? (int) getResources().getDimension(R.dimen.pie_chart_height) : ViewGroup.LayoutParams.WRAP_CONTENT;
                     chartView.setLayoutParams(params);

@@ -2,12 +2,12 @@ package com.faltenreich.diaguard.feature.statistic;
 
 import android.content.Context;
 
+import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 
 import com.faltenreich.diaguard.R;
 import com.faltenreich.diaguard.feature.preference.data.PreferenceStore;
 import com.faltenreich.diaguard.shared.data.database.dao.EntryDao;
-import com.faltenreich.diaguard.shared.view.chart.PercentValueFormatter;
 import com.faltenreich.diaguard.feature.datetime.TimeSpan;
 import com.faltenreich.diaguard.shared.data.async.BaseAsyncTask;
 import com.github.mikephil.charting.data.PieData;
@@ -45,29 +45,38 @@ public class BloodSugarDistributionTask extends BaseAsyncTask<Void, Void, PieDat
         long hypoCount = EntryDao.getInstance().countBelow(interval.getStart(), interval.getEnd(), limitHypo);
         long hyperCount = EntryDao.getInstance().countAbove(interval.getStart(), interval.getEnd(), limitHyper);
 
+        long totalCount = targetCount + hypoCount + hyperCount;
         List<Integer> colors = new ArrayList<>();
 
         if (targetCount > 0) {
-            entries.add(new PieEntry(targetCount, getContext().getString(R.string.target_area), entries.size()));
-            colors.add(ContextCompat.getColor(getContext(), R.color.green));
+            entries.add(new PieEntry(targetCount, getLabel(R.string.target_area, targetCount, totalCount), entries.size()));
+            colors.add(ContextCompat.getColor(getContext(), R.color.value_target));
         }
 
         if (hypoCount > 0) {
-            entries.add(new PieEntry(hypoCount, getContext().getString(R.string.hypo), entries.size()));
-            colors.add(ContextCompat.getColor(getContext(), R.color.blue));
+            entries.add(new PieEntry(hypoCount, getLabel(R.string.hypo, hypoCount, totalCount), entries.size()));
+            colors.add(ContextCompat.getColor(getContext(), R.color.value_low));
         }
 
         if (hyperCount > 0) {
-            entries.add(new PieEntry(hyperCount, getContext().getString(R.string.hyper), entries.size()));
-            colors.add(ContextCompat.getColor(getContext(), R.color.red));
+            entries.add(new PieEntry(hyperCount, getLabel(R.string.hyper, hyperCount, totalCount), entries.size()));
+            colors.add(ContextCompat.getColor(getContext(), R.color.value_high));
         }
 
         PieDataSet dataSet = new PieDataSet(entries, null);
         dataSet.setColors(colors);
-        dataSet.setValueTextColor(ContextCompat.getColor(getContext(), android.R.color.white));
-        dataSet.setValueTextSize(13);
-        dataSet.setValueFormatter(new PercentValueFormatter());
+        // The shares are part of the legend, since they would overlap within small slices
+        dataSet.setDrawValues(false);
 
         return new PieData(dataSet);
+    }
+
+    private String getLabel(@StringRes int title, long count, long totalCount) {
+        return getContext().getString(title) + " " + getShare(count, totalCount);
+    }
+
+    static String getShare(long count, long totalCount) {
+        long percent = Math.round(100d * count / totalCount);
+        return percent == 0 ? "<1%" : percent + "%";
     }
 }

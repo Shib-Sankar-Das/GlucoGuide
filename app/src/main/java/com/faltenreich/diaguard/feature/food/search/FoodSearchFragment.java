@@ -3,9 +3,6 @@ package com.faltenreich.diaguard.feature.food.search;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.DrawableRes;
@@ -18,6 +15,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.faltenreich.diaguard.R;
 import com.faltenreich.diaguard.databinding.FragmentFoodSearchBinding;
+import com.faltenreich.diaguard.databinding.ViewStateBinding;
 import com.faltenreich.diaguard.feature.food.detail.FoodDetailFragment;
 import com.faltenreich.diaguard.feature.food.edit.FoodEditFragment;
 import com.faltenreich.diaguard.feature.navigation.FabDescribing;
@@ -65,14 +63,18 @@ public class FoodSearchFragment
     private FoodSearchListAdapter listAdapter;
     private LinearLayoutManager listLayoutManager;
 
-    private ViewGroup emptyView;
-    private ImageView emptyIcon;
-    private TextView emptyTitleLabel;
-    private TextView emptyDescriptionLabel;
-    private Button emptyButton;
+    private ViewStateBinding emptyView;
 
     private int currentPage;
+    private int searchCount;
+    private boolean isComplete = true;
     private boolean finishOnSelection;
+
+    /** Food can be changed on other pages while this one is in the background */
+    private final FoodListener foodListener = new FoodListener();
+    private boolean isOutdated;
+    @Nullable private Food deletedFood;
+    @Nullable private Food addedFood;
 
     public static FoodSearchFragment newInstance(boolean finishOnSelection) {
         FoodSearchFragment fragment = new FoodSearchFragment();
@@ -107,7 +109,7 @@ public class FoodSearchFragment
 
     @Override
     public FabDescription getFabDescription() {
-        return new FabDescription(FabProperties.addButton((view) -> createFood()), true);
+        return new FabDescription(FabProperties.addButton(R.string.food_new, (view) -> createFood()), true);
     }
 
     @Override
@@ -121,6 +123,13 @@ public class FoodSearchFragment
         super.onCreate(savedInstanceState);
         requestArguments();
         init();
+        Events.register(foodListener);
+    }
+
+    @Override
+    public void onDestroy() {
+        Events.unregister(foodListener);
+        super.onDestroy();
     }
 
     @Override
@@ -134,6 +143,8 @@ public class FoodSearchFragment
         if (!isRecreated && getSearchOwner() != null) {
             getSearchOwner().setSearchQuery(null, false);
             newSearch();
+        } else if (isOutdated) {
+            newSearch();
         } else {
             invalidateEmptyView();
         }
@@ -143,6 +154,11 @@ public class FoodSearchFragment
     public void onResume() {
         super.onResume();
         Events.register(this);
+        if (deletedFood != null) {
+            showDeletion(deletedFood);
+        } else if (addedFood != null) {
+            showAddition(addedFood);
+        }
     }
 
     @Override
@@ -164,17 +180,13 @@ public class FoodSearchFragment
         swipeRefreshLayout = getBinding().swipeRefreshLayout;
         listView = getBinding().listView;
         emptyView = getBinding().emptyView;
-        emptyIcon = getBinding().emptyIcon;
-        emptyTitleLabel = getBinding().emptyTitleLabel;
-        emptyDescriptionLabel = getBinding().emptyDescriptionLabel;
-        emptyButton = getBinding().emptyButton;
+        emptyView.stateProgress.setVisibility(View.GONE);
     }
 
     private void initLayout() {
-        emptyButton.setOnClickListener((view) -> onEmptyButtonClick());
         unitLabel.setText(PreferenceStore.getInstance().getLabelForMealPer100g(requireContext()));
 
-        swipeRefreshLayout.setColorSchemeResources(R.color.green, R.color.green_light, R.color.green_lighter);
+        swipeRefreshLayout.setColorSchemeResources(R.color.primary);
         swipeRefreshLayout.setOnRefreshListener(this::newSearch);
 
         listLayoutManager = new LinearLayoutManager(getContext());
@@ -201,9 +213,12 @@ public class FoodSearchFragment
 
     private void newSearch() {
         swipeRefreshLayout.setRefreshing(true);
-        emptyView.setVisibility(View.GONE);
+        hideEmptyList();
 
         currentPage = 0;
+        searchCount++;
+        isOutdated = false;
+        isComplete = true;
 
         clear();
         continueSearch();
@@ -214,7 +229,14 @@ public class FoodSearchFragment
             return;
         }
         String query = getSearchOwner().getSearchQuery();
-        FoodRepository.getInstance().search(getContext(), query, currentPage, this::addItems);
+        int currentSearch = searchCount;
+        FoodRepository.getInstance().search(getContext(), query, currentPage, (items, isPageComplete) -> {
+            // Answers to a previous query may arrive late
+            if (currentSearch == searchCount) {
+                isComplete &= isPageComplete;
+                addItems(items);
+            }
+        });
     }
 
     private void addItems(List<FoodSearchListItem> items) {
@@ -238,6 +260,9 @@ public class FoodSearchFragment
         } else {
             swipeRefreshLayout.setRefreshing(false);
             invalidateEmptyView();
+            if (!isComplete && listAdapter.getItemCount() > 0) {
+                ViewUtils.showSnackbar(getView(), getString(R.string.food_service_incomplete), R.string.try_again, view -> newSearch());
+            }
         }
     }
 
@@ -263,24 +288,27 @@ public class FoodSearchFragment
             return;
         }
         if (StringUtils.isBlank(getSearchOwner().getSearchQuery())) {
-            showError(R.drawable.ic_settings, R.string.error_no_data, R.string.error_no_data_settings_desc, R.string.settings_open);
-        } else if (NetworkingUtils.isOnline(getContext())) {
-            showError(R.drawable.ic_sad, R.string.error_no_data, R.string.error_no_data_desc, R.string.food_add_desc);
+            showError(R.drawable.care_ic_settings, R.string.error_no_data, R.string.error_no_data_settings_desc, R.string.settings_open, this::openSettings);
+        } else if (!NetworkingUtils.isOnline(getContext())) {
+            showError(R.drawable.care_ic_cloud_off, R.string.error_no_connection, R.string.error_no_connection_desc, R.string.try_again, this::newSearch);
+        } else if (!isComplete) {
+            showError(R.drawable.care_ic_cloud_off, R.string.food_service_error, R.string.food_service_error_text, R.string.try_again, this::newSearch);
         } else {
-            showError(R.drawable.ic_wifi, R.string.error_no_connection, R.string.error_no_connection_desc, R.string.try_again);
+            showError(R.drawable.care_ic_no_food, R.string.error_no_data, R.string.error_no_data_desc, R.string.food_add_desc, this::createFood);
         }
     }
 
     private void hideEmptyList() {
-        emptyView.setVisibility(View.GONE);
+        emptyView.getRoot().setVisibility(View.GONE);
     }
 
-    private void showError(@DrawableRes int iconResId, @StringRes int textResId, @StringRes int descResId, @StringRes int buttonTextResId) {
-        emptyView.setVisibility(View.VISIBLE);
-        emptyIcon.setImageResource(iconResId);
-        emptyTitleLabel.setText(textResId);
-        emptyDescriptionLabel.setText(descResId);
-        emptyButton.setText(buttonTextResId);
+    private void showError(@DrawableRes int icon, @StringRes int title, @StringRes int text, @StringRes int action, Runnable onAction) {
+        emptyView.getRoot().setVisibility(View.VISIBLE);
+        emptyView.stateIcon.setImageResource(icon);
+        emptyView.stateTitle.setText(title);
+        emptyView.stateText.setText(text);
+        emptyView.stateAction.setText(action);
+        emptyView.stateAction.setOnClickListener(view -> onAction.run());
     }
 
     private void openSettings() {
@@ -295,37 +323,47 @@ public class FoodSearchFragment
         openFragment(new FoodEditFragment(), true);
     }
 
-    private void onEmptyButtonClick() {
-        String query = getSearchOwner() != null ? getSearchOwner().getSearchQuery() : null;
-        if (StringUtils.isBlank(query)) {
-            openSettings();
-        } else {
-            // Workaround since CONNECTIVITY_ACTION broadcasts cannot be caught since API level 24
-            boolean wasNetworkError = emptyTitleLabel.getText().toString().equals(getString(R.string.error_no_connection));
-            if (wasNetworkError) {
-                newSearch();
-            } else {
-                createFood();
-            }
-        }
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onEvent(FoodSavedEvent event) {
-        if (getSearchOwner() != null) {
-            getSearchOwner().setSearchQuery(null, true);
-        }
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onEvent(final FoodDeletedEvent event) {
-        removeItem(event.context);
-        ViewUtils.showSnackbar(getView(), getString(R.string.food_deleted), v -> {
-            Food food = event.context;
+    private void showDeletion(Food food) {
+        deletedFood = null;
+        ViewUtils.showSnackbar(requireView(), getString(R.string.food_deleted), v -> {
             food.setDeletedAt(null);
             FoodDao.getInstance().createOrUpdate(food);
-            Events.post(new FoodSavedEvent(food));
+            Events.post(new FoodSavedEvent(food, false));
         });
+    }
+
+    /** New food may be far down the list */
+    private void showAddition(Food food) {
+        addedFood = null;
+        ViewUtils.showSnackbar(
+            requireView(),
+            getString(R.string.food_saved, food.getName()),
+            finishOnSelection ? R.string.food_use : R.string.food_open,
+            v -> Events.post(new FoodSelectedEvent(food)));
+    }
+
+    /** Must be public for the event bus */
+    public class FoodListener {
+
+        @Subscribe(threadMode = ThreadMode.MAIN)
+        public void onEvent(FoodSavedEvent event) {
+            if (isResumed()) {
+                newSearch();
+            } else {
+                isOutdated = true;
+                addedFood = event.isNew ? event.context : null;
+            }
+        }
+
+        @Subscribe(threadMode = ThreadMode.MAIN)
+        public void onEvent(FoodDeletedEvent event) {
+            removeItem(event.context);
+            if (isResumed()) {
+                showDeletion(event.context);
+            } else {
+                deletedFood = event.context;
+            }
+        }
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

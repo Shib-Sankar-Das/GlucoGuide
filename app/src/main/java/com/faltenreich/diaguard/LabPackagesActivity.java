@@ -3,90 +3,99 @@ package com.faltenreich.diaguard;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
-import android.widget.TextView;
-import android.widget.Toast;
+import android.view.LayoutInflater;
+
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+
+import com.faltenreich.diaguard.databinding.ActivityLabPackagesBinding;
+import com.faltenreich.diaguard.databinding.ItemPackageBinding;
 import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.QueryDocumentSnapshot;
+import com.google.firebase.firestore.QuerySnapshot;
+
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
-public class LabPackagesActivity extends AppCompatActivity {
+/** Tests that are offered by a lab. */
+public class LabPackagesActivity extends CareActivity<ActivityLabPackagesBinding> {
 
-    private RecyclerView packagesRecyclerView;
-    private List<PackageModel> packageList;
-    private PackageAdapter packageAdapter;
-    private FirebaseFirestore db;
-    private TextView labNameTextView;
+    static final String EXTRA_LAB_ID = "LAB_ID";
+    static final String EXTRA_LAB_NAME = "LAB_NAME";
+
+    private ItemAdapter<PackageModel, ItemPackageBinding> adapter;
+    private ListState state;
+    private String labId;
 
     @Override
-    protected void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_lab_packages);
+    protected ActivityLabPackagesBinding createBinding(LayoutInflater inflater) {
+        return ActivityLabPackagesBinding.inflate(inflater);
+    }
 
-        labNameTextView = findViewById(R.id.lab_name);
-        packagesRecyclerView = findViewById(R.id.packages_recycler_view);
-        packagesRecyclerView.setLayoutManager(new LinearLayoutManager(this));
-
-        packageList = new ArrayList<>();
-        packageAdapter = new PackageAdapter(packageList);
-        packagesRecyclerView.setAdapter(packageAdapter);
-
-        db = FirebaseFirestore.getInstance();
-
-        String labId = getIntent().getStringExtra("LAB_ID");
-        if (labId != null) {
-            fetchLabName(labId);
-            fetchPackages(labId);
+    @Override
+    protected void onReady(@Nullable Bundle savedInstanceState) {
+        labId = getIntent().getStringExtra(EXTRA_LAB_ID);
+        if (labId == null) {
+            finish();
+            return;
         }
+        String labName = getIntent().getStringExtra(EXTRA_LAB_NAME);
+        getBinding().toolbar.setTitle(labName != null ? labName : getTitle());
+        state = ListState.of(getBinding().state, getBinding().refresh, this::loadPackages);
+        adapter = new ItemAdapter<>(ItemPackageBinding::inflate, PackageModel::getPackageId, this::bind);
+        getBinding().list.setAdapter(adapter);
+        loadPackages();
+    }
 
-        packageAdapter.setOnItemClickListener(new PackageAdapter.OnItemClickListener() {
-            @Override
-            public void onItemClick(PackageModel packageModel) {
-                Intent intent = new Intent(LabPackagesActivity.this, PackageDetailsActivity.class);
-                intent.putExtra("PACKAGE_MODEL", packageModel);
-                intent.putExtra("LAB_ID", labId);
-                startActivity(intent);
+    private void loadPackages() {
+        state.showLoading();
+        DbQuery.firestore().collection("LAB_TEST_DATA").document(labId).collection("LAB_INFO").get()
+            .addOnSuccessListener(this, this::showPackages)
+            .addOnFailureListener(this, exception -> state.showError(this::loadPackages));
+    }
+
+    private void showPackages(QuerySnapshot result) {
+        if (DbQuery.isUnavailable(result)) {
+            state.showError(this::loadPackages);
+            return;
+        }
+        List<PackageModel> packages = new ArrayList<>();
+        for (DocumentSnapshot document : result) {
+            PackageModel model = read(document);
+            if (model != null) {
+                packages.add(model);
             }
-        });
+        }
+        packages.sort(Comparator.comparingInt(PackageModel::getPrice));
+        submit(getBinding().list, adapter, packages);
+        if (packages.isEmpty()) {
+            state.showMessage(R.drawable.care_ic_science, R.string.packages_empty, R.string.packages_empty_text);
+        } else {
+            state.showContent();
+        }
     }
 
-    private void fetchLabName(String labId) {
-        db.collection("LAB_TEST_DATA").document(labId)
-                .get()
-                .addOnCompleteListener(task -> {
-                    if (task.isSuccessful()) {
-                        DocumentSnapshot document = task.getResult();
-                        if (document.exists()) {
-                            String labName = document.getString("NAME");
-                            labNameTextView.setText(labName);
-                        } else {
-                            Log.w("LabPackagesActivity", "No such document");
-                        }
-                    } else {
-                        Log.w("LabPackagesActivity", "Error getting document.", task.getException());
-                    }
-                });
+    /** Returns null if the package does not exist or cannot be read. */
+    @Nullable
+    static PackageModel read(DocumentSnapshot document) {
+        try {
+            PackageModel model = document.toObject(PackageModel.class);
+            if (model == null || model.getPackageName() == null) {
+                return null;
+            }
+            model.setPackageId(document.getId());
+            return model;
+        } catch (RuntimeException exception) {
+            Log.e(LabPackagesActivity.class.getSimpleName(), "Invalid package: " + document.getId(), exception);
+            return null;
+        }
     }
 
-    private void fetchPackages(String labId) {
-        db.collection("LAB_TEST_DATA").document(labId).collection("LAB_INFO")
-                .get()
-                .addOnCompleteListener(task -> {
-                    if (task.isSuccessful()) {
-                        for (QueryDocumentSnapshot document : task.getResult()) {
-                            PackageModel packageModel = document.toObject(PackageModel.class);
-                            packageModel.setPackageId(document.getId());
-                            packageList.add(packageModel);
-                        }
-                        packageAdapter.notifyDataSetChanged();
-                    } else {
-                        Toast.makeText(this, "Failed to load packages.", Toast.LENGTH_SHORT).show();
-                    }
-                });
+    private void bind(PackageModel model, ItemPackageBinding item) {
+        item.name.setText(model.getPackageName());
+        item.description.setText(model.getDescription());
+        item.price.setText(Money.format(model.getPrice()));
+        item.getRoot().setOnClickListener(view -> startActivity(new Intent(this, PackageDetailsActivity.class)
+            .putExtra(PackageDetailsActivity.EXTRA_PACKAGE, model)
+            .putExtra(EXTRA_LAB_ID, labId)));
     }
 }

@@ -182,11 +182,11 @@ public class DashboardFragment extends BaseFragment<FragmentDashboardBinding> im
             // Highlighting
             if (PreferenceStore.getInstance().limitsAreHighlighted()) {
                 if (bloodSugar.getMgDl() > PreferenceStore.getInstance().getLimitHyperglycemia()) {
-                    latestValueLabel.setTextColor(ContextCompat.getColor(getContext(), R.color.red));
+                    latestValueLabel.setTextColor(ContextCompat.getColor(getContext(), R.color.value_high));
                 } else if (bloodSugar.getMgDl() < PreferenceStore.getInstance().getLimitHypoglycemia()) {
-                    latestValueLabel.setTextColor(ContextCompat.getColor(getContext(), R.color.blue));
+                    latestValueLabel.setTextColor(ContextCompat.getColor(getContext(), R.color.value_low));
                 } else {
-                    latestValueLabel.setTextColor(ContextCompat.getColor(getContext(), R.color.green));
+                    latestValueLabel.setTextColor(ContextCompat.getColor(getContext(), R.color.value_target));
                 }
             }
 
@@ -197,16 +197,16 @@ public class DashboardFragment extends BaseFragment<FragmentDashboardBinding> im
             int differenceInMinutes = Minutes.minutesBetween(latestEntry.getDate(), new DateTime()).getMinutes();
 
             // Highlight if last measurement is more than eight hours ago
-            latestAgoLabel.setTextColor(ContextCompat.getColor(getContext(), R.color.green));
+            latestAgoLabel.setTextColor(ContextCompat.getColor(getContext(), R.color.primary));
             if (differenceInMinutes > DateTimeConstants.MINUTES_PER_HOUR * 8) {
-                latestAgoLabel.setTextColor(ContextCompat.getColor(getContext(), R.color.red));
+                latestAgoLabel.setTextColor(ContextCompat.getColor(getContext(), R.color.care_rose));
             }
 
             latestAgoLabel.setText(Helper.getTextAgo(getActivity(), differenceInMinutes));
         } else {
             latestValueLabel.setTextSize(32);
             latestValueLabel.setText(R.string.first_visit);
-            latestValueLabel.setTextColor(ContextCompat.getColor(getContext(), R.color.green));
+            latestValueLabel.setTextColor(ContextCompat.getColor(getContext(), R.color.primary));
 
             latestTimeLabel.setText(R.string.first_visit_desc);
             latestAgoLabel.setText(null);
@@ -296,7 +296,7 @@ public class DashboardFragment extends BaseFragment<FragmentDashboardBinding> im
 
     @Override
     public FabDescription getFabDescription() {
-        return new FabDescription(FabProperties.addButton(view -> openFragment(new EntryEditFragment(), true)), false);
+        return new FabDescription(FabProperties.addButton(R.string.entry_new, view -> openFragment(new EntryEditFragment(), true)), false);
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

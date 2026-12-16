@@ -15,6 +15,7 @@ import com.faltenreich.diaguard.shared.data.database.entity.BaseServerEntity;
 import com.faltenreich.diaguard.shared.data.database.entity.Food;
 import com.faltenreich.diaguard.shared.data.database.entity.FoodEaten;
 import com.faltenreich.diaguard.shared.data.primitive.StringUtils;
+import com.j256.ormlite.field.SqlType;
 import com.j256.ormlite.stmt.DeleteBuilder;
 import com.j256.ormlite.stmt.QueryBuilder;
 import com.j256.ormlite.stmt.SelectArg;
@@ -59,13 +60,14 @@ public class FoodDao extends BaseServerDao<Food> {
         }
     }
 
+    /** Food that has been added by the user, in every language */
     public List<Food> getAllFromUser() {
         try {
             return getQueryBuilder()
                 .orderBy(Food.Column.NAME, true)
-                .orderBy(Food.Column.UPDATED_AT, false)
-                .where().eq(Food.Column.LANGUAGE_CODE, Helper.getLanguageCode())
+                .where().isNull(Food.Column.LABELS)
                 .and().isNull(BaseServerEntity.Column.SERVER_ID)
+                .and().isNull(Food.Column.DELETED_AT)
                 .query();
         } catch (SQLException exception) {
             Log.e(TAG, exception.toString());
@@ -109,12 +111,6 @@ public class FoodDao extends BaseServerDao<Food> {
     }
 
     @Override
-    public void softDelete(Food entity) {
-        cascadeFoodEaten(entity);
-        super.softDelete(entity);
-    }
-
-    @Override
     public int delete(Food object) {
         cascadeFoodEaten(object);
         return super.delete(object);
@@ -151,7 +147,21 @@ public class FoodDao extends BaseServerDao<Food> {
         }
 
         try {
-            QueryBuilder<Food, Long> queryBuilder = getQueryBuilder()
+            QueryBuilder<Food, Long> queryBuilder = getQueryBuilder();
+            boolean hasQuery = !StringUtils.isBlank(query);
+            if (hasQuery) {
+                // The best matches come first, for example "Banana" and "Banana, raw" before "Banana bread",
+                // and basic food before products of a brand
+                String name = query.trim();
+                queryBuilder
+                    .orderByRaw(
+                        String.format("CASE WHEN %1$s LIKE ? OR %1$s LIKE ? THEN 0 WHEN %1$s LIKE ? THEN 1 ELSE 2 END", Food.Column.NAME),
+                        new SelectArg(SqlType.STRING, name),
+                        new SelectArg(SqlType.STRING, name + ",%"),
+                        new SelectArg(SqlType.STRING, name + "%"))
+                    .orderByRaw(Food.Column.SERVER_ID + " IS NULL DESC");
+            }
+            queryBuilder
                 .orderByRaw(String.format("%s COLLATE NOCASE", Food.Column.NAME))
                 .orderBy(Food.Column.UPDATED_AT, false)
                 .offset(page * BaseDao.PAGE_SIZE)
@@ -160,9 +170,14 @@ public class FoodDao extends BaseServerDao<Food> {
             Where<Food, Long> where = queryBuilder.where();
             where.isNull(Food.Column.DELETED_AT);
 
-            if (query != null && query.length() > 0) {
-                where.and();
-                where.like(Food.Column.NAME, new SelectArg("%" + query + "%"));
+            if (hasQuery) {
+                // Every word has to be part of the name or brand, for example "brown rice" of "Brown basmati rice"
+                for (String word : query.trim().split("\\s+")) {
+                    where.like(Food.Column.NAME, new SelectArg("%" + word + "%"));
+                    where.like(Food.Column.BRAND, new SelectArg("%" + word + "%"));
+                    where.or(2);
+                    where.and(2);
+                }
             }
 
             int whereTypeCount = 0;
@@ -215,13 +230,20 @@ public class FoodDao extends BaseServerDao<Food> {
         return foodList;
     }
 
+    /**
+     * Returns the food for a product, for example after scanning its barcode, or null if it lacks essential data.
+     * It will only be stored if it has been before, so new food has to be stored by the caller.
+     */
+    @Nullable
+    public Food read(@NonNull ProductDto dto) {
+        Food food = dto.isValid() ? parseFromDto(dto) : null;
+        return food != null && food.isPersisted() ? createOrUpdate(food) : food;
+    }
+
     @Nullable
     private Food parseFromDto(ProductDto dto) {
-        if (dto == null || dto.identifier == null || !dto.identifier.isJsonPrimitive()) {
-            return null;
-        }
-        String serverId = dto.identifier.getAsJsonPrimitive().getAsString();
-        if (StringUtils.isBlank(serverId)) {
+        String serverId = dto != null ? dto.getIdentifier() : null;
+        if (serverId == null) {
             return null;
         }
 
@@ -243,9 +265,9 @@ public class FoodDao extends BaseServerDao<Food> {
         if (isNew || needsUpdate(food, dto)) {
             food.setServerId(serverId);
             food.setName(dto.name);
-            food.setBrand(dto.brand);
+            food.setBrand(dto.getBrand());
             food.setIngredients(dto.ingredients != null ? dto.ingredients.replaceAll("_", "") : null);
-            food.setLabels(dto.labels);
+            food.setLabels(dto.getLabels());
             food.setCarbohydrates(dto.nutrients.carbohydrates);
             food.setEnergy(energy);
             food.setFat(dto.nutrients.fat);

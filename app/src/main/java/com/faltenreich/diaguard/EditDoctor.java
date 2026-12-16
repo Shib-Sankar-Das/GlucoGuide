@@ -2,95 +2,41 @@ package com.faltenreich.diaguard;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
-import android.widget.Button;
-import android.widget.ImageView;
-import android.widget.Toast;
+import android.view.LayoutInflater;
 
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
+import androidx.annotation.Nullable;
 
-public class EditDoctor extends AppCompatActivity {
+import com.faltenreich.diaguard.databinding.ActivityDoctorFormBinding;
 
-    private ImageView backButton;
-    private Button DocSubmit;
+/** Returns the address of the doctor, since it identifies the doctor and can be changed here. */
+public class EditDoctor extends CareActivity<ActivityDoctorFormBinding> {
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_edit_doctor);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+    protected ActivityDoctorFormBinding createBinding(LayoutInflater inflater) {
+        return ActivityDoctorFormBinding.inflate(inflater);
+    }
 
-
-        DoctorForm form = new DoctorForm(this);
-
-        DocSubmit = findViewById(R.id.addButton);
-
-        backButton = findViewById(R.id.backButton);
-
-        Intent intent = getIntent();
-        String name = intent.getStringExtra("DOCTOR_NAME");
-        String speciality = intent.getStringExtra("DOCTOR_SPECIALITY");
-        String address = intent.getStringExtra("DOCTOR_ADDRESS");
-        String hospital = intent.getStringExtra("DOCTOR_HOSPITAL");
-        String email = intent.getStringExtra("DOCTOR_EMAIL");
-        String contact = intent.getStringExtra("DOCTOR_CONTACT");
-        boolean status = intent.getBooleanExtra("DOCTOR_STATUS", false);
-
-        backButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                finish();
-            }
-        });
-
-        form.show(new DoctorModle(name, speciality, address, hospital, email, contact, status));
-
-        DocSubmit.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                DoctorModle updatedDoctor = form.read(email, status);
-                if (updatedDoctor == null) {
-                    return;
-                }
-
-                DbQuery.updateDoctorData(email, updatedDoctor, new MyCompleteListener() {
-                    @Override
-                    public void onSuccess() {
-                        Toast.makeText(getApplicationContext(), "Doctor data updated successfully", Toast.LENGTH_SHORT).show();
-
-                        Intent updateIntent = new Intent("DOCTOR_DATA_UPDATED");
-                        updateIntent.putExtra("DOCTOR_NAME", updatedDoctor.getDoctorName());
-                        updateIntent.putExtra("DOCTOR_SPECIALITY", updatedDoctor.getDocSpeciality());
-                        updateIntent.putExtra("DOCTOR_ADDRESS", updatedDoctor.getDocAddress());
-                        updateIntent.putExtra("DOCTOR_HOSPITAL", updatedDoctor.getDocHospital());
-                        updateIntent.putExtra("DOCTOR_EMAIL", updatedDoctor.getDocEmail());
-                        updateIntent.putExtra("DOCTOR_CONTACT", updatedDoctor.getDocContact());
-                        updateIntent.putExtra("DOCTOR_STATUS", updatedDoctor.isDocStatus());
-                        LocalBroadcastManager.getInstance(EditDoctor.this).sendBroadcast(updateIntent);
-
-                        finish(); // Close the EditDoctor activity
-                        // Perform any UI updates or navigation here
-                    }
-
-                    @Override
-                    public void onFailure() {
-                        Toast.makeText(getApplicationContext(), "Failed to update doctor data", Toast.LENGTH_SHORT).show();
-                    }
+    @Override
+    protected void onReady(@Nullable Bundle savedInstanceState) {
+        String email = getIntent().getStringExtra(DoctorDetailsActivity.EXTRA_EMAIL);
+        DoctorModle original = DbQuery.findDoctor(email);
+        if (original == null) {
+            // The list gets lost when the system stops the app, so it has to be loaded by the previous screen
+            finish();
+            return;
+        }
+        DoctorForm form = new DoctorForm(getBinding());
+        if (savedInstanceState == null) {
+            form.show(original);
+        }
+        getBinding().submit.setOnClickListener(view -> {
+            DoctorModle doctor = form.read(email);
+            if (doctor != null) {
+                store(DbQuery.updateDoctor(email, doctor), R.string.doctor_saving, R.string.error_save, () -> {
+                    setResult(RESULT_OK, new Intent().putExtra(DoctorDetailsActivity.EXTRA_EMAIL, doctor.getDocEmail()));
+                    finishWith(R.string.doctor_saved);
                 });
-
             }
         });
-
-
     }
 }

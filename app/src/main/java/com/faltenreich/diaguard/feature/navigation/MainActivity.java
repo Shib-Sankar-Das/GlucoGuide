@@ -3,6 +3,7 @@ package com.faltenreich.diaguard.feature.navigation;
 import android.animation.ObjectAnimator;
 import android.annotation.SuppressLint;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -39,6 +40,7 @@ import com.faltenreich.diaguard.feature.log.LogFragment;
 import com.faltenreich.diaguard.feature.preference.data.PreferenceCache;
 import com.faltenreich.diaguard.feature.preference.data.PreferenceStore;
 import com.faltenreich.diaguard.feature.preference.overview.PreferenceOverviewFragment;
+import com.faltenreich.diaguard.feature.shortcut.Shortcut;
 import com.faltenreich.diaguard.feature.shortcut.Shortcuts;
 import com.faltenreich.diaguard.feature.statistic.StatisticFragment;
 import com.faltenreich.diaguard.feature.timeline.TimelineFragment;
@@ -65,8 +67,13 @@ public class MainActivity
     private FloatingActionButton fabPrimary;
     private FloatingActionButton fabSecondary;
 
+    private static final String STATE_RETURNS_TO_CALLER = "returnsToCaller";
+
     private float fabPrimaryOffset;
     private float fabSecondaryOffset;
+
+    /** Opened for a single screen, so going back closes the diary */
+    private boolean returnsToCaller;
 
     @Override
     protected ActivityMainBinding createBinding(LayoutInflater layoutInflater) {
@@ -98,11 +105,28 @@ public class MainActivity
         bindView();
         initLayout();
 
-        if (Shortcuts.handleShortcut(this, getIntent())) {
+        if (savedInstanceState != null) {
+            // The open pages have already been restored, including their input
+            returnsToCaller = savedInstanceState.getBoolean(STATE_RETURNS_TO_CALLER);
+            drawerToggle.setDrawerIndicatorEnabled(getSupportFragmentManager().getBackStackEntryCount() == 0);
+            return;
+        }
+
+        openStartScreen();
+
+        Shortcut shortcut = Shortcuts.handleShortcut(this, getIntent());
+        if (shortcut != null) {
+            returnsToCaller = true;
             return;
         }
 
         checkChangelog();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_RETURNS_TO_CALLER, returnsToCaller);
     }
 
     /** Shortcuts and notifications open this screen directly, so it cannot rely on the login. */
@@ -125,6 +149,12 @@ public class MainActivity
     protected void onPostCreate(Bundle savedInstanceState) {
         super.onPostCreate(savedInstanceState);
         drawerToggle.syncState();
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        drawerToggle.onConfigurationChanged(newConfig);
     }
 
     @Override
@@ -186,7 +216,7 @@ public class MainActivity
                 fabPrimary.getViewTreeObserver().removeOnPreDrawListener(this);
 
                 Fragment fragment = Navigation.getCurrentFragment(getSupportFragmentManager(), R.id.container);
-                FabDescribing describing = fragment instanceof ToolbarDescribing ? (FabDescribing) fragment : null;
+                FabDescribing describing = fragment instanceof FabDescribing ? (FabDescribing) fragment : null;
                 invalidateFab(describing);
 
                 return false;
@@ -217,6 +247,7 @@ public class MainActivity
         drawerToggle.syncState();
         navigationView.getMenu().findItem(R.id.nav_calculator).setVisible(ApplicationConfig.isCalculatorEnabled());
         navigationView.setNavigationItemSelectedListener(menuItem -> {
+            returnsToCaller = false;
             drawerLayout.closeDrawers();
             selectMenuItem(menuItem);
             return true;
@@ -234,11 +265,16 @@ public class MainActivity
             }
         });
 
-        getSupportFragmentManager().addOnBackStackChangedListener(() ->
-            drawerToggle.setDrawerIndicatorEnabled(getSupportFragmentManager().getBackStackEntryCount() == 0)
-        );
+        getSupportFragmentManager().addOnBackStackChangedListener(() -> {
+            boolean isEmpty = getSupportFragmentManager().getBackStackEntryCount() == 0;
+            drawerToggle.setDrawerIndicatorEnabled(isEmpty);
+            if (isEmpty && returnsToCaller) {
+                finish();
+            }
+        });
+    }
 
-        // Setup start fragment
+    private void openStartScreen() {
         int startScreen = PreferenceStore.getInstance().getStartScreen();
         MenuItem menuItem = navigationView.getMenu().getItem(startScreen);
         selectMenuItem(menuItem);
@@ -297,6 +333,10 @@ public class MainActivity
             }
             fab.setEnabled(true);
         });
+
+        if (properties != null) {
+            fab.setContentDescription(getString(properties.getTitleResId()));
+        }
 
         boolean isShown = fab.getTranslationY() == 0;
         boolean shouldShow = properties != null;
@@ -362,18 +402,13 @@ public class MainActivity
         }
     }
 
+    /** The news are shown once after an update, but not after the first installation. */
     private void checkChangelog() {
         int oldVersionCode = PreferenceStore.getInstance().getVersionCode();
         int currentVersionCode = SystemUtils.getVersionCode(this);
-        if (oldVersionCode == 55) {
-            boolean isUpdate = oldVersionCode < currentVersionCode;
-            if (isUpdate) {
-                PreferenceStore.getInstance().setVersionCode(currentVersionCode);
-                openChangelog();
-            }
-        } else {
-            // Skip changelog for fresh installs
-            PreferenceStore.getInstance().setVersionCode(currentVersionCode);
+        PreferenceStore.getInstance().setVersionCode(currentVersionCode);
+        if (oldVersionCode > 0 && oldVersionCode < currentVersionCode) {
+            openChangelog();
         }
     }
 

@@ -4,9 +4,13 @@
 
     <string name="changelog">Neu in dieser Version</string>
     <string name="changelog_desc">
-        - Tagebuch: Punkte und Linien sind an- und abschaltbar\n\n
-        - Lebensmittel: Eigene und Markenprodukte werden hervorgehoben in Detailansicht\n\n
-        - Einstellungen: Anzahl der Nachkommastellen kann angepasst werden
+        • Neues Design, hell und dunkel
+        \n\n• Barcode scannen oder ein Gericht fotografieren, um Lebensmittel schneller zu finden
+        \n\n• Einträge, Lebensmittel und Warenkorb: Löschen lässt sich rückgängig machen
+        \n\n• Auf eine Stimmung tippen, um ihre Einträge zu finden
+        \n\n• Pünktliche Erinnerungen, auch nach einem Neustart
+        \n\n• Backups enthalten jetzt das ganze Tagebuch
+        \n\n• Neue Einträge behalten deine Eingaben, wenn du das Handy drehst oder die App im Hintergrund ist
     </string>
 
 </resources>

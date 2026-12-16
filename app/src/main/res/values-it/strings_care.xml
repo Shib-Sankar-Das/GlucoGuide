@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts of all screens outside of the diary -->
+<resources>
+
+    <!-- Common -->
+    <string name="call">Chiama</string>
+    <string name="call_named">Chiama %1$s</string>
+    <string name="directions">Indicazioni</string>
+    <string name="email">Email</string>
+    <string name="email_action">Email</string>
+    <string name="password">Password</string>
+    <string name="full_name">Nome completo</string>
+    <string name="save">Salva</string>
+    <string name="saved_offline">Sei offline. La modifica resta su questo dispositivo e verrà inviata appena possibile.</string>
+    <string name="diary">Diario</string>
+    <string name="level_low">Basso</string>
+    <string name="level_normal">Nella norma</string>
+    <string name="level_raised">Elevato</string>
+    <string name="level_high">Alto</string>
+    <string name="price_each">%1$s l\'uno</string>
+    <string name="quantity">Quantità</string>
+    <string name="quantity_less">Riduci la quantità</string>
+    <string name="quantity_more">Aumenta la quantità</string>
+
+    <!-- Errors -->
+    <string name="error_load_title">Caricamento non riuscito</string>
+    <string name="error_load_text">Controlla la connessione a Internet e riprova.</string>
+    <string name="error_offline">Nessuna connessione. Riprova quando sei online.</string>
+    <string name="error_save">Salvataggio non riuscito. Riprova.</string>
+    <string name="error_app_missing">Sul dispositivo non c\'è un\'app per questa azione</string>
+    <string name="error_no_phone">Nessun numero di telefono</string>
+    <string name="error_no_address">Nessun indirizzo</string>
+    <string name="error_no_link">Questo link non è sicuro e non verrà aperto</string>
+    <string name="error_email">Inserisci un indirizzo email valido</string>
+    <string name="error_password_missing">Inserisci la password</string>
+    <string name="error_password_unsafe">Questa password non è abbastanza sicura</string>
+    <string name="error_password_different">Le password sono diverse</string>
+    <string name="error_name_missing">Inserisci il tuo nome</string>
+    <string name="error_too_many_attempts">Troppi tentativi. Riprova più tardi.</string>
+    <string name="error_number_range">Inserisci un numero da %1$s a %2$s</string>
+    <string name="error_address">Inserisci l\'indirizzo completo</string>
+    <string name="error_doctor_name">Inserisci il nome del medico</string>
+    <string name="error_doctor_exists">Esiste già un medico con questo indirizzo email</string>
+
+    <!-- Reminder -->
+    <string name="alarm_exact">Promemoria puntuale</string>
+    <string name="alarm_exact_desc">Per ricevere il promemoria all\'ora esatta, consenti a GlucoGuide di impostare sveglie. Altrimenti Android può ritardarlo di alcuni minuti.</string>
+    <string name="alarm_exact_skip">Non serve</string>
+
+    <!-- Login -->
+    <string name="app_slogan">Il tuo compagno per vivere con il diabete</string>
+    <string name="login_title">Bentornati</string>
+    <string name="login_subtitle">Accedi per continuare</string>
+    <string name="login_action">Accedi</string>
+    <string name="login_forgot_password">Password dimenticata?</string>
+    <string name="login_or">oppure</string>
+    <string name="login_google">Continua con Google</string>
+    <string name="login_no_account">Non hai un account?</string>
+    <string name="login_progress">Accesso in corso</string>
+    <string name="login_failed">Email o password non corretti</string>
+    <string name="login_verify">Conferma la tua email</string>
+    <string name="login_verify_text">Ti abbiamo inviato un\'email. Apri il link che contiene e poi accedi di nuovo. Controlla anche la cartella spam.</string>
+    <string name="login_verify_again">Invia di nuovo</string>
+    <string name="login_verify_sent">L\'email è stata inviata di nuovo</string>
+    <string name="login_verify_failed">Non è stato possibile inviare l\'email</string>
+    <string name="login_reset_email">Inserisci la tua email per reimpostare la password</string>
+    <string name="login_reset_sent">Se esiste un account per questo indirizzo, riceverai un\'email per impostare una nuova password</string>
+    <string name="login_google_failed">L\'accesso con Google non è riuscito. Riprova o usa il tuo indirizzo email.</string>
+    <string name="login_google_unavailable">L\'accesso con Google non è disponibile in questa versione dell\'app. Usa il tuo indirizzo email.</string>
+    <string name="sign_up_title">Crea un account</string>
+    <string name="sign_up_subtitle">Ci vuole solo un minuto</string>
+    <string name="sign_up_action">Registrati</string>
+    <string name="sign_up_confirm_password">Ripeti la password</string>
+    <string name="sign_up_has_account">Hai già un account?</string>
+    <string name="sign_up_progress">Creazione dell\'account</string>
+    <string name="sign_up_failed">Non è stato possibile creare l\'account. Riprova oppure accedi se ne hai già uno.</string>
+    <string name="sign_up_done">Il tuo account è pronto. Apri il link nell\'email che ti abbiamo inviato, poi accedi.</string>
+    <string name="sign_up_done_without_mail">Il tuo account è pronto, ma non è stato possibile inviare l\'email di conferma. Accedi per inviarla di nuovo.</string>
+    <string name="password_rule">Almeno 8 caratteri con una lettera e un numero</string>
+    <string name="password_weak">Debole, una password più lunga è più sicura</string>
+    <string name="password_good">Buona password</string>
+    <string name="password_strong">Password sicura</string>
+
+    <!-- Home -->
+    <string name="greeting_morning">Buongiorno</string>
+    <string name="greeting_afternoon">Buon pomeriggio</string>
+    <string name="greeting_evening">Buonasera</string>
+    <string name="home_no_measurement">Ancora nessuna misurazione</string>
+    <string name="home_in_range">Nell\'intervallo</string>
+    <string name="home_trend">Grafico delle ultime %1$d misurazioni, di cui %2$d nell\'intervallo</string>
+    <string name="home_open_diary">Apri il diario</string>
+    <string name="home_add_entry">Aggiungi</string>
+    <string name="home_shortcuts">Accesso rapido</string>
+    <string name="home_next_appointment">Prossimo appuntamento</string>
+    <string name="home_diary_text">Misurazioni, pasti, statistiche</string>
+    <string name="home_risk_text">Stima il tuo rischio di diabete</string>
+    <string name="home_nutrition_text">Scansiona gli alimenti e vedi i carboidrati</string>
+    <string name="home_medicare_text">Laboratori, farmacia, medici, articoli</string>
+    <string name="profile_title">Profilo</string>
+    <string name="profile_theme">Aspetto</string>
+    <string name="profile_theme_light">Chiaro</string>
+    <string name="profile_theme_dark">Scuro</string>
+    <string name="profile_theme_system">Sistema</string>
+    <string name="profile_settings">Impostazioni del diario</string>
+    <string name="profile_logout">Esci</string>
+    <string name="profile_logout_text">Il tuo diario resta su questo dispositivo e può essere aperto solo con questo account.</string>
+    <string name="profile_logout_progress">Disconnessione in corso</string>
+    <string name="diary_locked_title">Questo diario appartiene a un altro account</string>
+    <string name="diary_locked_text">Accedi con l\'account che lo ha creato. Se vuoi iniziare un tuo diario su questo dispositivo, puoi cancellare tutti i dati dell\'app. Il diario esistente verrà eliminato definitivamente.</string>
+    <string name="diary_locked_erase">Cancella tutti i dati</string>
+
+    <!-- Risk -->
+    <string name="risk_title">Rischio di diabete</string>
+    <string name="risk_intro">Inserisci valori recenti, ad esempio di un esame del sangue. Un modello statistico stima se mostrano segni di diabete. I valori vengono inviati a un servizio online senza il tuo nome.</string>
+    <string name="risk_progress">%1$d valori su %2$d</string>
+    <string name="risk_section_person">Su di te</string>
+    <string name="risk_section_values">Misurazioni</string>
+    <string name="risk_section_family">Famiglia</string>
+    <string name="risk_age">Età</string>
+    <string name="risk_age_help">Il rischio aumenta con l\'età. Il modello si basa su dati di adulti dai 21 anni in su.</string>
+    <string name="risk_pregnancies">Gravidanze</string>
+    <string name="risk_pregnancies_help">Numero di gravidanze, 0 se nessuna</string>
+    <string name="risk_bmi">Indice di massa corporea</string>
+    <string name="risk_bmi_help">Peso in kg diviso per il quadrato dell\'altezza in metri</string>
+    <string name="risk_bmi_calculate">Calcola</string>
+    <string name="risk_bmi_apply">Usa questo valore</string>
+    <string name="risk_bmi_details">Negli adulti, da 18,5 a 25 il peso è considerato sano. Per le persone di origine asiatica il rischio aumenta già da circa 23.</string>
+    <string name="risk_height">Altezza</string>
+    <string name="risk_weight">Peso</string>
+    <string name="risk_glucose">Glucosio</string>
+    <string name="risk_glucose_help">Due ore dopo aver bevuto la soluzione in un test da carico orale di glucosio</string>
+    <string name="risk_glucose_details">Due ore dopo la soluzione, sono nella norma valori inferiori a 140 mg/dL. Da 140 a 199 si parla di ridotta tolleranza al glucosio e da 200 un medico deve verificare se c\'è diabete.</string>
+    <string name="risk_blood_pressure">Pressione diastolica</string>
+    <string name="risk_blood_pressure_help">Il più basso dei due valori</string>
+    <string name="risk_blood_pressure_details">Il valore più basso è di solito tra 60 e 84 mmHg. Da 90 si parla di ipertensione se più misurazioni lo confermano.</string>
+    <string name="risk_insulin">Insulina</string>
+    <string name="risk_insulin_help">Due ore dopo la soluzione di glucosio, riportata nel referto del laboratorio</string>
+    <string name="risk_skin">Spessore della plica cutanea</string>
+    <string name="risk_skin_help">Sul retro del braccio, misurata con un plicometro</string>
+    <string name="risk_pedigree">Indice di familiarità per diabete</string>
+    <string name="risk_pedigree_help">Punteggio del diabete tra i parenti. Circa 0,2 senza casi noti, circa 0,5 in media, oltre 1 con più parenti stretti.</string>
+    <string name="risk_unit_years">anni</string>
+    <string name="risk_action">Stima il rischio</string>
+    <string name="risk_running">Stima del rischio</string>
+    <string name="risk_running_text">Se il servizio non viene usato da un po\', possono volerci fino a due minuti.</string>
+    <string name="risk_unavailable">Il servizio non ha risposto. I tuoi valori sono ancora qui.</string>
+    <string name="risk_result_title">Risultato</string>
+    <string name="risk_result_signs">Il modello vede segni di diabete</string>
+    <string name="risk_result_signs_text">I tuoi valori somigliano a quelli di persone con diabete. Solo un esame del sangue può confermarlo, quindi parlane con un medico.</string>
+    <string name="risk_result_no_signs">Il modello non vede segni di diabete</string>
+    <string name="risk_result_no_signs_text">Questo non esclude il diabete. Se hai sintomi come molta sete, o se un valore qui sotto è elevato, parlane con un medico.</string>
+    <string name="risk_disclaimer">Questa è una stima e non una diagnosi. Il modello si basa su dati di donne Pima degli Stati Uniti dai 21 anni in su, quindi può sbagliare per tutte le altre persone.</string>
+    <string name="risk_values">I tuoi valori</string>
+    <string name="risk_values_hint">Tocca un valore per saperne di più</string>
+    <string name="risk_next">Prossimi passi</string>
+    <string name="risk_book_test">Prenota un esame del sangue</string>
+    <string name="risk_book_test_text">Trova un laboratorio e scegli un orario</string>
+    <string name="risk_ask_doctor">Chiedi al tuo medico</string>
+    <string name="risk_ask_doctor_text">Apri i tuoi medici per chiamarli o scrivere loro</string>
+    <string name="risk_again">Modifica i valori</string>
+
+    <!-- Nutrition -->
+    <string name="nutrition_title">Nutrizione</string>
+    <string name="nutrition_subtitle">Scopri quanti carboidrati contengono i tuoi alimenti</string>
+    <string name="nutrition_photo">Foto di un piatto</string>
+    <string name="nutrition_photo_text">Riconosci un piatto e cerca i suoi valori</string>
+    <string name="nutrition_barcode">Scansiona un codice a barre</string>
+    <string name="nutrition_barcode_text">Per alimenti confezionati, legge anche i codici QR</string>
+    <string name="nutrition_database">Banca dati degli alimenti</string>
+    <string name="nutrition_database_text">Cerca per nome o aggiungi i tuoi alimenti</string>
+    <string name="nutrition_manual">Inserisci un codice a barre</string>
+    <string name="nutrition_manual_hint">Numero sotto il codice a barre</string>
+    <string name="nutrition_manual_error">Inserisci le 8-14 cifre sotto il codice a barre</string>
+    <string name="scan_prompt">Tieni il codice a barre o QR davanti alla fotocamera</string>
+    <string name="scan_close">Chiudi lo scanner</string>
+    <string name="scan_light_on">Accendi la luce</string>
+    <string name="scan_light_off">Spegni la luce</string>
+
+    <!-- Facts about food -->
+    <string name="facts_title">Valori nutrizionali</string>
+    <string name="facts_portion">La tua porzione</string>
+    <string name="facts_serving">Porzione (%1$d g)</string>
+    <string name="facts_per_100">Per 100 g</string>
+    <string name="food_ingredients">Ingredienti</string>
+    <string name="facts_source">Dati di Open Food Facts, inseriti da volontari. Confrontali con la confezione.</string>
+    <string name="facts_save">Salva</string>
+    <string name="facts_is_saved">Salvato</string>
+    <string name="facts_saved">Salvato nella tua banca dati degli alimenti</string>
+    <string name="facts_add_to_diary">Aggiungi al diario</string>
+    <string name="facts_unknown">Prodotto non trovato</string>
+    <string name="facts_unknown_text">Open Food Facts non conosce il codice %1$s. Puoi aggiungere tu i valori della confezione.</string>
+    <string name="facts_incomplete_text">Mancano i carboidrati di questo prodotto. Puoi aggiungere tu i valori della confezione.</string>
+    <string name="facts_add_food">Aggiungi alimento</string>
+    <string name="code_title">Codice scansionato</string>
+    <string name="code_open">Apri il link</string>
+    <string name="code_open_text">I codici possono portare a siti fraudolenti. Apri questo link solo se ti fidi:\n\n%1$s</string>
+    <string name="code_copy">Copia il testo</string>
+    <string name="code_copied">Copiato</string>
+
+    <!-- Photo of a dish -->
+    <string name="photo_title">Riconosci un piatto</string>
+    <string name="photo_hint">Fotografa un solo piatto dall\'alto e con buona luce</string>
+    <string name="photo_take">Scatta una foto</string>
+    <string name="photo_choose">Scegli una foto</string>
+    <string name="photo_privacy_device">La foto viene analizzata sul tuo dispositivo e non viene inviata. Solo il nome scelto viene usato per la ricerca online.</string>
+    <string name="photo_privacy_online">La foto viene inviata a un servizio di riconoscimento e poi eliminata dal dispositivo.</string>
+    <string name="photo_suggestions">Che cos\'è?</string>
+    <string name="photo_suggestions_text">Sono ipotesi. Scegli quella giusta o inserisci il nome qui sotto.</string>
+    <string name="photo_manual">Cerca per nome</string>
+    <string name="photo_manual_hint">Nome del piatto</string>
+    <string name="photo_foods">Alimenti per «%1$s»</string>
+    <string name="photo_foods_loading">Ricerca di «%1$s»…</string>
+    <string name="photo_foods_none">Nessun risultato per «%1$s». Prova con un nome più generico.</string>
+    <string name="food_service_error">Il database online non risponde</string>
+    <string name="food_service_error_text">È gestito da volontari e a volte è sovraccarico. Riprova tra un momento.</string>
+    <string name="food_service_incomplete">Il database online non risponde: vengono mostrati solo gli alimenti salvati</string>
+    <string name="photo_nothing_found">Nessun piatto riconosciuto. Inserisci il nome.</string>
+    <string name="photo_unreadable">Impossibile aprire questa foto</string>
+    <string name="photo_no_camera">Impossibile aprire la fotocamera. Scegli una foto esistente.</string>
+    <string name="photo_no_permission">Senza accesso alla fotocamera puoi comunque scegliere una foto esistente</string>
+    <string name="photo_service_failed">Il riconoscimento online non è disponibile. La foto viene analizzata sul dispositivo.</string>
+    <string name="photo_service_limit">Hai raggiunto il limite giornaliero del riconoscimento online. La foto viene analizzata sul dispositivo.</string>
+
+    <!-- Health services -->
+    <string name="medicare_title">Servizi per la salute</string>
+    <string name="medicare_subtitle">Esami, medicinali e contatti in un unico posto</string>
+    <string name="medicare_labs_text">Trova un laboratorio e prenota</string>
+    <string name="medicare_appointments_text">I tuoi esami prenotati</string>
+    <string name="medicare_store_text">Ordina medicinali</string>
+    <string name="medicare_orders_text">Segui le consegne</string>
+    <string name="medicare_doctors_text">Chiama, scrivi, condividi</string>
+    <string name="medicare_articles_text">Novità sulla prevenzione</string>
+
+    <!-- Pharmacy -->
+    <string name="store_title">Farmacia</string>
+    <string name="store_search">Cerca medicinale o principio attivo</string>
+    <string name="store_filter_available">Disponibili</string>
+    <string name="store_sort_price">Prezzo più basso</string>
+    <string name="store_empty">Nessun medicinale trovato</string>
+    <string name="store_empty_text">Prova con un altro nome o disattiva il filtro.</string>
+    <string name="store_add">Aggiungi</string>
+    <string name="store_add_medicine">Aggiungi %1$s al carrello</string>
+    <string name="store_add_to_cart">Aggiungi al carrello</string>
+    <string name="store_buy_now">Acquista ora</string>
+    <string name="stock_available">Disponibile</string>
+    <string name="stock_few">Solo %1$d rimasti</string>
+    <string name="stock_none">Esaurito</string>
+    <string name="medicine_title">Medicinale</string>
+    <string name="medicine_ingredients">Principi attivi</string>
+    <string name="medicine_expires">Scade a %1$s</string>
+    <string name="stock_expired">Scaduto</string>
+    <string name="medicine_expired_title">Medicinale scaduto</string>
+    <string name="medicine_expired_text">Secondo il catalogo, %1$s è scaduto a %2$s. Potrebbe non essere più efficace o sicuro. Chiedi a un farmacista prima di usarlo.</string>
+    <string name="medicine_expired_add">Aggiungi comunque</string>
+    <string name="medicine_expired">Scaduto a %1$s</string>
+    <string name="medicine_note">Assumi solo medicinali che ti sono stati prescritti e controlla la data di scadenza sulla confezione.</string>
+
+    <!-- Cart -->
+    <string name="cart_title">Carrello</string>
+    <plurals name="cart_count">
+        <item quantity="one">Carrello, %1$d confezione</item>
+        <item quantity="other">Carrello, %1$d confezioni</item>
+        <item quantity="many">Carrello, %1$d confezioni</item>
+    </plurals>
+    <string name="cart_empty">Il tuo carrello è vuoto</string>
+    <string name="cart_empty_text">I medicinali che aggiungi nella farmacia compaiono qui.</string>
+    <string name="cart_added">%1$s è nel carrello (%2$d)</string>
+    <string name="cart_sold_out">%1$s è esaurito</string>
+    <string name="cart_shortage">%1$s: disponibili solo %2$d. Riduci la quantità.</string>
+    <string name="cart_remove_medicine">Rimuovi %1$s</string>
+    <string name="cart_removed">%1$s è stato rimosso</string>
+    <string name="cart_delivery">Consegna</string>
+    <string name="cart_address">Indirizzo di consegna</string>
+    <string name="cart_date">Data di consegna</string>
+    <string name="cart_time">Orario</string>
+    <string name="cart_time_missing">Scegli un orario di consegna</string>
+    <string name="cart_time_over">Questo orario non è più possibile. Scegline un altro.</string>
+    <string name="cart_payment">Pagamento</string>
+    <string name="cart_payment_missing">Scegli come vuoi pagare</string>
+    <string name="cart_payment_note">Paghi alla consegna. L\'app non addebita nulla e non chiede mai dati bancari.</string>
+    <string name="payment_upi_text">Paga con la tua app UPI alla consegna</string>
+    <string name="payment_cash">Contanti</string>
+    <string name="payment_cash_text">Paga in contanti alla consegna</string>
+    <string name="cart_total">Totale</string>
+    <string name="cart_order">Ordina</string>
+    <string name="cart_ordering">Invio dell\'ordine</string>
+    <string name="cart_order_failed">Non è stato possibile inviare l\'ordine. Controlla la connessione e riprova.</string>
+    <string name="cart_price_changed">I prezzi sono cambiati. Controlla il nuovo totale e ordina di nuovo.</string>
+    <string name="cart_too_many">Un ordine può contenere fino a %1$d medicinali diversi</string>
+
+    <!-- Orders -->
+    <string name="orders_title">Ordini</string>
+    <string name="orders_empty">Ancora nessun ordine</string>
+    <string name="orders_empty_text">Qui compaiono i tuoi ordini dalla farmacia.</string>
+    <string name="order_title">Ordine</string>
+    <string name="order_number">Ordine %1$s</string>
+    <string name="order_id">Numero dell\'ordine</string>
+    <string name="order_placed">Ordinato</string>
+    <string name="order_on_the_way">In preparazione</string>
+    <string name="order_delivered">Consegnato</string>
+    <string name="order_delivery">Consegna: %1$s</string>
+    <string name="order_medicines">Medicinali</string>
+    <string name="order_details">Dettagli</string>
+    <string name="order_done">Grazie, il tuo ordine è stato ricevuto</string>
+    <string name="order_cancel">Annulla ordine</string>
+    <string name="order_cancel_item">Annulla</string>
+    <string name="order_cancel_text">Vuoi annullare l\'intero ordine?</string>
+    <string name="order_cancel_medicine">Annulla %1$s</string>
+    <string name="order_cancel_medicine_title">Annulla medicinale</string>
+    <string name="order_cancel_medicine_text">Vuoi rimuovere %1$s da questo ordine?</string>
+    <string name="order_cancel_progress">Annullamento in corso</string>
+    <string name="order_cancel_failed">Annullamento non riuscito. Riprova.</string>
+    <string name="order_cancelled">L\'ordine è stato annullato</string>
+    <string name="order_medicine_cancelled">%1$s è stato annullato</string>
+    <string name="order_missing">Questo ordine non esiste più</string>
+    <string name="order_missing_text">È stato annullato su un altro dispositivo.</string>
+
+    <!-- Labs -->
+    <string name="labs_title">Esami di laboratorio</string>
+    <string name="labs_search">Cerca nome o luogo</string>
+    <string name="labs_empty">Nessun laboratorio trovato</string>
+    <string name="labs_empty_text">Prova con un altro nome o luogo.</string>
+    <string name="packages_title">Esami</string>
+    <string name="packages_empty">Nessun esame disponibile</string>
+    <string name="packages_empty_text">Questo laboratorio al momento non offre esami.</string>
+    <string name="booking_title">Prenota un esame</string>
+    <string name="booking_date">Data</string>
+    <string name="booking_time">Orario</string>
+    <string name="booking_other_date">Altra data</string>
+    <string name="booking_other_time">Altro orario</string>
+    <string name="booking_nothing_selected">Scegli data e orario</string>
+    <string name="booking_past">Questo orario è già passato. Scegline uno successivo.</string>
+    <string name="booking_action">Prenota</string>
+    <string name="booking_progress">Prenotazione in corso</string>
+    <string name="booking_done">Il tuo appuntamento è prenotato</string>
+    <string name="booking_failed">Non è stato possibile prenotare. Controlla la connessione e riprova.</string>
+    <string name="booking_unavailable">Questo esame non è più offerto</string>
+    <string name="booking_price_changed">Il prezzo è cambiato. Controllalo e prenota di nuovo.</string>
+
+    <!-- Appointments -->
+    <string name="appointments_title">Appuntamenti</string>
+    <string name="appointments_upcoming">Prossimi</string>
+    <string name="appointments_past">Passati</string>
+    <string name="appointments_total">Totale</string>
+    <string name="appointments_empty">Nessun appuntamento in programma</string>
+    <string name="appointments_empty_text">Prenota un esame per vederlo qui.</string>
+    <string name="appointments_past_empty">Nessun appuntamento passato</string>
+    <string name="appointments_past_empty_text">Gli appuntamenti compaiono qui una volta passati.</string>
+    <string name="appointment_title">Appuntamento</string>
+    <string name="appointment_calendar">Calendario</string>
+    <string name="appointment_price">Prezzo, da pagare in laboratorio</string>
+    <string name="appointment_id">Numero di prenotazione</string>
+    <string name="appointment_today">Oggi</string>
+    <string name="appointment_over">Passato</string>
+    <string name="appointment_tomorrow">Domani</string>
+    <string name="appointment_in_days">Tra %1$d giorni</string>
+    <string name="appointment_cancel">Annulla appuntamento</string>
+    <string name="appointment_cancel_named">Annulla l\'appuntamento per %1$s</string>
+    <string name="appointment_cancel_text">Vuoi annullare l\'appuntamento per %1$s?</string>
+    <string name="appointment_cancel_progress">Annullamento in corso</string>
+    <string name="appointment_cancel_failed">Non è stato possibile annullare l\'appuntamento. Riprova.</string>
+    <string name="appointment_cancelled">L\'appuntamento è stato annullato</string>
+
+    <!-- Doctors -->
+    <string name="doctors_title">I miei medici</string>
+    <string name="doctors_search">Cerca nome, specialità o ospedale</string>
+    <string name="doctors_empty">Ancora nessun medico</string>
+    <string name="doctors_empty_text">Aggiungi i tuoi medici per contattarli rapidamente.</string>
+    <string name="doctors_not_found">Nessun medico trovato</string>
+    <string name="doctors_not_found_text">Prova con un altro nome, specialità o ospedale.</string>
+    <string name="doctor_title">Medico</string>
+    <string name="doctor_add">Aggiungi medico</string>
+    <string name="doctor_edit">Modifica medico</string>
+    <string name="doctor_name">Nome</string>
+    <string name="doctor_speciality">Specialità</string>
+    <string name="doctor_hospital">Ospedale o studio</string>
+    <string name="doctor_address">Indirizzo</string>
+    <string name="doctor_phone">Telefono</string>
+    <string name="doctor_current">Attuale</string>
+    <string name="doctor_current_text">I medici attuali compaiono in cima all\'elenco</string>
+    <string name="doctor_report">Condividi un report del diario</string>
+    <string name="doctor_report_text">Esporta le tue misurazioni in PDF o CSV</string>
+    <string name="doctor_saving">Salvataggio</string>
+    <string name="doctor_added">Il medico è stato aggiunto</string>
+    <string name="doctor_saved">Le modifiche sono state salvate</string>
+    <string name="doctor_missing">Non è stato possibile caricare questo medico</string>
+    <string name="doctor_delete">Elimina medico</string>
+    <string name="doctor_delete_text">Vuoi eliminare %1$s?</string>
+    <string name="doctor_deleting">Eliminazione</string>
+    <string name="doctor_deleted">Il medico è stato eliminato</string>
+
+    <!-- Articles -->
+    <string name="articles_title">Articoli sulla salute</string>
+    <string name="articles_search">Cerca articoli</string>
+    <string name="articles_empty">Nessun articolo trovato</string>
+    <string name="articles_empty_text">Prova con un\'altra parola. Gli articoli sono in inglese.</string>
+    <string name="article_title">Articolo</string>
+    <string name="article_more">Leggi sul sito</string>
+    <string name="article_source">Fonte: Health Shots</string>
+    <string name="calculate">Calcola</string>
+    <string name="create">Crea</string>
+    <string name="photo_suggestions_unsure">Questa foto è difficile da riconoscere, quindi queste ipotesi sono probabilmente sbagliate. È meglio inserire il nome qui sotto.</string>
+    <string name="entry_categories">Cosa vuoi registrare?</string>
+    <string name="amount_food">Quantità</string>
+    <string name="number_range">Inserisci un numero da %1$d a %2$d</string>
+    <string name="bolus_low">La tua glicemia è bassa. Trattala con carboidrati ad azione rapida prima di iniettare insulina.</string>
+    <string name="bolus_note">Calcolato solo dai tuoi fattori. L\'insulina ancora attiva non viene considerata. Segui il tuo piano di cura.</string>
+    <plurals name="entry_count">
+        <item quantity="one">%1$d voce</item>
+        <item quantity="other">%1$d voci</item>
+        <item quantity="many">%1$d voci</item>
+    </plurals>
+    <plurals name="tag_delete_count">
+        <item quantity="one">%1$d voce perderà questa etichetta.</item>
+        <item quantity="other">%1$d voci perderanno questa etichetta.</item>
+        <item quantity="many">%1$d voci perderanno questa etichetta.</item>
+    </plurals>
+    <string name="food_delete_text">L\'alimento non verrà più suggerito. Le voci che lo contengono restano invariate.</string>
+    <string name="food_saved">“%1$s” è stato aggiunto</string>
+    <string name="food_open">Apri</string>
+    <string name="food_use">Usa</string>
+
+</resources>

@@ -4,9 +4,13 @@
 
     <string name="changelog">Novità</string>
     <string name="changelog_desc">
-        - Linea temporale: Rendere i punti e le linee commutabili\n\n
-        - Cibo: Evidenziare il cibo personalizzato e di marca nella vista dettagliata\n\n
-        - Preferenze: Supporto ai decimali dinamici
+        • Nuovo design, chiaro e scuro
+        \n\n• Scansiona un codice a barre o fotografa un piatto per trovare più in fretta gli alimenti
+        \n\n• Valori, alimenti e carrello: si può annullare dopo aver eliminato
+        \n\n• Tocca un\'etichetta per trovare i suoi valori
+        \n\n• Promemoria puntuali, anche dopo un riavvio
+        \n\n• Le copie di sicurezza contengono ora tutto il tuo diario
+        \n\n• I nuovi valori conservano ciò che hai inserito quando ruoti il telefono o l\'app è in background
     </string>
 
 </resources>

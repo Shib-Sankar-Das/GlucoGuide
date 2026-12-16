@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.faltenreich.diaguard.R;
 import com.faltenreich.diaguard.databinding.FragmentTagListBinding;
+import com.faltenreich.diaguard.feature.entry.search.EntrySearchFragment;
 import com.faltenreich.diaguard.feature.navigation.FabDescribing;
 import com.faltenreich.diaguard.feature.navigation.FabDescription;
 import com.faltenreich.diaguard.feature.navigation.FabProperties;
@@ -57,7 +58,7 @@ public class TagListFragment
 
     @Override
     public FabDescription getFabDescription() {
-        return new FabDescription(FabProperties.addButton((view) -> createTag()), false);
+        return new FabDescription(FabProperties.addButton(R.string.tag_new, (view) -> createTag()), false);
     }
 
     @Override
@@ -113,6 +114,7 @@ public class TagListFragment
         listView.scrollToPosition(position);
         listAdapter.addItem(position, tag);
         listAdapter.notifyItemInserted(position);
+        invalidateLayout();
     }
 
     private void removeTag(Tag tag) {
@@ -120,6 +122,7 @@ public class TagListFragment
         if (position >= 0) {
             listAdapter.removeItem(position);
             listAdapter.notifyItemRemoved(position);
+            invalidateLayout();
         }
     }
 
@@ -133,9 +136,12 @@ public class TagListFragment
 
             @Override
             public void onDidLoad(Long data) {
+                if (!isAdded()) {
+                    return;
+                }
                 new MaterialAlertDialogBuilder(getContext())
                     .setTitle(R.string.tag_delete)
-                    .setMessage(String.format(getString(R.string.tag_delete_confirmation), data))
+                    .setMessage(getResources().getQuantityString(R.plurals.tag_delete_count, data.intValue(), data.intValue()))
                     .setNegativeButton(R.string.cancel, (dialog, which) -> {
                     })
                     .setPositiveButton(R.string.ok, (dialog, which) -> deleteTag(tag))
@@ -167,6 +173,11 @@ public class TagListFragment
 
     private void createTag() {
         new TagEditFragment().show(getParentFragmentManager(), null);
+    }
+
+    @Override
+    public void onTagSelected(Tag tag) {
+        openFragment(EntrySearchFragment.newInstance(tag), true);
     }
 
     @Override

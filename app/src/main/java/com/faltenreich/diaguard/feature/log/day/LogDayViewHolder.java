@@ -39,7 +39,7 @@ public class LogDayViewHolder extends BaseViewHolder<ListItemLogDayBinding, LogD
 
     private void invalidateTextColor(DateTime dateTime) {
         boolean isToday = dateTime.withTimeAtStartOfDay().isEqual(DateTime.now().withTimeAtStartOfDay());
-        int textColor = ContextCompat.getColor(getContext(), isToday ? R.color.green : R.color.gray_dark);
+        int textColor = ContextCompat.getColor(getContext(), isToday ? R.color.primary : R.color.gray_dark);
         getBinding().dateLabel.setTextColor(textColor);
         getBinding().weekDayLabel.setTextColor(textColor);
     }

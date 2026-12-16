@@ -12,8 +12,10 @@ import com.opencsv.CSVReader;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 class FoodImport implements Importing {
 
@@ -42,10 +44,17 @@ class FoodImport implements Importing {
             String[] nextLine = reader.readNext();
             int languageRow = CsvImport.getLanguageColumn(languageCode, nextLine);
 
+            // Food that is part of a meal remains and must not be listed twice
+            FoodDao.getInstance().deleteUnusedCommon();
+            Set<String> existingNames = new HashSet<>();
+            for (Food food : FoodDao.getInstance().getAllCommon()) {
+                existingNames.add(food.getName());
+            }
+
             List<Food> foodList = new ArrayList<>();
             while ((nextLine = reader.readNext()) != null) {
 
-                if (nextLine.length >= 13) {
+                if (nextLine.length >= 13 && !existingNames.contains(nextLine[languageRow])) {
                     Food food = new Food();
 
                     food.setName(nextLine[languageRow]);
@@ -73,11 +82,10 @@ class FoodImport implements Importing {
             }
 
             Collections.reverse(foodList);
-            FoodDao.getInstance().deleteUnusedCommon();
             FoodDao.getInstance().bulkCreateOrUpdate(foodList);
 
             Log.i(TAG, String.format("Imported %d common food items from csv", foodList.size()));
-            PreferenceStore.getInstance().setDidImportCommonFood(locale, true);
+            PreferenceStore.getInstance().setDidImportCommonFood(locale);
 
         } catch (Exception exception) {
             Log.e(TAG, exception.toString());

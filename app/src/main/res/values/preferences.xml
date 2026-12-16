@@ -43,10 +43,10 @@
     <string name="preference_categories_sort_index">%s_sortIndex</string>
 
     <string name="preference_tags">tags</string>
-    <string name="preference_tags_imported">didImportTagsForLanguage</string>
+    <string name="preference_tags_imported">languageOfImportedTags</string>
 
     <string name="preference_food">food</string>
-    <string name="preference_food_imported">didImportCommonFoodForLanguage</string>
+    <string name="preference_food_imported">languageOfImportedCommonFood</string>
     <string name="preference_food_show_custom">showCustomFood</string>
     <string name="preference_food_show_common">showCommonFood</string>
     <string name="preference_food_show_branded">showBrandedFood</string>

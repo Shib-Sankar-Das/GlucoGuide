@@ -24,9 +24,9 @@ public class FoodInfoLabelView extends LinearLayout implements ViewBindable<View
     private static final @DrawableRes int DEFAULT_ICON_RES_ID = R.drawable.ic_info;
 
     public enum Type {
-        DEFAULT(R.color.gray_darker),
-        WARNING(R.color.yellow),
-        ERROR(R.color.red_dark);
+        DEFAULT(R.color.care_text_secondary),
+        WARNING(R.color.care_amber),
+        ERROR(R.color.care_rose);
 
         public @ColorRes
         final int color;

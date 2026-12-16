@@ -6,6 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 import java.util.List;
+import java.util.Locale;
 
 public class ArticleFeedTest {
 
@@ -28,6 +29,14 @@ public class ArticleFeedTest {
         assertEquals("Eat well …", article.getDescription());
         assertEquals("Fri, 11 Dec 2026 13:00:00 +0530", article.getPubDate());
         assertEquals("", article.getImageUrl());
+    }
+
+    @Test
+    public void datesAreDescribedIfTheirFormatIsKnown() {
+        assertEquals("Dec 11, 2026", ArticleFeed.describeDate("Fri, 11 Dec 2026 13:00:00 +0530", Locale.ENGLISH));
+        assertEquals("Dec 12, 2026", ArticleFeed.describeDate("Sat, 12 Dec 2026 23:30:00 GMT", Locale.ENGLISH));
+        assertEquals("yesterday", ArticleFeed.describeDate("yesterday", Locale.ENGLISH));
+        assertEquals("", ArticleFeed.describeDate(null, Locale.ENGLISH));
     }
 
     @Test

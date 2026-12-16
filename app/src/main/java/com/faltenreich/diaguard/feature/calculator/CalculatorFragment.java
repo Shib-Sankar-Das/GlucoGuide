@@ -1,6 +1,7 @@
 package com.faltenreich.diaguard.feature.calculator;
 
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -15,11 +16,13 @@ import com.faltenreich.diaguard.databinding.FragmentCalculatorBinding;
 import com.faltenreich.diaguard.feature.entry.edit.EntryEditFragment;
 import com.faltenreich.diaguard.feature.food.input.FoodInputView;
 import com.faltenreich.diaguard.feature.food.search.FoodSearchFragment;
+import com.faltenreich.diaguard.feature.entry.edit.MeasurementState;
 import com.faltenreich.diaguard.feature.navigation.FabDescribing;
 import com.faltenreich.diaguard.feature.navigation.FabDescription;
 import com.faltenreich.diaguard.feature.navigation.FabProperties;
 import com.faltenreich.diaguard.feature.navigation.ToolbarDescribing;
 import com.faltenreich.diaguard.feature.navigation.ToolbarProperties;
+import com.faltenreich.diaguard.feature.preference.data.MealFactorUnit;
 import com.faltenreich.diaguard.feature.preference.data.PreferenceStore;
 import com.faltenreich.diaguard.shared.data.database.dao.EntryDao;
 import com.faltenreich.diaguard.shared.data.database.dao.FoodEatenDao;
@@ -55,6 +58,8 @@ import java.util.List;
  */
 public class CalculatorFragment extends BaseFragment<FragmentCalculatorBinding> implements ToolbarDescribing, FabDescribing {
 
+    private static final String STATE_MEAL = "meal";
+
     private Meal meal;
 
     @Override
@@ -71,13 +76,22 @@ public class CalculatorFragment extends BaseFragment<FragmentCalculatorBinding> 
 
     @Override
     public FabDescription getFabDescription() {
-        return new FabDescription(FabProperties.confirmButton(view -> calculate()), false);
+        return new FabDescription(FabProperties.confirmButton(R.string.calculate, view -> calculate()), false);
     }
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         meal = new Meal();
+        if (savedInstanceState != null) {
+            MeasurementState.restore(savedInstanceState.getBundle(STATE_MEAL), meal);
+        }
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBundle(STATE_MEAL, MeasurementState.save(meal));
     }
 
     @Override
@@ -208,28 +222,48 @@ public class CalculatorFragment extends BaseFragment<FragmentCalculatorBinding> 
             float bloodSugar = getBloodSugar();
             float targetBloodSugar = getTargetBloodSugar();
             float correctionFactor = getCorrectionFactor();
-            float insulinCorrection = (bloodSugar - targetBloodSugar) / correctionFactor;
-
             float carbohydrates = getCarbohydrates();
             float mealFactor = getMealFactor();
-            float insulinBolus = carbohydrates * mealFactor * PreferenceStore.getInstance().getMealFactorUnit().factor;
+            MealFactorUnit mealFactorUnit = PreferenceStore.getInstance().getMealFactorUnit();
+
+            Bolus bolus = Bolus.calculate(
+                bloodSugar,
+                targetBloodSugar,
+                correctionFactor,
+                carbohydrates,
+                mealFactor,
+                mealFactorUnit
+            );
+            if (bolus.isNeeded() && !PreferenceStore.getInstance().validateEventValue(Category.INSULIN, bolus.getTotal())) {
+                boolean isCausedByMeal = bolus.getMeal() > bolus.getCorrection();
+                StickyHintInputView cause = isCausedByMeal ? getBinding().factorInput : getBinding().correctionInput;
+                cause.setError(getString(R.string.validator_value_unrealistic));
+                return;
+            }
 
             StringBuilder builderFormula = new StringBuilder();
             StringBuilder builderFormulaContent = new StringBuilder();
 
-            if (insulinBolus > 0) {
+            if (bolus.getMeal() > 0) {
+                // The factor applies to units, so gram must be converted first for a comprehensible formula
                 String mealAcronym = PreferenceStore.getInstance().getUnitAcronym(Category.MEAL);
-                String factorAcronym = getString(PreferenceStore.getInstance().getMealFactorUnit().titleResId);
-                builderFormula.append(String.format("%s * %s",
-                    mealAcronym,
-                    factorAcronym));
-                builderFormula.append(" + ");
+                String unitAcronym = getResources().getStringArray(R.array.meal_units_acronyms)[mealFactorUnit.index + 1];
+                String units = FloatUtils.parseFloat(carbohydrates * mealFactorUnit.factor);
+                if (!unitAcronym.equals(mealAcronym)) {
+                    builderFormulaContent.append(String.format("%s %s = %s %s\n",
+                        PreferenceStore.getInstance().getMeasurementForUi(Category.MEAL, carbohydrates),
+                        mealAcronym,
+                        units,
+                        unitAcronym));
+                }
 
-                builderFormulaContent.append(String.format("%s %s * %s",
-                    PreferenceStore.getInstance().getMeasurementForUi(Category.MEAL, carbohydrates),
-                    mealAcronym,
+                builderFormula.append(String.format("%s × %s + ",
+                    unitAcronym,
+                    getString(mealFactorUnit.titleResId)));
+                builderFormulaContent.append(String.format("%s %s × %s + ",
+                    units,
+                    unitAcronym,
                     FloatUtils.parseFloat(mealFactor)));
-                builderFormulaContent.append(" + ");
             }
 
             builderFormula.append(String.format("(%s - %s) / %s",
@@ -245,16 +279,17 @@ public class CalculatorFragment extends BaseFragment<FragmentCalculatorBinding> 
 
             builderFormula.append(String.format(" = %s", getString(R.string.bolus)));
             builderFormulaContent.append(String.format(" = %s %s",
-                FloatUtils.parseFloat(insulinBolus + insulinCorrection),
+                FloatUtils.parseFloat(bolus.getTotal()),
                 PreferenceStore.getInstance().getUnitAcronym(Category.INSULIN)));
 
-            showResult(builderFormula.toString(), builderFormulaContent.toString(), bloodSugar, carbohydrates, insulinBolus, insulinCorrection);
+            showResult(builderFormula.toString(), builderFormulaContent.toString(), bloodSugar, carbohydrates, bolus);
         }
     }
 
     // Values are normalized
-    private void showResult(String formula, String formulaContent, final float bloodSugar, final float meal, final float bolus, final float correction) {
-        float insulin = bolus + correction;
+    private void showResult(String formula, String formulaContent, float bloodSugar, float carbohydrates, Bolus bolus) {
+        float insulin = bolus.getTotal();
+        boolean isLow = Bolus.isLow(bloodSugar, PreferenceStore.getInstance().getLimitHypoglycemia());
 
         // Build AlertDialog
         MaterialAlertDialogBuilder dialogBuilder = new MaterialAlertDialogBuilder(getContext());
@@ -269,20 +304,19 @@ public class CalculatorFragment extends BaseFragment<FragmentCalculatorBinding> 
         TextView textViewFormulaContent = viewPopup.findViewById(R.id.dialog_calculator_result_formula_content);
         textViewFormulaContent.setText(formulaContent);
 
-        // Handle negative insulin
-        TextView textViewInfo = viewPopup.findViewById(R.id.textViewInfo);
-        if (insulin <= 0) {
-            // Advice skipping bolus
-            viewPopup.findViewById(R.id.result).setVisibility(View.GONE);
-            textViewInfo.setVisibility(View.VISIBLE);
-            if (insulin < -1) {
-                // Advice consuming carbohydrates
-                textViewInfo.setText(String.format("%s %s", textViewInfo.getText().toString(), getString(R.string.bolus_no2)));
-            }
-        } else {
-            viewPopup.findViewById(R.id.result).setVisibility(View.VISIBLE);
-            textViewInfo.setVisibility(View.GONE);
+        List<String> advices = new ArrayList<>();
+        if (!bolus.isNeeded()) {
+            advices.add(getString(R.string.bolus_no1));
         }
+        if (isLow) {
+            advices.add(getString(R.string.bolus_low));
+        } else if (insulin < -1) {
+            advices.add(getString(R.string.bolus_no2));
+        }
+        TextView textViewInfo = viewPopup.findViewById(R.id.textViewInfo);
+        textViewInfo.setText(TextUtils.join(" ", advices));
+        textViewInfo.setVisibility(advices.isEmpty() ? View.GONE : View.VISIBLE);
+        viewPopup.findViewById(R.id.result).setVisibility(bolus.isNeeded() ? View.VISIBLE : View.GONE);
 
         TextView textViewValue = viewPopup.findViewById(R.id.textViewResult);
         textViewValue.setText(FloatUtils.parseFloat(insulin));
@@ -293,7 +327,7 @@ public class CalculatorFragment extends BaseFragment<FragmentCalculatorBinding> 
         dialogBuilder.setView(viewPopup)
             .setTitle(R.string.bolus)
             .setNegativeButton(R.string.info, (dialog, id) -> { /* Set down below */ })
-            .setPositiveButton(R.string.store_values, (dialog, id) -> storeValues(bloodSugar, meal, bolus, correction))
+            .setPositiveButton(R.string.store_values, (dialog, id) -> storeValues(bloodSugar, carbohydrates, bolus))
             .setNeutralButton(R.string.back, (dialog, id) -> dialog.cancel());
 
         AlertDialog dialog = dialogBuilder.create();
@@ -306,7 +340,7 @@ public class CalculatorFragment extends BaseFragment<FragmentCalculatorBinding> 
         });
     }
 
-    private void storeValues(float mgDl, float carbohydrates, float bolus, float correction) {
+    private void storeValues(float mgDl, float carbohydrates, Bolus bolus) {
         DateTime now = DateTime.now();
         Entry entry = new Entry();
         entry.setDate(now);
@@ -333,10 +367,10 @@ public class CalculatorFragment extends BaseFragment<FragmentCalculatorBinding> 
             }
         }
 
-        if (bolus > 0 || correction > 0) {
+        if (bolus.isNeeded()) {
             Insulin insulin = new Insulin();
-            insulin.setBolus(bolus);
-            insulin.setCorrection(correction);
+            insulin.setBolus(bolus.getMeal());
+            insulin.setCorrection(bolus.getCorrection());
             insulin.setEntry(entry);
             MeasurementDao.getInstance(Insulin.class).createOrUpdate(insulin);
         }

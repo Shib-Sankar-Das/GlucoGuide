@@ -53,6 +53,13 @@ public final class DiaryAccess {
         return result;
     }
 
+    /** Whether the signed-in account has already opened the diary. In contrast to check(), it never binds the diary. */
+    public static boolean isOwner(Context context) {
+        String uid = accountProvider.getVerifiedUid();
+        String owner = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).getString(KEY_OWNER, null);
+        return uid != null && uid.equals(owner);
+    }
+
     @VisibleForTesting
     static Result decide(@Nullable String uid, @Nullable String owner) {
         if (uid == null) {

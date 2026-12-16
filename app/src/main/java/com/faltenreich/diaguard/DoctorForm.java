@@ -1,39 +1,41 @@
 package com.faltenreich.diaguard;
 
-import android.app.Activity;
 import android.text.InputFilter;
 import android.widget.EditText;
 
+import androidx.annotation.Nullable;
+
+import com.faltenreich.diaguard.databinding.ActivityDoctorFormBinding;
 import com.faltenreich.diaguard.shared.security.InputValidator;
 
 /** Inputs shared by the screens to add and to edit a doctor. The limits match the Firestore rules. */
 class DoctorForm {
 
-    private final EditText name, speciality, address, hospital, email, contact;
+    private final ActivityDoctorFormBinding binding;
 
-    DoctorForm(Activity activity) {
-        name = input(activity, R.id.doctorName, 100);
-        speciality = input(activity, R.id.docSpeciality, 100);
-        address = input(activity, R.id.docAdd, 300);
-        hospital = input(activity, R.id.docHospital, 200);
-        email = input(activity, R.id.docEmail, InputValidator.MAX_EMAIL_LENGTH);
-        contact = input(activity, R.id.docPhone, 20);
+    DoctorForm(ActivityDoctorFormBinding binding) {
+        this.binding = binding;
+        limit(binding.name, 100);
+        limit(binding.speciality, 100);
+        limit(binding.hospital, 200);
+        limit(binding.address, 300);
+        limit(binding.email, InputValidator.MAX_EMAIL_LENGTH);
+        limit(binding.phone, 20);
     }
 
-    private static EditText input(Activity activity, int viewId, int maxLength) {
-        EditText input = activity.findViewById(viewId);
-        input.setSingleLine(true);
+    private static void limit(EditText input, int maxLength) {
         input.setFilters(new InputFilter[] { new InputFilter.LengthFilter(maxLength) });
-        return input;
+        Inputs.clearErrorOnChange(input);
     }
 
     void show(DoctorModle doctor) {
-        name.setText(doctor.getDoctorName());
-        speciality.setText(doctor.getDocSpeciality());
-        address.setText(doctor.getDocAddress());
-        hospital.setText(doctor.getDocHospital());
-        email.setText(doctor.getDocEmail());
-        contact.setText(doctor.getDocContact());
+        binding.name.setText(doctor.getDoctorName());
+        binding.speciality.setText(doctor.getDocSpeciality());
+        binding.hospital.setText(doctor.getDocHospital());
+        binding.address.setText(doctor.getDocAddress());
+        binding.email.setText(doctor.getDocEmail());
+        binding.phone.setText(doctor.getDocContact());
+        binding.current.setChecked(doctor.isDocStatus());
     }
 
     /**
@@ -41,30 +43,34 @@ class DoctorForm {
      *
      * @param originalEmail Address of the edited doctor, or null for a new one
      */
-    DoctorModle read(String originalEmail, boolean status) {
-        if (text(name).isEmpty()) {
-            return reject(name, "Enter the name of the doctor");
+    @Nullable
+    DoctorModle read(@Nullable String originalEmail) {
+        String name = Inputs.text(binding.name);
+        String email = Inputs.text(binding.email);
+        if (name.isEmpty()) {
+            return reject(binding.name, R.string.error_doctor_name);
         }
-        if (!InputValidator.isEmail(text(email))) {
-            return reject(email, "Enter a valid email address");
+        if (!InputValidator.isEmail(email)) {
+            return reject(binding.email, R.string.error_email);
         }
-        if (!text(email).equals(originalEmail)) {
-            for (DoctorModle doctor : DbQuery.g_doctorList) {
-                if (doctor.getDocEmail().equals(text(email))) {
-                    return reject(email, "There is already a doctor with this email address");
-                }
-            }
+        // The address is the document id, so a second doctor with the same one would replace the first
+        if (!email.equals(originalEmail) && DbQuery.findDoctor(email) != null) {
+            return reject(binding.email, R.string.error_doctor_exists);
         }
-        return new DoctorModle(text(name), text(speciality), text(address), text(hospital), text(email), text(contact), status);
+        return new DoctorModle(
+            name,
+            Inputs.text(binding.speciality),
+            Inputs.text(binding.address),
+            Inputs.text(binding.hospital),
+            email,
+            Inputs.text(binding.phone),
+            binding.current.isChecked()
+        );
     }
 
-    private static DoctorModle reject(EditText input, String message) {
-        input.setError(message);
-        input.requestFocus();
+    @Nullable
+    private static DoctorModle reject(EditText input, int error) {
+        Inputs.reject(input, input.getContext().getString(error));
         return null;
-    }
-
-    private static String text(EditText input) {
-        return input.getText().toString().trim();
     }
 }

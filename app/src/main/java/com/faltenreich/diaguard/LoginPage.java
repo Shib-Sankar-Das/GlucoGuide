@@ -1,178 +1,167 @@
 package com.faltenreich.diaguard;
 
-import android.app.Dialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.EditText;
-import android.widget.TextView;
-import android.widget.Toast;
+import android.view.LayoutInflater;
+import android.view.inputmethod.EditorInfo;
 
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 
+import com.faltenreich.diaguard.databinding.ActivityLoginPageBinding;
 import com.faltenreich.diaguard.shared.security.InputValidator;
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+import com.google.android.gms.auth.api.signin.GoogleSignInStatusCodes;
 import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.common.api.CommonStatusCodes;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.FirebaseNetworkException;
 import com.google.firebase.FirebaseTooManyRequestsException;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GoogleAuthProvider;
 
-public class LoginPage extends AppCompatActivity {
+public class LoginPage extends CareActivity<ActivityLoginPageBinding> {
 
-    private static final int RC_SIGN_IN = 104;
+    static final String EXTRA_MESSAGE = "text";
 
-    private EditText email, pass;
-    private FirebaseAuth mAuth;
-    private Dialog progressDialog;
+    private final FirebaseAuth auth = FirebaseAuth.getInstance();
+    private final ActivityResultLauncher<Intent> googleSignIn = registerForActivityResult(
+        new ActivityResultContracts.StartActivityForResult(),
+        result -> onGoogleSignIn(result.getData()));
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_login_page);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+    protected ActivityLoginPageBinding createBinding(LayoutInflater inflater) {
+        return ActivityLoginPageBinding.inflate(inflater);
+    }
 
-        email = findViewById(R.id.email);
-        pass = findViewById(R.id.pass);
+    @Override
+    protected boolean requiresAccount() {
+        return false;
+    }
 
-        progressDialog = new Dialog(this);
-        progressDialog.setContentView(R.layout.dialog_progress);
-        progressDialog.setCancelable(false);
-        progressDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-        TextView dialogText = progressDialog.findViewById(R.id.dialog_text);
-        dialogText.setText("Signing In...");
-
-        mAuth = FirebaseAuth.getInstance();
-
-        String message = getIntent().getStringExtra("text");
-        if (message != null) {
-            showMessage(message);
-        }
-
-        findViewById(R.id.loginB).setOnClickListener(view -> {
-            if (validateData()) {
+    @Override
+    protected void onReady(@Nullable Bundle savedInstanceState) {
+        ActivityLoginPageBinding binding = getBinding();
+        Inputs.clearErrorOnChange(binding.email);
+        Inputs.clearErrorOnChange(binding.password);
+        binding.password.setOnEditorActionListener((view, action, event) -> {
+            if (action == EditorInfo.IME_ACTION_DONE) {
                 login();
+                return true;
             }
+            return false;
         });
-        findViewById(R.id.forgot_pass).setOnClickListener(view -> resetPassword());
-        findViewById(R.id.signupb).setOnClickListener(view -> {
-            startActivity(new Intent(this, SignUpActivity.class));
+        binding.login.setOnClickListener(view -> login());
+        binding.forgotPassword.setOnClickListener(view -> resetPassword());
+        binding.google.setOnClickListener(view -> googleSignIn.launch(Session.googleClient(this).getSignInIntent()));
+        binding.signUp.setOnClickListener(view -> {
+            open(SignUpActivity.class);
             finish();
         });
-        findViewById(R.id.googleB).setOnClickListener(view ->
-            startActivityForResult(Session.googleClient(this).getSignInIntent(), RC_SIGN_IN));
-    }
-
-    @Override
-    protected void onDestroy() {
-        progressDialog.dismiss();
-        super.onDestroy();
-    }
-
-    private String getEmail() {
-        return email.getText().toString().trim();
-    }
-
-    private boolean validateData() {
-        if (!InputValidator.isEmail(getEmail())) {
-            email.setError("Enter a valid Email-ID");
-            email.requestFocus();
-            return false;
+        String message = getIntent().getStringExtra(EXTRA_MESSAGE);
+        if (message != null && savedInstanceState == null) {
+            binding.getRoot().post(() -> showMessage(message));
         }
-        if (pass.getText().toString().trim().isEmpty()) {
-            pass.setError("Enter Password");
-            pass.requestFocus();
-            return false;
-        }
-        return true;
     }
 
     private void login() {
-        progressDialog.show();
-        mAuth.signInWithEmailAndPassword(getEmail(), pass.getText().toString().trim())
+        String email = Inputs.text(getBinding().email);
+        String password = Inputs.text(getBinding().password);
+        if (!InputValidator.isEmail(email)) {
+            Inputs.reject(getBinding().email, getString(R.string.error_email));
+            return;
+        }
+        if (password.isEmpty()) {
+            Inputs.reject(getBinding().password, getString(R.string.error_password_missing));
+            return;
+        }
+        showProgress(R.string.login_progress, null, null);
+        auth.signInWithEmailAndPassword(email, password)
             .addOnSuccessListener(this, result -> {
                 if (result.getUser() != null && result.getUser().isEmailVerified()) {
                     openHome();
                 } else {
-                    progressDialog.dismiss();
+                    hideProgress();
                     showVerificationDialog(result.getUser());
                 }
             })
             .addOnFailureListener(this, exception -> {
-                progressDialog.dismiss();
-                showMessage(describe(exception, "Email or password is incorrect"));
+                hideProgress();
+                showMessage(describe(exception, R.string.login_failed));
             });
     }
 
     private void showVerificationDialog(FirebaseUser user) {
-        new AlertDialog.Builder(this)
-            .setMessage("Please verify your email address with the link we have sent to you, then log in again.")
-            .setPositiveButton(android.R.string.ok, null)
-            .setNeutralButton("Send again", (dialog, which) -> user.sendEmailVerification()
-                .addOnSuccessListener(result -> showMessage("Verification email sent"))
-                .addOnFailureListener(exception ->
-                    showMessage(describe(exception, "Failed to send verification email"))))
+        new MaterialAlertDialogBuilder(this)
+            .setIcon(R.drawable.care_ic_mail_outline)
+            .setTitle(R.string.login_verify)
+            .setMessage(R.string.login_verify_text)
+            .setPositiveButton(R.string.ok, null)
+            .setNeutralButton(R.string.login_verify_again, (dialog, which) -> user.sendEmailVerification()
+                .addOnSuccessListener(this, result -> showMessage(R.string.login_verify_sent))
+                .addOnFailureListener(this, exception -> showMessage(describe(exception, R.string.login_verify_failed))))
             .show();
     }
 
     private void resetPassword() {
-        if (!InputValidator.isEmail(getEmail())) {
-            email.setError("Enter your Email-ID to reset the password");
-            email.requestFocus();
+        String email = Inputs.text(getBinding().email);
+        if (!InputValidator.isEmail(email)) {
+            Inputs.reject(getBinding().email, getString(R.string.login_reset_email));
             return;
         }
         // Same answer for known and unknown addresses, so it cannot be used to find out who has an account
-        String message = "If there is an account for this address, a link to reset the password has been sent";
-        mAuth.sendPasswordResetEmail(getEmail())
-            .addOnSuccessListener(this, result -> showMessage(message))
-            .addOnFailureListener(this, exception -> showMessage(describe(exception, message)));
+        auth.sendPasswordResetEmail(email)
+            .addOnSuccessListener(this, result -> showMessage(R.string.login_reset_sent))
+            .addOnFailureListener(this, exception -> showMessage(describe(exception, R.string.login_reset_sent)));
     }
 
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode != RC_SIGN_IN) {
-            return;
-        }
+    private void onGoogleSignIn(@Nullable Intent data) {
         try {
             GoogleSignInAccount account = GoogleSignIn.getSignedInAccountFromIntent(data).getResult(ApiException.class);
-            progressDialog.show();
-            mAuth.signInWithCredential(GoogleAuthProvider.getCredential(account.getIdToken(), null))
+            showProgress(R.string.login_progress, null, null);
+            auth.signInWithCredential(GoogleAuthProvider.getCredential(account.getIdToken(), null))
                 .addOnSuccessListener(this, result -> openHome())
                 .addOnFailureListener(this, exception -> {
-                    progressDialog.dismiss();
-                    showMessage(describe(exception, "Google Sign In failed"));
+                    hideProgress();
+                    showMessage(describe(exception, R.string.login_google_failed));
                 });
         } catch (ApiException exception) {
-            showMessage("Google Sign In failed");
+            switch (exception.getStatusCode()) {
+                case GoogleSignInStatusCodes.SIGN_IN_CANCELLED:
+                case CommonStatusCodes.CANCELED:
+                    return;
+                case CommonStatusCodes.NETWORK_ERROR:
+                    showMessage(R.string.error_offline);
+                    return;
+                case CommonStatusCodes.DEVELOPER_ERROR:
+                    // The certificate of this build is not registered in the Firebase project
+                    showMessage(R.string.login_google_unavailable);
+                    return;
+                default:
+                    showMessage(R.string.login_google_failed);
+            }
         }
     }
 
     private void openHome() {
-        Session.openHome(this, progressDialog::dismiss);
+        Session.openHome(this, this::hideProgress);
     }
 
-    private void showMessage(String message) {
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+    private String describe(Exception exception, @StringRes int fallback) {
+        return getString(describeError(exception, fallback));
     }
 
-    static String describe(Exception exception, String fallback) {
+    @StringRes
+    static int describeError(@Nullable Exception exception, @StringRes int fallback) {
         if (exception instanceof FirebaseTooManyRequestsException) {
-            return "Too many attempts. Please try again later.";
+            return R.string.error_too_many_attempts;
         }
         if (exception instanceof FirebaseNetworkException) {
-            return "No internet connection";
+            return R.string.error_offline;
         }
         return fallback;
     }

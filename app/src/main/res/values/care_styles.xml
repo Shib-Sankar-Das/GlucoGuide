@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Design of all screens outside of the diary. The colors are defined for day and night in care_colors.xml -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <style name="AppTheme.Care" parent="AppTheme">
+        <item name="android:windowSoftInputMode">adjustResize</item>
+        <item name="colorPrimary">@color/care_primary</item>
+        <item name="colorOnPrimary">@color/care_on_primary</item>
+        <item name="colorAccent">@color/care_primary</item>
+        <item name="colorPrimaryContainer">@color/care_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/care_on_primary_container</item>
+        <item name="colorSecondary">@color/care_primary</item>
+        <item name="colorSecondaryContainer">@color/care_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/care_on_primary_container</item>
+        <item name="colorTertiary">@color/care_teal</item>
+        <item name="colorSurface">@color/care_surface</item>
+        <item name="colorOnSurface">@color/care_text</item>
+        <item name="colorSurfaceVariant">@color/care_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/care_text_secondary</item>
+        <item name="colorOutline">@color/care_outline</item>
+        <item name="colorError">@color/care_rose</item>
+        <item name="colorOnBackground">@color/care_text</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="android:colorBackground">@color/care_background</item>
+        <item name="android:windowBackground">@color/care_background</item>
+        <item name="android:textColorPrimary">@color/care_text</item>
+        <item name="android:textColorSecondary">@color/care_text_secondary</item>
+        <item name="materialButtonStyle">@style/Care.Button</item>
+        <item name="materialCardViewStyle">@style/Care.Card</item>
+        <item name="textInputStyle">@style/Care.Input</item>
+        <item name="toolbarStyle">@style/Care.Toolbar</item>
+        <item name="sliderStyle">@style/Care.Slider</item>
+        <item name="bottomSheetDialogTheme">@style/Care.BottomSheetDialog</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+    <style name="Care.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@android:color/transparent</item>
+        <item name="navigationIcon">@drawable/care_ic_arrow_back</item>
+        <item name="navigationIconTint">@color/care_text</item>
+        <item name="navigationContentDescription">@string/back</item>
+        <item name="titleTextColor">@color/care_text</item>
+        <item name="titleTextAppearance">@style/Care.Text.Title</item>
+        <item name="subtitleTextAppearance">@style/Care.Text.Caption</item>
+        <item name="contentInsetStartWithNavigation">64dp</item>
+    </style>
+
+    <style name="Care.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="shapeAppearanceOverlay">@style/Care.Shape.Button</item>
+        <item name="iconGravity">textStart</item>
+        <item name="android:maxLines">2</item>
+    </style>
+
+    <style name="Care.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="shapeAppearanceOverlay">@style/Care.Shape.Button</item>
+        <item name="iconGravity">textStart</item>
+        <item name="android:maxLines">2</item>
+    </style>
+
+    <style name="Care.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="shapeAppearanceOverlay">@style/Care.Shape.Button</item>
+        <item name="iconGravity">textStart</item>
+        <item name="android:maxLines">2</item>
+    </style>
+
+    <style name="Care.Button.Danger" parent="Care.Button.Outlined">
+        <item name="android:textColor">@color/care_rose</item>
+        <item name="iconTint">@color/care_rose</item>
+        <item name="strokeColor">@color/care_rose</item>
+    </style>
+
+    <style name="Care.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <style name="Care.Button.TextIcon" parent="Widget.Material3.Button.TextButton.Icon">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <style name="Care.Button.Icon" parent="Widget.Material3.Button.IconButton">
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="iconTint">@color/care_primary</item>
+    </style>
+
+    <style name="Care.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@color/care_surface</item>
+        <item name="cardCornerRadius">20dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="strokeColor">@color/care_outline_light</item>
+        <item name="android:stateListAnimator">@animator/care_press</item>
+    </style>
+
+    <style name="Care.Input" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/care_surface</item>
+        <item name="boxCornerRadiusTopStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
+    </style>
+
+    <style name="Care.Slider" parent="Widget.Material3.Slider">
+        <item name="trackHeight">8dp</item>
+    </style>
+
+    <style name="Care.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="android:textSize">14sp</item>
+        <item name="chipMinHeight">40dp</item>
+        <item name="chipStrokeColor">@color/care_outline_light</item>
+    </style>
+
+    <style name="Care.Chip.Assist" parent="Widget.Material3.Chip.Assist">
+        <item name="android:textSize">14sp</item>
+        <item name="chipMinHeight">44dp</item>
+        <item name="chipBackgroundColor">@color/care_surface</item>
+        <item name="chipStrokeColor">@color/care_outline_light</item>
+        <item name="chipIconTint">@color/care_primary</item>
+        <item name="chipIconSize">20dp</item>
+        <item name="chipStartPadding">8dp</item>
+        <item name="chipEndPadding">8dp</item>
+    </style>
+
+    <style name="Care.Pill" parent="">
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:background">@drawable/care_pill</item>
+        <item name="android:backgroundTint">@color/care_neutral_container</item>
+        <item name="android:textColor">@color/care_on_neutral_container</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="Care.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Care.BottomSheet</item>
+        <item name="android:navigationBarColor">@color/care_surface</item>
+        <item name="android:windowLightNavigationBar" tools:ignore="NewApi">@bool/care_is_light</item>
+    </style>
+
+    <style name="Care.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/care_surface</item>
+        <item name="shapeAppearance">@style/Care.Shape.Sheet</item>
+    </style>
+
+    <style name="Care.Shape.Button" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+
+    <style name="Care.Shape.Sheet" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">28dp</item>
+        <item name="cornerSizeTopRight">28dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+
+    <style name="Care.Text.Display" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:textSize">40sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/care_text</item>
+    </style>
+
+    <style name="Care.Text.Headline" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:textSize">26sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/care_text</item>
+    </style>
+
+    <style name="Care.Text.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">20sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/care_text</item>
+    </style>
+
+    <style name="Care.Text.Subtitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/care_text</item>
+    </style>
+
+    <style name="Care.Text.Body" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/care_text</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="Care.Text.Caption" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/care_text_secondary</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="Care.Text.Section" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/care_primary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+</resources>

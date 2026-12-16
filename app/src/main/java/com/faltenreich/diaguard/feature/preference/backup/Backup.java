@@ -27,6 +27,7 @@ public class Backup {
     public void exportBackup(Context context) {
         progressComponent.show(context);
 
+        Context applicationContext = context.getApplicationContext();
         WeakReference<Context> contextReference = new WeakReference<>(context);
         ExportCallback callback = new ExportCallback() {
 
@@ -38,12 +39,19 @@ public class Backup {
             @Override
             public void onSuccess(@NonNull File file, @NonNull String mimeType) {
                 progressComponent.dismiss();
-                FileUtils.shareFile(contextReference.get(), file, R.string.backup_store);
+                Context context = contextReference.get();
+                if (context instanceof Activity && !((Activity) context).isDestroyed()) {
+                    FileUtils.shareFile(context, file, R.string.backup_store);
+                } else {
+                    // The page has been closed in the meantime, but the file is listed in the history of exports
+                    ViewUtils.showToast(applicationContext, applicationContext.getString(R.string.export_complete, file.getName()));
+                }
             }
+
             @Override
             public void onError(@NonNull String message) {
                 progressComponent.dismiss();
-                ViewUtils.showToast(contextReference.get(), message);
+                ViewUtils.showToast(applicationContext, message);
             }
         };
         Export.exportCsv(new CsvExportConfig(context, callback));
@@ -56,26 +64,20 @@ public class Backup {
 
     public void importBackup(Context context, Uri uri) {
         progressComponent.show(context);
-        WeakReference<Context> contextReference = new WeakReference<>(context);
+        Context applicationContext = context.getApplicationContext();
         Export.importCsv(context, uri, new ImportCallback() {
 
             @Override
             public void onSuccess(String mimeType) {
                 progressComponent.dismiss();
-                ViewUtils.showToast(
-                    contextReference.get(),
-                    contextReference.get().getString(R.string.backup_complete)
-                );
+                ViewUtils.showToast(applicationContext, applicationContext.getString(R.string.backup_complete));
                 Events.post(new BackupImportedEvent());
             }
 
             @Override
             public void onError() {
                 progressComponent.dismiss();
-                ViewUtils.showToast(
-                    contextReference.get(),
-                    contextReference.get().getString(R.string.error_import)
-                );
+                ViewUtils.showToast(applicationContext, applicationContext.getString(R.string.error_import));
             }
         });
     }

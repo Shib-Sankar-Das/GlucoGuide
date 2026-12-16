@@ -10,6 +10,8 @@ import com.j256.ormlite.field.DatabaseField;
 
 import org.apache.commons.lang3.ArrayUtils;
 
+import java.util.Locale;
+
 public abstract class Measurement extends BaseEntity implements Backupable, Exportable {
 
     public static final String BACKUP_KEY = "measurement";
@@ -72,7 +74,7 @@ public abstract class Measurement extends BaseEntity implements Backupable, Expo
         for (int index = 0; index < values.length; index++) {
             valuesForBackup[index] = Float.toString(values[index]);
         }
-        return ArrayUtils.addAll(new String[]{getCategory().name().toLowerCase()}, valuesForBackup);
+        return ArrayUtils.addAll(new String[]{getCategory().name().toLowerCase(Locale.ROOT)}, valuesForBackup);
     }
 
     @Override

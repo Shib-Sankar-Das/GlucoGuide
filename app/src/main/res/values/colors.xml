@@ -2,14 +2,14 @@
 
 <resources>
 
-    <color name="background_light_primary">#f3f3f3</color>
-    <color name="background_light_primary_translucent">#CCf3f3f3</color>
+    <color name="background_light_primary">#F4F7FB</color>
+    <color name="background_light_primary_translucent">#CCF4F7FB</color>
     <color name="background_light_secondary">@android:color/white</color>
-    <color name="background_light_tertiary">#d4d4d4</color>
-    <color name="background_dark_primary">#313131</color>
-    <color name="background_dark_primary_translucent">#CC313131</color>
-    <color name="background_dark_secondary">#424242</color>
-    <color name="background_dark_tertiary">#5C5C5C</color>
+    <color name="background_light_tertiary">#D8E0EA</color>
+    <color name="background_dark_primary">#10161C</color>
+    <color name="background_dark_primary_translucent">#CC10161C</color>
+    <color name="background_dark_secondary">#19222B</color>
+    <color name="background_dark_tertiary">#2E3B48</color>
 
     <color name="primary">@color/green</color>
     <color name="translucent_scrim_end">#58000000</color>
@@ -21,33 +21,40 @@
     <color name="semitransparent_dark">#11000000</color>
 
     <color name="gray_lighter">#e5e5e5</color>
-    <color name="gray_light">#ffd4d4d4</color>
-    <color name="gray">#ababab</color>
-    <color name="gray_dark">#ff8c8c8c</color>
-    <color name="gray_darker">#767676</color>
+    <color name="gray_light">#D8E0EA</color>
+    <color name="gray">#9AA7B5</color>
+    <color name="gray_dark">#5F6E7E</color>
+    <color name="gray_darker">#556371</color>
     <color name="gray_semitransparent">#77d4d4d4</color>
 
-    <color name="green">#ff4780C3</color>
+    <color name="green">#2B64A3</color>
 
-    <color name="green_light">#ff6d94BF</color>
+    <color name="green_light">#4780C3</color>
 
     <color name="green_lighter">#ff79A1C3</color>
 
-    <color name="green_dark">#ff4178A3</color>
+    <color name="green_dark">#255A94</color>
 
-    <color name="green_darker">#ff396990</color>
+    <color name="green_darker">#1F4F82</color>
 
-    <color name="green_darkest">#ff2E5370</color>
+    <color name="green_darkest">#173B60</color>
 
-    <color name="green_transparent">#CC4780C3</color>
+    <color name="green_transparent">#E62B64A3</color>
 
-    <color name="green_dark_transparent">#CC4178A3</color>
+    <color name="green_dark_transparent">#E6255A94</color>
 
     <color name="red">#ffdd6050</color>
     <color name="red_light">#ffe96353</color>
     <color name="red_dark">#ffc95a4a</color>
     <color name="yellow">#FBC02D</color>
 
-    <color name="blue">#2C997A</color>
+    <!-- Blood sugar: the usual colors of glucose profiles, red for low and amber for high -->
+    <color name="value_target">@color/care_teal</color>
+    <color name="value_low">@color/care_rose</color>
+    <color name="value_high">@color/care_amber</color>
+    <!-- Independent of the theme, because documents are always printed on white paper -->
+    <color name="print_low">#B3343B</color>
+    <color name="print_high">#8A5A00</color>
+
 
 </resources>

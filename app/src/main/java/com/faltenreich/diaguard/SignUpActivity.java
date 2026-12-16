@@ -1,189 +1,115 @@
 package com.faltenreich.diaguard;
 
-import android.app.Dialog;
-import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
-import android.view.View;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.TextView;
-import android.widget.Toast;
+import android.view.LayoutInflater;
+import android.view.inputmethod.EditorInfo;
 
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 
+import com.faltenreich.diaguard.databinding.ActivitySignUpBinding;
 import com.faltenreich.diaguard.shared.security.InputValidator;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.UserProfileChangeRequest;
 
-public class SignUpActivity extends AppCompatActivity {
+public class SignUpActivity extends CareActivity<ActivitySignUpBinding> {
 
-    private EditText name, email, pass, confirmPass;
-    private Button signupB;
-    private TextView loginb;
-    private FirebaseAuth mAuth;
-    private String emailStr, passStr, confirmPassStr, nameStr;
-    private Dialog progressDialog;
-    private TextView dialogText;
+    private final FirebaseAuth auth = FirebaseAuth.getInstance();
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_sign_up);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+    protected ActivitySignUpBinding createBinding(LayoutInflater inflater) {
+        return ActivitySignUpBinding.inflate(inflater);
+    }
 
-        name = findViewById(R.id.username);
-        email = findViewById(R.id.emailid);
-        pass = findViewById(R.id.password);
-        confirmPass = findViewById(R.id.confirm_pass);
-        signupB = findViewById(R.id.signupb);
-        loginb = findViewById(R.id.loginb);
+    @Override
+    protected boolean requiresAccount() {
+        return false;
+    }
 
-        progressDialog = new Dialog(SignUpActivity.this);
-        progressDialog.setContentView(R.layout.dialog_progress);
-        progressDialog.setCancelable(false);
-        progressDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-
-        dialogText = progressDialog.findViewById(R.id.dialog_text);
-        dialogText.setText("Signing Up...");
-
-        mAuth = FirebaseAuth.getInstance();
-
-        signupB.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-
-                if (validateData()) {
-                    signupNewUser();
-                }
-
-
+    @Override
+    protected void onReady(@Nullable Bundle savedInstanceState) {
+        ActivitySignUpBinding binding = getBinding();
+        Inputs.clearErrorOnChange(binding.name);
+        Inputs.clearErrorOnChange(binding.email);
+        Inputs.clearErrorOnChange(binding.password);
+        Inputs.clearErrorOnChange(binding.confirmation);
+        Inputs.onChange(binding.password, this::showStrength);
+        binding.confirmation.setOnEditorActionListener((view, action, event) -> {
+            if (action == EditorInfo.IME_ACTION_DONE) {
+                submit();
+                return true;
             }
+            return false;
         });
-
-        loginb.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-
-                Intent intent = new Intent(SignUpActivity.this,LoginPage.class);
-                startActivity(intent);
-                finish();
-
-            }
-        });
-
-
-
+        binding.signUp.setOnClickListener(view -> submit());
+        binding.login.setOnClickListener(view -> Session.openLogin(this, null));
     }
 
-    private boolean validateData()
-    {
-        nameStr = name.getText().toString().trim();
-        emailStr = email.getText().toString().trim();
-        passStr = pass.getText().toString().trim();
-        confirmPassStr = confirmPass.getText().toString().trim();
-
-        if (nameStr.isEmpty())
-        {
-            name.setError("Name is required");
-            name.requestFocus();
-            return false;
-        }
-
-        if (emailStr.isEmpty())
-        {
-            email.setError("Email is required");
-            email.requestFocus();
-            return false;
-        }
-
-        if (!InputValidator.isEmail(emailStr))
-        {
-            email.setError("Enter a valid email address");
-            email.requestFocus();
-            return false;
-        }
-
-        if (passStr.isEmpty())
-        {
-            pass.setError("Password is required");
-            pass.requestFocus();
-            return false;
-        }
-
-        if (!InputValidator.isStrongPassword(passStr))
-        {
-            pass.setError("Use at least 8 characters with letters and numbers");
-            pass.requestFocus();
-            return false;
-        }
-
-        if (confirmPassStr.isEmpty())
-        {
-            confirmPass.setError("Confirm Password is required");
-            confirmPass.requestFocus();
-            return false;
-        }
-
-        if (!passStr.equals(confirmPassStr))
-        {
-            confirmPass.setError("Password and Confirm Password should be same");
-            confirmPass.requestFocus();
-            return false;
-        }
-
-        return true;
+    private void showStrength(String password) {
+        int strength = InputValidator.getPasswordStrength(password);
+        int[] texts = { R.string.password_rule, R.string.password_weak, R.string.password_good, R.string.password_strong };
+        int[] colors = { R.color.care_outline, R.color.care_rose, R.color.care_amber, R.color.care_teal };
+        getBinding().strengthText.setText(texts[strength]);
+        getBinding().strength.setIndicatorColor(ContextCompat.getColor(this, colors[strength]));
+        getBinding().strength.setProgressCompat(strength, true);
+        getBinding().strengthText.setTextColor(ColorStateList.valueOf(
+            ContextCompat.getColor(this, strength == 0 ? R.color.care_text_secondary : colors[strength])));
     }
 
-
-    private void signupNewUser()
-    {
-        progressDialog.show();
-
-        mAuth.createUserWithEmailAndPassword(emailStr, passStr)
-                .addOnSuccessListener(this, result -> {
-                    FirebaseUser user = result.getUser();
-                    UserProfileChangeRequest profile = new UserProfileChangeRequest.Builder().setDisplayName(nameStr).build();
-                    user.updateProfile(profile).addOnCompleteListener(this, task ->
-                            DbQuery.createUserData(nameStr, new MyCompleteListener() {
-                                @Override
-                                public void onSuccess() {
-                                    sendVerification(user);
-                                }
-
-                                @Override
-                                public void onFailure() {
-                                    // The profile is created with the next login instead
-                                    sendVerification(user);
-                                }
-                            }));
-                })
-                .addOnFailureListener(this, exception -> {
-                    progressDialog.dismiss();
-                    // Does not tell whether the address is already registered
-                    Toast.makeText(this, LoginPage.describe(exception,
-                            "Sign Up Failed. If you already have an account, please log in or reset your password."),
-                            Toast.LENGTH_LONG).show();
-                });
+    private void submit() {
+        ActivitySignUpBinding binding = getBinding();
+        String name = Inputs.text(binding.name);
+        String email = Inputs.text(binding.email);
+        String password = Inputs.text(binding.password);
+        if (name.isEmpty()) {
+            Inputs.reject(binding.name, getString(R.string.error_name_missing));
+        } else if (!InputValidator.isEmail(email)) {
+            Inputs.reject(binding.email, getString(R.string.error_email));
+        } else if (!InputValidator.isStrongPassword(password)) {
+            Inputs.reject(binding.password, getString(R.string.error_password_unsafe));
+        } else if (!password.equals(Inputs.text(binding.confirmation))) {
+            Inputs.reject(binding.confirmation, getString(R.string.error_password_different));
+        } else {
+            signUp(name, email, password);
+        }
     }
 
-    private void sendVerification(FirebaseUser user)
-    {
+    private void signUp(String name, String email, String password) {
+        showProgress(R.string.sign_up_progress, null, null);
+        auth.createUserWithEmailAndPassword(email, password)
+            .addOnSuccessListener(this, result -> {
+                FirebaseUser user = result.getUser();
+                UserProfileChangeRequest profile = new UserProfileChangeRequest.Builder().setDisplayName(name).build();
+                user.updateProfile(profile).addOnCompleteListener(this, task ->
+                    DbQuery.createUserData(name, new MyCompleteListener() {
+                        @Override
+                        public void onSuccess() {
+                            sendVerification(user);
+                        }
+
+                        @Override
+                        public void onFailure() {
+                            // The profile is created with the next login instead
+                            sendVerification(user);
+                        }
+                    }));
+            })
+            .addOnFailureListener(this, exception -> {
+                hideProgress();
+                // Does not tell whether the address is already registered
+                showMessage(LoginPage.describeError(exception, R.string.sign_up_failed));
+            });
+    }
+
+    private void sendVerification(FirebaseUser user) {
         user.sendEmailVerification().addOnCompleteListener(this, task -> {
-            progressDialog.dismiss();
-            mAuth.signOut();
-            Session.openLogin(this, task.isSuccessful()
-                    ? "Please verify your email address"
-                    : "Failed to send the verification email. Log in to send it again.");
+            hideProgress();
+            auth.signOut();
+            Session.openLogin(this, getString(task.isSuccessful()
+                ? R.string.sign_up_done
+                : R.string.sign_up_done_without_mail));
         });
     }
 }

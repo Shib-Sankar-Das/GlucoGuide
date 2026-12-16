@@ -58,6 +58,8 @@ public class LogFragment
 
     private DateTime day;
 
+    private static final String STATE_DAY = "day";
+
     private RecyclerView listView;
     private ProgressBar progressIndicator;
 
@@ -87,7 +89,7 @@ public class LogFragment
 
     @Override
     public FabDescription getFabDescription() {
-        return new FabDescription(FabProperties.addButton(view -> {
+        return new FabDescription(FabProperties.addButton(R.string.entry_new, view -> {
             if (getContext() != null) {
                 // Date will not be passed through to compensate negative user feedback
                 openFragment(new EntryEditFragment(), true);
@@ -98,7 +100,16 @@ public class LogFragment
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        init();
+        day = savedInstanceState != null
+            ? new DateTime(savedInstanceState.getLong(STATE_DAY))
+            : DateTimeUtils.atStartOfDay(DateTime.now());
+        listAdapter = new LogListAdapter(getActivity(), this);
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putLong(STATE_DAY, day.getMillis());
     }
 
     @Override
@@ -122,11 +133,6 @@ public class LogFragment
             return true;
         }
         return super.onOptionsItemSelected(item);
-    }
-
-    private void init() {
-        day = DateTimeUtils.atStartOfDay(DateTime.now());
-        listAdapter = new LogListAdapter(getActivity(), this);
     }
 
     private void bindViews() {
@@ -182,7 +188,7 @@ public class LogFragment
 
         int position = listAdapter.getDayPosition(day);
         if (position >= 0) {
-            listView.scrollToPosition(position);
+            listLayoutManager.scrollToPositionWithOffset(position, 0);
         } else {
             progressIndicator.setVisibility(View.VISIBLE);
             listAdapter.setup(day);

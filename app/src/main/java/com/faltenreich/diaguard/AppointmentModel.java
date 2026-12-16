@@ -1,6 +1,13 @@
 package com.faltenreich.diaguard;
 
+import android.util.Log;
+
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.QuerySnapshot;
+
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
 
 public class AppointmentModel implements Serializable {
     private String labName;
@@ -36,6 +43,23 @@ public class AppointmentModel implements Serializable {
         this.appointmentId = appointmentId;
         this.labId = labId;
         this.packageId = packageId;
+    }
+
+    /** Skips entries that cannot be read. */
+    static List<AppointmentModel> read(QuerySnapshot documents) {
+        List<AppointmentModel> appointments = new ArrayList<>();
+        for (DocumentSnapshot document : documents) {
+            try {
+                AppointmentModel appointment = document.toObject(AppointmentModel.class);
+                if (appointment != null) {
+                    appointment.appointmentId = document.getId();
+                    appointments.add(appointment);
+                }
+            } catch (RuntimeException exception) {
+                Log.e(AppointmentModel.class.getSimpleName(), "Invalid appointment: " + document.getId(), exception);
+            }
+        }
+        return appointments;
     }
 
     // Getters and Setters

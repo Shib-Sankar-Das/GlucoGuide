@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Exports only, see FileUtils.getPublicDirectory -->
+<!-- Exports, see FileUtils.getPublicDirectory, and the photo of a dish, see FoodScannetActivity -->
 <paths>
     <external-files-path name="exports" path="Documents/"/>
     <external-path name="exports_legacy" path="Documents/"/>
+    <cache-path name="photos" path="photos/"/>
 </paths>

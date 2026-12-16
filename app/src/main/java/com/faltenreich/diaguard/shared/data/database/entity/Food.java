@@ -8,6 +8,7 @@ import android.content.Context;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
 import com.faltenreich.diaguard.R;
@@ -67,6 +68,15 @@ public class Food extends BaseServerEntity implements Backupable {
                 case ENERGY: return R.string.energy_acronym;
                 case SODIUM: return R.string.milligrams_acronym;
                 default: return R.string.grams_acronym;
+            }
+        }
+
+        /** The highest value that 100 g can contain */
+        public float getMaximumPer100g() {
+            switch (this) {
+                case ENERGY: return 1000;
+                case SODIUM: return 100_000;
+                default: return 100;
             }
         }
 
@@ -294,7 +304,60 @@ public class Food extends BaseServerEntity implements Backupable {
 
     @Override
     public String[] getValuesForBackup() {
-        return new String[]{name, brand, ingredients, Float.toString(carbohydrates)};
+        return new String[]{
+            name,
+            brand,
+            ingredients,
+            toBackup(carbohydrates),
+            // Older versions of the app ignore everything from here on
+            toBackup(energy),
+            toBackup(fat),
+            toBackup(fatSaturated),
+            toBackup(fiber),
+            toBackup(proteins),
+            toBackup(salt),
+            toBackup(sodium),
+            toBackup(sugar),
+            labels,
+            languageCode,
+            getServerId()
+        };
+    }
+
+    /** Counterpart of {@link #getValuesForBackup()}, missing values stay empty */
+    public static Food fromBackup(String[] values) {
+        Food food = new Food();
+        food.name = values[0];
+        food.brand = fromBackup(values, 1);
+        food.ingredients = fromBackup(values, 2);
+        food.carbohydrates = numberFromBackup(values, 3);
+        food.energy = numberFromBackup(values, 4);
+        food.fat = numberFromBackup(values, 5);
+        food.fatSaturated = numberFromBackup(values, 6);
+        food.fiber = numberFromBackup(values, 7);
+        food.proteins = numberFromBackup(values, 8);
+        food.salt = numberFromBackup(values, 9);
+        food.sodium = numberFromBackup(values, 10);
+        food.sugar = numberFromBackup(values, 11);
+        food.labels = fromBackup(values, 12);
+        food.languageCode = fromBackup(values, 13);
+        food.setServerId(fromBackup(values, 14));
+        return food;
+    }
+
+    private static String toBackup(@Nullable Float value) {
+        return value != null ? Float.toString(value) : null;
+    }
+
+    @Nullable
+    private static String fromBackup(String[] values, int index) {
+        return index < values.length && !values[index].isEmpty() ? values[index] : null;
+    }
+
+    @Nullable
+    private static Float numberFromBackup(String[] values, int index) {
+        String value = fromBackup(values, index);
+        return value != null ? (Float) FloatUtils.parseNumber(value) : null;
     }
 
     @NonNull

@@ -37,9 +37,13 @@ import com.faltenreich.diaguard.shared.data.database.entity.Measurement;
 import com.faltenreich.diaguard.shared.data.database.entity.Tag;
 import com.faltenreich.diaguard.shared.view.fragment.BaseFragment;
 import com.faltenreich.diaguard.shared.view.recyclerview.layoutmanager.SafeLinearLayoutManager;
+import com.faltenreich.diaguard.shared.event.data.EntryAddedEvent;
+import com.faltenreich.diaguard.shared.event.data.EntryUpdatedEvent;
 import com.faltenreich.diaguard.shared.view.search.SearchViewListener;
 
 import org.apache.commons.lang3.StringUtils;
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
 import org.joda.time.DateTime;
 
 import java.util.ArrayList;
@@ -67,6 +71,8 @@ public class EntrySearchFragment
 
     private EntrySearchListAdapter listAdapter;
     private int currentPage = 0;
+    /** Identifies the latest search, results of previous ones are dropped */
+    private int searchId = 0;
     private long tagId = -1;
 
     @Override
@@ -163,22 +169,27 @@ public class EntrySearchFragment
             listAdapter.notifyItemRangeRemoved(0, oldCount);
         }
         currentPage = 0;
+        searchId++;
 
         String query = getSearchOwner() != null ? getSearchOwner().getSearchQuery() : null;
         if (StringUtils.isNotBlank(query)) {
             progressIndicator.setVisibility(View.VISIBLE);
             continueSearch();
+        } else {
+            progressIndicator.setVisibility(View.GONE);
         }
         invalidateEmptyView();
     }
 
     private void continueSearch() {
         final String query = getSearchOwner() != null ? getSearchOwner().getSearchQuery() : "";
+        final int id = searchId;
+        final int page = currentPage;
         DataLoader.getInstance().load(getContext(), new DataLoaderListener<List<LogEntryListItem>>() {
             @Override
             public List<LogEntryListItem> onShouldLoad(Context context) {
                 List<LogEntryListItem> listItems = new ArrayList<>();
-                List<Entry> entries = EntryDao.getInstance().search(query, currentPage, PAGE_SIZE);
+                List<Entry> entries = EntryDao.getInstance().search(query, page, PAGE_SIZE);
                 for (Entry entry : entries) {
                     List<Measurement> measurements = EntryDao.getInstance().getMeasurements(entry);
                     entry.setMeasurementCache(measurements);
@@ -195,8 +206,8 @@ public class EntrySearchFragment
             }
             @Override
             public void onDidLoad(List<LogEntryListItem> items) {
-                String currentQuery = getSearchOwner().getSearchQuery();
-                if (query.equals(currentQuery)) {
+                boolean isObsolete = !isAdded() || id != searchId || page != currentPage;
+                if (!isObsolete) {
                     currentPage++;
                     int oldCount = listAdapter.getItemCount();
                     listAdapter.addItems(items);
@@ -204,7 +215,7 @@ public class EntrySearchFragment
                     progressIndicator.setVisibility(View.GONE);
                     invalidateEmptyView();
                 } else {
-                    Log.d(TAG, "Dropping obsolete result for " + query + " (is now: " + currentQuery);
+                    Log.d(TAG, "Dropping obsolete result");
                 }
             }
         });
@@ -221,6 +232,16 @@ public class EntrySearchFragment
         if (isAdded()) {
             newSearch();
         }
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onEvent(EntryAddedEvent event) {
+        onQueryChanged(null);
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onEvent(EntryUpdatedEvent event) {
+        onQueryChanged(null);
     }
 
     @Override

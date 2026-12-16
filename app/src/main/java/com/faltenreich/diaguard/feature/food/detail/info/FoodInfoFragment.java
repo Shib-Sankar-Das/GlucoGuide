@@ -20,11 +20,8 @@ import com.faltenreich.diaguard.shared.data.database.entity.Food;
 import com.faltenreich.diaguard.shared.data.database.entity.FoodType;
 import com.faltenreich.diaguard.shared.data.primitive.FloatUtils;
 import com.faltenreich.diaguard.shared.data.primitive.StringUtils;
-import com.faltenreich.diaguard.shared.event.data.FoodDeletedEvent;
 import com.faltenreich.diaguard.shared.view.fragment.BaseFragment;
 
-import org.greenrobot.eventbus.Subscribe;
-import org.greenrobot.eventbus.ThreadMode;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -118,13 +115,6 @@ public class FoodInfoFragment extends BaseFragment<FragmentFoodInfoBinding> impl
             for (String label : labels) {
                 labelsLayout.addView(new FoodInfoLabelView(getContext(), label));
             }
-        }
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onEvent(FoodDeletedEvent event) {
-        if (food.equals(event.context)) {
-            finish();
         }
     }
 }

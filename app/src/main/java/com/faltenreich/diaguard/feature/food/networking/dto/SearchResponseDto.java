@@ -9,6 +9,6 @@ public class SearchResponseDto {
     @SerializedName("count")
     public int count;
 
-    @SerializedName("products")
+    @SerializedName(value = "products", alternate = {"hits"})
     public List<ProductDto> products;
 }

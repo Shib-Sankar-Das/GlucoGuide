@@ -2,6 +2,9 @@ package com.faltenreich.diaguard;
 
 import android.util.ArrayMap;
 
+import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -10,6 +13,7 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.WriteBatch;
 
@@ -95,6 +99,18 @@ public class DbQuery {
         return result.isEmpty() && result.getMetadata().isFromCache();
     }
 
+    /** Tells a missing connection apart from other reasons why a change could not be stored. */
+    @StringRes
+    static int describe(@Nullable Exception exception) {
+        if (exception instanceof FirebaseFirestoreException) {
+            FirebaseFirestoreException.Code code = ((FirebaseFirestoreException) exception).getCode();
+            if (code == FirebaseFirestoreException.Code.UNAVAILABLE || code == FirebaseFirestoreException.Code.DEADLINE_EXCEEDED) {
+                return R.string.error_offline;
+            }
+        }
+        return R.string.error_save;
+    }
+
     public static void loadTestData(MyCompleteListener listener) {
         firestore().collection("LAB_TEST_DATA").get()
             .addOnSuccessListener(result -> {
@@ -127,8 +143,8 @@ public class DbQuery {
             .addOnFailureListener(exception -> listener.onFailure());
     }
 
-    public static void createDoctor(DoctorModle doctor, MyCompleteListener listener) {
-        report(userCollection("DOCTOR").document(doctor.getDocEmail()).set(toMap(doctor)), listener);
+    static Task<Void> createDoctor(DoctorModle doctor) {
+        return userCollection("DOCTOR").document(doctor.getDocEmail()).set(toMap(doctor));
     }
 
     public static void loadDoctorsData(MyCompleteListener listener) {
@@ -151,39 +167,34 @@ public class DbQuery {
             .addOnFailureListener(exception -> listener.onFailure());
     }
 
-    public static void updateDoctorStatus(String doctorEmail, boolean newStatus, MyCompleteListener listener) {
-        userCollection("DOCTOR").document(doctorEmail).update("DOC_STATUS", newStatus)
-            .addOnSuccessListener(result -> {
-                for (DoctorModle doctor : g_doctorList) {
-                    if (doctor.getDocEmail().equals(doctorEmail)) {
-                        doctor.setDocStatus(newStatus);
-                        break;
-                    }
-                }
-                listener.onSuccess();
-            })
-            .addOnFailureListener(exception -> listener.onFailure());
+    /** Returns null if the doctor does not exist or has not been loaded yet. */
+    @Nullable
+    static DoctorModle findDoctor(String email) {
+        for (DoctorModle doctor : g_doctorList) {
+            if (doctor.getDocEmail().equals(email)) {
+                return doctor;
+            }
+        }
+        return null;
     }
 
-    public static void updateDoctorData(String originalEmail, DoctorModle updatedDoctor, MyCompleteListener listener) {
+    static Task<Void> updateDoctorStatus(String email, boolean status) {
+        return userCollection("DOCTOR").document(email).update("DOC_STATUS", status);
+    }
+
+    static Task<Void> updateDoctor(String originalEmail, DoctorModle doctor) {
         CollectionReference doctors = userCollection("DOCTOR");
         WriteBatch batch = firestore().batch();
-        batch.set(doctors.document(updatedDoctor.getDocEmail()), toMap(updatedDoctor));
-        if (!originalEmail.equals(updatedDoctor.getDocEmail())) {
+        batch.set(doctors.document(doctor.getDocEmail()), toMap(doctor));
+        if (!originalEmail.equals(doctor.getDocEmail())) {
             // The address is the document id, so a new one requires a new document
             batch.delete(doctors.document(originalEmail));
         }
-        batch.commit()
-            .addOnSuccessListener(result -> {
-                for (int i = 0; i < g_doctorList.size(); i++) {
-                    if (g_doctorList.get(i).getDocEmail().equals(originalEmail)) {
-                        g_doctorList.set(i, updatedDoctor);
-                        break;
-                    }
-                }
-                listener.onSuccess();
-            })
-            .addOnFailureListener(exception -> listener.onFailure());
+        return batch.commit();
+    }
+
+    static Task<Void> deleteDoctor(String email) {
+        return userCollection("DOCTOR").document(email).delete();
     }
 
     private static Map<String, Object> toMap(DoctorModle doctor) {
@@ -196,17 +207,5 @@ public class DbQuery {
         data.put("DOC_PHONE", doctor.getDocContact());
         data.put("DOC_STATUS", doctor.isDocStatus());
         return data;
-    }
-
-    /** Removes one medicine from an order, or the whole order if it was the last one. */
-    static void cancelOrderItem(Order order, String medicineName, MyCompleteListener listener) {
-        List<Medicine> remaining = new ArrayList<>();
-        for (Medicine medicine : order.getCartList()) {
-            if (!medicine.getName().equals(medicineName)) {
-                remaining.add(medicine);
-            }
-        }
-        DocumentReference document = userCollection("ORDERS").document(order.getOrderId());
-        report(remaining.isEmpty() ? document.delete() : document.update("cartList", remaining), listener);
     }
 }

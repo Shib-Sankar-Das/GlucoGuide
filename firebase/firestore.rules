@@ -5,10 +5,11 @@ rules_version = '2';
 //   USERS/{uid}               profile, owner only
 //   USERS/{uid}/DOCTOR        owner only
 //   USERS/{uid}/CART          owner only, items must match the MEDICINES catalogue
-//   USERS/{uid}/ORDERS        owner only, prices are checked against MEDICINES
+//   USERS/{uid}/ORDERS        owner only, prices are checked against MEDICINES, units are taken from the stock
 //   USERS/{uid}/Appointments  owner only, price is checked against LAB_INFO
 //   USERS/TOTAL_USERS         sign-up counter, +1 in the same batch as a new profile
-//   MEDICINES, LAB_TEST_DATA  catalogue, read only (edit it in the Firebase console)
+//   MEDICINES, LAB_TEST_DATA  catalogue, read only (edit it in the Firebase console). Only the stock of a medicine
+//                             changes, by the exact quantity of an order placed or cancelled in the same transaction
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -30,28 +31,95 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/MEDICINES/$(name)).data;
     }
 
+    function validQuantity(quantity) {
+      return quantity is int && quantity >= 1 && quantity <= 10;
+    }
+
     // The catalogue decides price and availability, never the client.
-    function matchesCatalogue(item) {
-      return item.name is string
+    function validCartItem(item) {
+      return item.keys().hasOnly(['name', 'description', 'availableUnits', 'price', 'manufacturingDate',
+                                  'expiryDate', 'usedDrugs', 'imagePath', 'quantity'])
+        && item.name is string
         && item.price == medicine(item.name).price
-        && medicine(item.name).availableUnits > 0;
+        && medicine(item.name).availableUnits > 0
+        && validQuantity(item.get('quantity', 1));
+    }
+
+    // The units must have been taken from the stock in the same transaction, see takesStock().
+    function validOrderItem(item, data) {
+      let offer = getAfter(/databases/$(database)/documents/MEDICINES/$(item.name)).data;
+      return item.price == offer.price
+        && offer.stockOrder == data.orderId
+        && offer.stockTime == request.time
+        && validQuantity(item.quantity)
+        && data.quantities[item.name] == item.quantity;
     }
 
     // Rules have no loops. Ten is also the limit of document lookups per request.
-    function allMatchCatalogue(items) {
+    function validOrderItems(data) {
+      let items = data.cartList;
       return items is list
         && items.size() >= 1
         && items.size() <= 10
-        && matchesCatalogue(items[0])
-        && (items.size() < 2 || matchesCatalogue(items[1]))
-        && (items.size() < 3 || matchesCatalogue(items[2]))
-        && (items.size() < 4 || matchesCatalogue(items[3]))
-        && (items.size() < 5 || matchesCatalogue(items[4]))
-        && (items.size() < 6 || matchesCatalogue(items[5]))
-        && (items.size() < 7 || matchesCatalogue(items[6]))
-        && (items.size() < 8 || matchesCatalogue(items[7]))
-        && (items.size() < 9 || matchesCatalogue(items[8]))
-        && (items.size() < 10 || matchesCatalogue(items[9]));
+        // Together with the check of every item, this rules out medicines which occur twice
+        && data.quantities.size() == items.size()
+        && validOrderItem(items[0], data)
+        && (items.size() < 2 || validOrderItem(items[1], data))
+        && (items.size() < 3 || validOrderItem(items[2], data))
+        && (items.size() < 4 || validOrderItem(items[3], data))
+        && (items.size() < 5 || validOrderItem(items[4], data))
+        && (items.size() < 6 || validOrderItem(items[5], data))
+        && (items.size() < 7 || validOrderItem(items[6], data))
+        && (items.size() < 8 || validOrderItem(items[7], data))
+        && (items.size() < 9 || validOrderItem(items[8], data))
+        && (items.size() < 10 || validOrderItem(items[9], data));
+    }
+
+    // Cancels a part of an order. At least one medicine is left and the rest stays as it was.
+    function validCancellation(before, after) {
+      return after.cartList.size() >= 1
+        && after.cartList.size() < before.cartList.size()
+        && before.cartList.hasAll(after.cartList)
+        && (!('quantities' in before) && !('quantities' in after)
+          || remainingQuantities(before.quantities, after.quantities, after.cartList));
+    }
+
+    function remainingQuantities(before, after, items) {
+      let changes = after.diff(before);
+      return changes.affectedKeys() == changes.removedKeys()
+        && after.size() == items.size()
+        && items[0].name in after
+        && (items.size() < 2 || items[1].name in after)
+        && (items.size() < 3 || items[2].name in after)
+        && (items.size() < 4 || items[3].name in after)
+        && (items.size() < 5 || items[4].name in after)
+        && (items.size() < 6 || items[5].name in after)
+        && (items.size() < 7 || items[6].name in after)
+        && (items.size() < 8 || items[7].name in after)
+        && (items.size() < 9 || items[8].name in after);
+    }
+
+    function orderPath(orderId) {
+      return /databases/$(database)/documents/USERS/$(request.auth.uid)/ORDERS/$(orderId);
+    }
+
+    // The order has to be new, so that its units can be taken only once.
+    function takesStock(medicineId, before, after) {
+      let order = getAfter(orderPath(after.stockOrder)).data;
+      return after.stockOrder != before.get('stockOrder', '')
+        && after.get('stockReturn', '') == before.get('stockReturn', '')
+        && order.createdAt == request.time
+        && after.availableUnits == before.availableUnits - order.quantities[medicineId]
+        && after.availableUnits >= 0;
+    }
+
+    // The medicine has to disappear from the order, so that its units can be returned only once.
+    function returnsStock(medicineId, before, after) {
+      let path = orderPath(after.stockReturn);
+      return after.stockOrder == ''
+        && after.stockReturn != before.get('stockReturn', '')
+        && after.availableUnits == before.availableUnits + get(path).data.quantities[medicineId]
+        && (!existsAfter(path) || !(medicineId in getAfter(path).data.quantities));
     }
 
     function validProfile(data) {
@@ -74,13 +142,14 @@ service cloud.firestore {
 
     function validOrder(data, orderId) {
       return data.keys().hasOnly(['cartList', 'address', 'dateTime',
-                                  'paymentMethod', 'delivered', 'orderId'])
+                                  'paymentMethod', 'delivered', 'orderId', 'quantities', 'createdAt'])
         && data.orderId == orderId
+        && data.createdAt == request.time
         && data.delivered == false
         && data.paymentMethod in ['UPI', 'Cash on Delivery']
         && text(data.address, 500) && data.address.size() > 0
         && text(data.dateTime, 60) && data.dateTime.size() > 0
-        && allMatchCatalogue(data.cartList);
+        && validOrderItems(data);
     }
 
     function validAppointment(data, appointmentId) {
@@ -118,7 +187,7 @@ service cloud.firestore {
         allow read, delete: if verifiedOwner(uid);
         allow create, update: if verifiedOwner(uid)
           && request.resource.data.name == itemId
-          && matchesCatalogue(request.resource.data);
+          && validCartItem(request.resource.data);
       }
 
       match /ORDERS/{orderId} {
@@ -127,10 +196,8 @@ service cloud.firestore {
         // The only permitted change is cancelling part of an undelivered order.
         allow update: if verifiedOwner(uid)
           && resource.data.delivered == false
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cartList'])
-          && request.resource.data.cartList.size() >= 1
-          && request.resource.data.cartList.size() < resource.data.cartList.size()
-          && resource.data.cartList.hasAll(request.resource.data.cartList);
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cartList', 'quantities'])
+          && validCancellation(resource.data, request.resource.data);
         allow delete: if verifiedOwner(uid) && resource.data.delivered == false;
       }
 
@@ -142,6 +209,14 @@ service cloud.firestore {
 
     match /MEDICINES/{medicineId} {
       allow read: if signedIn();
+      allow update: if signedIn()
+        && request.auth.token.email_verified == true
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['availableUnits', 'stockOrder', 'stockReturn', 'stockTime'])
+        && request.resource.data.stockTime == request.time
+        && (request.resource.data.stockOrder != ''
+          ? takesStock(medicineId, resource.data, request.resource.data)
+          : returnsStock(medicineId, resource.data, request.resource.data));
     }
 
     match /LAB_TEST_DATA/{document=**} {

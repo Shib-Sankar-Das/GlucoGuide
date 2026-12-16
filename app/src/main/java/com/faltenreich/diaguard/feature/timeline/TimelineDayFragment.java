@@ -55,6 +55,7 @@ public class TimelineDayFragment extends BaseFragment<FragmentTimelineDayBinding
     private DayChart chartView;
 
     private NestedScrollView.OnScrollChangeListener onScrollListener;
+    private int initialScrollOffset;
     private CategoryImageListAdapter imageAdapter;
     private CategoryValueListAdapter valueAdapter;
     private Category[] categories;
@@ -129,13 +130,14 @@ public class TimelineDayFragment extends BaseFragment<FragmentTimelineDayBinding
             return;
         }
 
+        DateTime day = data.getDay();
         if (data.needsChartData()) {
             Log.d(TAG, "Invalidating data for chart on " + data.getDay().toString());
             DataLoader.getInstance().load(getContext(), new DataLoaderListener<DayChartData>() {
                 @Override
                 public DayChartData onShouldLoad(Context context) {
                     List<Measurement> values = new ArrayList<>();
-                    List<Entry> entries = EntryDao.getInstance().getEntriesOfDay(data.getDay());
+                    List<Entry> entries = EntryDao.getInstance().getEntriesOfDay(day);
                     if (entries != null && entries.size() > 0) {
                         for (Entry entry : entries) {
                             // TODO: Improve performance by using transaction / bulk fetch
@@ -153,8 +155,10 @@ public class TimelineDayFragment extends BaseFragment<FragmentTimelineDayBinding
 
                 @Override
                 public void onDidLoad(DayChartData chartData) {
-                    data.setChartData(chartData);
-                    invalidateChart();
+                    if (day == data.getDay()) {
+                        data.setChartData(chartData);
+                        invalidateChart();
+                    }
                 }
             });
         } else {
@@ -167,7 +171,7 @@ public class TimelineDayFragment extends BaseFragment<FragmentTimelineDayBinding
                 @Override
                 public List<CategoryValueListItem> onShouldLoad(Context context) {
                     List<CategoryValueListItem> listItems = new ArrayList<>();
-                    LinkedHashMap<Category, CategoryValueListItem[]> values = EntryDao.getInstance().getAverageDataTable(data.getDay(), categories, SKIP_EVERY_X_HOUR);
+                    LinkedHashMap<Category, CategoryValueListItem[]> values = EntryDao.getInstance().getAverageDataTable(day, categories, SKIP_EVERY_X_HOUR);
                     for (Map.Entry<Category, CategoryValueListItem[]> mapEntry : values.entrySet()) {
                         Collections.addAll(listItems, mapEntry.getValue());
                     }
@@ -175,8 +179,10 @@ public class TimelineDayFragment extends BaseFragment<FragmentTimelineDayBinding
                 }
                 @Override
                 public void onDidLoad(List<CategoryValueListItem> listData) {
-                    data.setListData(listData);
-                    invalidateList();
+                    if (day == data.getDay()) {
+                        data.setListData(listData);
+                        invalidateList();
+                    }
                 }
             });
         } else {
@@ -221,6 +227,10 @@ public class TimelineDayFragment extends BaseFragment<FragmentTimelineDayBinding
                 // Other notify methods lead to rendering issues on view paging
                 valueAdapter.addItems(valueListItems);
                 valueAdapter.notifyDataSetChanged();
+
+                if (initialScrollOffset > 0) {
+                    scrollView.post(() -> scrollView.scrollTo(0, initialScrollOffset));
+                }
             }
         }
     }
@@ -235,6 +245,10 @@ public class TimelineDayFragment extends BaseFragment<FragmentTimelineDayBinding
             data.reset();
             invalidateData();
         }
+    }
+
+    void setInitialScrollOffset(int initialScrollOffset) {
+        this.initialScrollOffset = initialScrollOffset;
     }
 
     public void setOnScrollListener(NestedScrollView.OnScrollChangeListener onScrollListener) {
