@@ -1,267 +1,564 @@
 # GlucoGuide <img src="https://github.com/user-attachments/assets/ec80e176-fad5-4c84-a502-b30810ace9a5" alt="logo" width="40">
 
-### Smart Healthcare Monitoring Mobile Application for Diabetic Patients
+### An Android health companion for people with diabetes
 
-[![Release](https://img.shields.io/badge/Release-3.13.0-2C997A)](https://github.com/Shib-Sankar-Das/GlucoGuide/releases)
+[![Release](https://img.shields.io/badge/Release-3.14.0-2C997A)](https://github.com/Shib-Sankar-Das/GlucoGuide/releases)
 ![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)
 ![minSdk](https://img.shields.io/badge/minSdk-24-blue)
 ![Build](https://img.shields.io/badge/Build-Gradle%208.7-02303A?logo=gradle&logoColor=white)
 [![License](https://img.shields.io/badge/License-GPLv3-orange)](LICENSE.txt)
 
-<div style="display: flex; align-items: center;">
+GlucoGuide combines a private diabetes diary with an AI risk check, food analysis, lab bookings, a medicine store, a doctor directory and health articles.
 
-<div style="display: grid; grid-template-columns: 2fr auto; align-items: center; gap: 20px;">
-    <div>
-        This Android application, designed to support diabetic patients in managing their health, integrates several essential features to monitor, visualize, and predict health metrics. This includes an AI-driven early diagnosis tool, nutrition insights, and various tools for medication tracking, lab tests, and doctor management.
-    </div>
-    <div>
-        <img src="https://github.com/user-attachments/assets/a32cd698-ef3b-4f9c-9e9e-4efb04feb62e" alt="chart" width="500">
-    </div>
-</div>
+The diary works without an internet connection and stays on the phone. Everything that belongs to an account, such as orders and appointments, is stored in Firebase.
 
-## Overview
+<p align="center">
+  <img src="docs/screenshots/home.webp" alt="Home screen" width="200">
+  <img src="docs/screenshots/dashboard.webp" alt="Diary dashboard" width="200">
+  <img src="docs/screenshots/diary_timeline.webp" alt="Diary timeline" width="200">
+  <img src="docs/screenshots/medicare.webp" alt="MediCare screen" width="200">
+</p>
 
-<div style="display: flex; align-items: center; gap: 20px;">
-    <div style="flex: 1;">
-        <strong>Smart Healthcare Monitoring Mobile Application</strong> provides diabetic patients with a comprehensive platform to monitor, analyze, and manage their health data. The app integrates tracking functionalities for blood glucose levels, blood pressure, insulin intake, and other critical health metrics, enabling users to manage their condition effectively. This application also features an AI-based diabetes risk predictor using the Pima Indian Diabetes dataset for preliminary assessment and offers nutrition tracking through QR/barcode scanning and image recognition.
-    </div>
-    <div>
-        <img src="https://github.com/user-attachments/assets/74433493-a645-49d2-85ae-e2957dd5cc80" alt="Smart Healthcare Monitoring Mobile Application" width="200">
-        <img src="https://github.com/user-attachments/assets/27e41a98-3d73-4e76-a7d2-6c071c3a7d52" alt="Screenshot 1" width="200">
-        <img src="https://github.com/user-attachments/assets/9a378f56-6607-4cdb-880a-3847b64c06ea" alt="Screenshot 2" width="200">
-    </div>
-</div>
+> **Medical disclaimer:** GlucoGuide is an educational and self-management aid. Its risk check, statistics and insulin calculator are **not** a medical diagnosis or treatment advice. A result such as "You are safe!" only describes the output of a statistical model. Always ask a healthcare professional before you make a health decision.
 
+## Contents
 
-
-The app leverages two types of databases:
-1. **Firebase** - Used for user authentication, storing user data, and handling external service integration.
-2. **Internal CSV Database** - A local storage format where patient data is secured and managed offline in CSV format, ensuring patient data confidentiality.
+- [Features](#features)
+- [Architecture](#architecture)
+- [Security and privacy](#security-and-privacy)
+- [Download](#download)
+- [Build from source](#build-from-source)
+- [Test](#test)
+- [Set up the backend](#set-up-the-backend)
+- [Publish a release](#publish-a-release)
+- [Known limitations](#known-limitations)
+- [Credits and license](#credits-and-license)
 
 ---
 
 ## Features
 
-### 1. Diabetes Prediction
-- **AI-driven Diagnosis**  
-  Users can input various health metrics, such as BMI, glucose, blood pressure, and more, to receive a preliminary diabetes risk assessment based on a pre-trained model.
+| Area | What you can do | Needs internet |
+|------|-----------------|:---:|
+| [Account](#1-account) | Sign up, confirm your email address, log in, reset your password | Yes |
+| [AI risk check](#2-ai-diabetes-risk-check) | Estimate the diabetes risk from eight health values | Yes |
+| [Health diary](#3-health-diary) | Record nine kinds of measurements, see trends, set reminders, export and back up | No |
+| [Nutrition](#4-nutrition) | Analyze a photo of your food, scan a code, search a food database | Partly |
+| [Lab tests](#5-lab-tests) | Compare labs, book and cancel appointments | Yes |
+| [Medicine store](#6-medicine-store) | Search medicines, fill a cart, place and cancel orders | Yes |
+| [Doctors](#7-doctors) | Keep the contact details of your doctors | Yes |
+| [Articles](#8-health-articles) | Read and search current health news | Yes |
 
-<div style="display: flex; justify-content: space-around; gap: 20px;">
-    <img src="https://github.com/user-attachments/assets/422bc91e-a83b-40e3-8e99-0fb64de3860f" alt="Screenshot 1" width="200">
-</div>
+The screenshots were taken in an emulator. Their people, labs, medicines, prices and food results are sample data.
 
-- **Detailed Feedback**  
-  Provides detailed explanations of each metricâ€™s influence on diabetes risk, guiding users to understand the contributing factors.
-  <div style="display: flex; justify-content: space-around; gap: 20px;">
-    <img src="https://github.com/user-attachments/assets/89ef55ed-f406-4112-94cf-0daa36fc36d0" alt="Screenshot 2" width="200">
-    <img src="https://github.com/user-attachments/assets/5cd5c8a2-b5e3-4c2e-b765-b7d363428b9d" alt="Screenshot 3" width="200">
-</div>
+### 1. Account
 
-### 2. Nutrition Analysis
-- **Barcode Scanning**  
-  Users can scan packaged food items to retrieve nutritional data instantly.  
-  <img src="https://github.com/user-attachments/assets/b45671fa-200b-4ae1-a185-a8f67a2f9831" alt="Screenshot" width="200">
+Sign up with an email address or with Google. An account with an email address can only be used after the address has been confirmed. Passwords need at least eight characters with letters and digits.
 
+| Log in | Sign up | Confirm the address | Profile and logout |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/login.webp" alt="Login" width="190"> | <img src="docs/screenshots/signup.webp" alt="Sign up" width="190"> | <img src="docs/screenshots/verify_email.webp" alt="Email confirmation dialog" width="190"> | <img src="docs/screenshots/profile.webp" alt="Profile with logout button" width="190"> |
 
-- **Image-based Food Analysis**  
-  By capturing food images, the app retrieves nutritional values, including glycemic index, carbohydrates, proteins, and fats, for better dietary control.
-  <div style="display: flex; justify-content: space-around; gap: 20px;">
-      <img src="https://github.com/user-attachments/assets/6e3b6fec-e796-4453-b04d-fcd3f9480238" alt="Screenshot" width="200">
-    <img src="https://github.com/user-attachments/assets/a671f8d8-0c84-4eba-a63b-6ea2efd657d5" alt="Screenshot 1" width="200">
-    <img src="https://github.com/user-attachments/assets/a722c1b5-f019-4fd0-a491-58a34a38c4ec" alt="Screenshot 2" width="200">
-</div>
+### 2. AI diabetes risk check
 
-### 3. Lab Tests Management
-- **Comprehensive Test Catalogue**  
-  Users can browse lab tests, understand diagnostic parameters, and compare prices to select the most suitable lab.
-  <div style="display: flex; justify-content: space-around; gap: 20px;">
-    <img src="https://github.com/user-attachments/assets/acbaf066-fb33-4cef-bdc8-1698013bfdde" alt="Screenshot 1" width="200">
-    <img src="https://github.com/user-attachments/assets/3eac159d-f7c5-4598-ade3-1431671de4c0" alt="Screenshot 2" width="200">
-    <img src="https://github.com/user-attachments/assets/17ff1794-3d00-48ae-89d8-9e55473c23ca" alt="Screenshot 3" width="200">
-</div>
+Enter your age, BMI, blood pressure, glucose, insulin, diabetes pedigree function, number of pregnancies and skin thickness. A hosted machine learning model, trained on the Pima Indians Diabetes dataset, returns its estimate. Each value has to be within a plausible range before it is sent.
 
-- **Appointment Scheduling**  
-  In-app lab test booking, where users can select the date and time, with detailed diagnostic information for easy preparation.  
-  <div style="display: flex; justify-content: space-around; gap: 20px;">
-    <img src="https://github.com/user-attachments/assets/05269f8b-b1f1-4406-b5cd-ddcf0e5903ef" alt="Screenshot 1" width="200">
-    <img src="https://github.com/user-attachments/assets/8080bf73-1976-4205-bd3f-540860e3f941" alt="Screenshot 2" width="200">
-</div>
+The model runs on a server that sleeps when nobody uses it, so the first answer can take up to two minutes. The training notebooks are in [`ml/`](ml/).
 
+| Enter values | Result |
+|:---:|:---:|
+| <img src="docs/screenshots/predictor.webp" alt="Risk check form" width="190"> | <img src="docs/screenshots/prediction.webp" alt="Risk check result" width="190"> |
 
+### 3. Health diary
 
+Open the diary with **Tracker** on the home screen. It works offline and is available in English, German, Spanish, French and Italian.
 
-### 4. Medicine Ordering and Tracking
-- **Medicine Search and Purchase**  
-  Users can search for medicines, add them to a cart, and schedule delivery with a few clicks.  
-  <div style="display: flex; justify-content: space-around; gap: 20px;">
-    <img src="https://github.com/user-attachments/assets/0bcaece2-2cee-4524-80e5-2ec5f02bb0ed" alt="Screenshot 1" width="200">
-    <img src="https://github.com/user-attachments/assets/429bfd08-517e-4779-a278-c1db10b5eb1d" alt="Screenshot 2" width="200">
-    <img src="https://github.com/user-attachments/assets/2455d5a8-4c1a-4ae3-adce-eb00bfd417d8" alt="Screenshot 3" width="200">
-</div>
+**Overview, timeline and log.** The overview shows the latest blood sugar value, today's counts, averages, an estimated HbA1c and the trend of the week. The timeline draws one day as a chart, and the log lists all entries.
 
-- **Order Tracking**  
-  The app provides real-time updates on order status, with details like expected delivery date and order history.  
-  <div style="display: flex; justify-content: space-around; gap: 20px;">
-    <img src="https://github.com/user-attachments/assets/c7d08d5a-9e43-4bbc-a5d4-fb5088e1227e" alt="Screenshot 1" width="200">
-    <img src="https://github.com/user-attachments/assets/6f30ead5-38a7-4ae3-b085-8e63de8e1d6b" alt="Screenshot 2" width="200">
-</div>
+| Overview | Timeline | Log | Menu |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/dashboard.webp" alt="Overview" width="190"> | <img src="docs/screenshots/diary_timeline.webp" alt="Timeline" width="190"> | <img src="docs/screenshots/diary_log.webp" alt="Log" width="190"> | <img src="docs/screenshots/drawer.webp" alt="Menu" width="190"> |
 
+**Entries.** One entry can hold blood sugar, insulin, meal, activity, HbA1c, weight, pulse, blood pressure and oxygen saturation, plus a note, tags and the food you ate. Carbohydrates are calculated from the food. You can search entries by note or tag.
 
+| New entry | Measurements | Edit an entry | Search |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/entry_filled.webp" alt="New entry" width="190"> | <img src="docs/screenshots/entry_categories.webp" alt="Available measurements" width="190"> | <img src="docs/screenshots/entry_edit.webp" alt="Edit an entry" width="190"> | <img src="docs/screenshots/diary_search.webp" alt="Search entries" width="190"> |
 
-### 5. Doctor Management
-- **Profile Management**  
-  Store multiple doctors' contact details, specialization, and clinic information, including a "Primary Doctor" flag for emergencies.  
-  <div style="display: flex; justify-content: space-around; gap: 20px;">
-    <img src="https://github.com/user-attachments/assets/f6bf6934-7a8d-47c5-abde-3761b201a3e6" alt="Screenshot 1" width="200">
-    <img src="https://github.com/user-attachments/assets/cfeb3c29-b5f6-4183-86b5-f64f0cd3743b" alt="Screenshot 2" width="200">
-</div>
+**Statistics and reminders.** Averages, trend and distribution are available for a week, a month, a quarter or a year. A reminder notifies you when it is time for the next measurement. It is restored after the phone restarts or the app is updated.
 
+| Statistics | Reminder | Tags | Settings |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/diary_statistics.webp" alt="Statistics" width="190"> | <img src="docs/screenshots/reminder.webp" alt="Reminder notification" width="190"> | <img src="docs/screenshots/tags.webp" alt="Tags" width="190"> | <img src="docs/screenshots/diary_settings.webp" alt="Settings" width="190"> |
 
-### 6. Health Tracker
-- **Daily Data Entry**  
-  Track daily metrics, such as blood pressure, glucose levels, and medication intake.  
-<div style="display: flex; justify-content: space-around; gap: 20px;">
-    <img src="https://github.com/user-attachments/assets/f25e812e-9217-4d6d-89d9-6e23e6f8ffa3" alt="Screenshot 1" width="200">
-    <img src="https://github.com/user-attachments/assets/18ccf196-7c11-4ca0-afbd-9493c8389557" alt="Screenshot 2" width="200">
-</div>
+In the settings you can change units, target ranges, meal and correction factors, basal rate, theme, start screen and the order of measurements.
 
-- **Graphical Visualization**  
-  View trends over time with interactive charts and graphs for easy health status tracking.  
+**Export and backup.** Export any period as PDF or CSV, then open or share the file. A backup contains the whole diary, including tags and food, and can be restored on another phone.
 
-- **Exporting Data**  
-  Users can export health records in CSV or PDF formats, ensuring privacy by storing sensitive data in the internal database.  
+| Export | History | Share |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/diary_export.webp" alt="Export options" width="190"> | <img src="docs/screenshots/export_history.webp" alt="Export history" width="190"> | <img src="docs/screenshots/export_share.webp" alt="Share an export" width="190"> |
 
-- **Key Statistics**  
-  Displays averages, blood sugar counts, estimated HbA1c, and trends over time, with customizable views.  
+**One diary per account.** The diary belongs to the first account that opens it. Anyone else who logs in on the same phone can't read it. They can only erase it and start their own.
 
-- **Alarms and Reminders**  
-  Schedule reminders for data input and medication timing, including persistent notifications even after device reboots.  
-  
+**Insulin calculator.** The `beta` build also suggests a bolus from your blood sugar, carbohydrates and personal factors.
 
-### 7. Articles & Resources
-- **RSS Feed Integration**  
-  Get the latest health articles on diabetes, nutrition, and healthy living, with search functionality by topic or date.
-  <div style="display: flex; justify-content: space-around; gap: 20px;">
-    <img src="https://github.com/user-attachments/assets/d13bc57e-eeb4-4dd4-8fe2-ca661a340bcd" alt="Screenshot 1" width="200">
-    <img src="https://github.com/user-attachments/assets/5bc21154-f256-4764-8b6f-a49603252299" alt="Screenshot 2" width="200">
-</div>
+| Diary of another account | Insulin calculator (`beta` only) |
+|:---:|:---:|
+| <img src="docs/screenshots/diary_locked.webp" alt="Locked diary" width="190"> | <img src="docs/screenshots/calculator.webp" alt="Insulin calculator" width="190"> |
 
+### 4. Nutrition
 
+- **Photo:** take a picture of your food and get the glycemic index, carbohydrates, fiber, sugar, protein and fat. This needs the [food scan service](#food-scan-service).
+- **Barcode and QR code:** scan a package to read its code.
+- **Food database:** open **Food** in the diary to search common foods offline and more products in Open Food Facts, or add your own.
 
+| Nutrition | Photo analysis | Code scanner |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/nutrition.webp" alt="Nutrition menu" width="190"> | <img src="docs/screenshots/food_scan.webp" alt="Photo analysis in the virtual room of the emulator" width="190"> | <img src="docs/screenshots/code_scanner.webp" alt="Code scanner in the virtual room of the emulator" width="190"> |
+
+| Food search | Your own food | Nutrients |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/food_search.webp" alt="Food search" width="190"> | <img src="docs/screenshots/food_new.webp" alt="Add food" width="190"> | <img src="docs/screenshots/food_nutriments.webp" alt="Nutrients of a food" width="190"> |
+
+### 5. Lab tests
+
+Choose a lab, compare its tests and prices, and read how to prepare. Then pick a date and time. Dates in the past can't be selected, and you are told if the price has changed before you book. Appointments can be cancelled.
+
+| Labs | Tests and prices | Book | Appointments | Details |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/labs.webp" alt="Labs" width="160"> | <img src="docs/screenshots/lab_packages.webp" alt="Tests of a lab" width="160"> | <img src="docs/screenshots/lab_booking.webp" alt="Book a test" width="160"> | <img src="docs/screenshots/appointments.webp" alt="Appointments" width="160"> | <img src="docs/screenshots/appointment_details.webp" alt="Appointment details" width="160"> |
+
+### 6. Medicine store
+
+Search the catalogue, check price and availability, and add up to ten medicines to the cart. Sold-out medicines can't be ordered. Enter an address and a delivery time, then choose UPI or cash on delivery. Single items of an order can be cancelled until it has been delivered.
+
+The app only records the chosen payment method. It doesn't process payments.
+
+| Store | Medicine | Cart | Orders | Order details |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/store.webp" alt="Store" width="160"> | <img src="docs/screenshots/medicine_details.webp" alt="Medicine details" width="160"> | <img src="docs/screenshots/cart.webp" alt="Cart" width="160"> | <img src="docs/screenshots/orders.webp" alt="Orders" width="160"> | <img src="docs/screenshots/order_details.webp" alt="Order details" width="160"> |
+
+### 7. Doctors
+
+Save the name, speciality, address, hospital, email address and phone number of each doctor, and mark the one who is treating you at the moment.
+
+| Doctors | Add a doctor | Details |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/doctors.webp" alt="Doctors" width="190"> | <img src="docs/screenshots/doctor_form.webp" alt="Add a doctor" width="190"> | <img src="docs/screenshots/doctor_details.webp" alt="Doctor details" width="190"> |
+
+### 8. Health articles
+
+Read current articles from the Health Shots news feed, search them by title, and open the full text in your browser.
+
+| Articles | Search | Article |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/articles.webp" alt="Articles" width="190"> | <img src="docs/screenshots/articles_search.webp" alt="Search articles" width="190"> | <img src="docs/screenshots/article_detail.webp" alt="Article" width="190"> |
 
 ---
 
-## Technical Details
+## Architecture
 
-### Architecture & Components
+GlucoGuide is a native Android app written in Java. It has two parts with separate storage:
 
-This application is structured for modularity and security, with Firebase and internal databases as the foundation for data management. 
+- the **online part** (account, store, labs, doctors, articles), which uses Firebase and a few web services
+- the **diary**, which is based on the open source app Diaguard and stores its data in SQLite on the phone
 
-#### Firebase Database
-Used for **user authentication** and securely managing user-related data that needs to be accessible across devices, Firebase ensures robust external data management for:
-- Authentication
-- User preferences
-- Synchronizing lab test data and doctor details
+### System overview
 
-#### CSV-based Internal Database
-For **sensitive and confidential patient data**, a local CSV format database stores health metrics such as blood glucose and blood pressure readings. This ensures data remains accessible offline and maintains high privacy standards for patient confidentiality.
+```mermaid
+flowchart LR
+    subgraph phone["Android app"]
+        online["Online features"]
+        diary["Health diary"]
+        sqlite[("SQLite database")]
+        cache[("Firestore cache")]
+        diary --> sqlite
+        online --> cache
+    end
 
-### Major Files and Classes
+    subgraph firebase["Firebase"]
+        auth["Authentication"]
+        rules{{"Security rules"}}
+        firestore[("Cloud Firestore")]
+        rules --> firestore
+    end
 
-| Class                   | Purpose                                              |
-|-------------------------|------------------------------------------------------|
-| `PredictorActivity.java`| Handles data input and invokes the AI predictor      |
-| `NutritionActivity.java`| Manages barcode scanning and food analysis functions |
-| `LabTestActivity.java`  | Enables browsing and booking lab tests               |
-| `StoreActivity.java`    | Manages medicine search, cart, and ordering          |
-| `DoctorAdapter.java`    | Binds doctor data to RecyclerView                    |
-| `DashboardFragment.java`| Displays dashboard statistics and visualizations     |
-| `AlarmUtils.java`       | Schedules and manages reminders                      |
-| `PreferenceStore.java`  | Manages user preferences and settings                |
-| `Export.java`           | Executes health data export in PDF or CSV            |
+    proxy["Food scan service<br/>Cloudflare Worker"]
+    foodvisor["Foodvisor"]
+    model["Risk model<br/>hosted on Render"]
+    off["Open Food Facts"]
+    rss["Health Shots RSS"]
+
+    online -- "log in" --> auth
+    online -- "orders, bookings, doctors" --> rules
+    online -- "photo + ID token" --> proxy
+    proxy -- "photo + secret API key" --> foodvisor
+    online -- "eight health values" --> model
+    online -- "read news" --> rss
+    diary -- "name of the food" --> off
+```
+
+### Screens
+
+```mermaid
+flowchart TD
+    splash["Splash"] --> signedIn{"Logged in and<br/>email confirmed?"}
+    signedIn -- no --> login["Log in / Sign up"]
+    login --> home
+    signedIn -- yes --> home["Home"]
+
+    home --> ai["AI risk check"] --> result["Result"]
+    home --> access{"Diary belongs to<br/>this account?"}
+    access -- yes --> diary["Health diary"]
+    access -- no --> locked["Diary locked"]
+    home --> nutrition["Nutrition"]
+    nutrition --> photo["Photo analysis"]
+    nutrition --> barcode["Code scanner"]
+    home --> medicare["MediCare"]
+
+    medicare --> labs["Labs"] --> tests["Tests"] --> booking["Booking"] --> appointments["Appointments"]
+    medicare --> store["Store"] --> medicine["Medicine"] --> cart["Cart"] --> orders["Orders"]
+    medicare --> doctors["Doctors"]
+    medicare --> articles["Articles"]
+
+    diary --> views["Overview, timeline, log"]
+    diary --> entry["Entry"] --> food["Food search"]
+    diary --> statistics["Statistics"]
+    diary --> export["Export"]
+    diary --> settings["Settings, tags, backup"]
+```
+
+### Code layers
+
+```mermaid
+flowchart TB
+    subgraph ui["User interface"]
+        activities["Online screens<br/>diaguard/*.java"]
+        fragments["Diary screens<br/>feature/*"]
+    end
+    subgraph logic["Shared logic"]
+        session["Session, DbQuery<br/>account and Firestore access"]
+        security["shared/security<br/>validation, links, diary access"]
+        jobs["feature/export, feature/alarm<br/>export, backup, reminders"]
+        networking["shared/networking<br/>web services"]
+    end
+    subgraph data["Data"]
+        repository["shared/data/repository"]
+        dao["shared/data/database/dao<br/>ORMLite"]
+        db[("SQLite")]
+        cloud[("Firestore")]
+    end
+
+    activities --> session --> cloud
+    activities --> security
+    fragments --> security
+    fragments --> jobs --> dao
+    fragments --> repository --> dao --> db
+    repository --> networking
+```
+
+| Folder | Content |
+|--------|---------|
+| [`app/src/main/java/com/faltenreich/diaguard`](app/src/main/java/com/faltenreich/diaguard) | Online screens, such as `LoginPage`, `PradictorActivity`, `StoreActivity` and `LabTestActivity` |
+| [`…/feature`](app/src/main/java/com/faltenreich/diaguard/feature) | Diary features: dashboard, timeline, log, entry, food, statistics, export, alarm, preferences, calculator |
+| [`…/shared`](app/src/main/java/com/faltenreich/diaguard/shared) | Database, files, networking, security checks and reusable views |
+| [`pdfjet`](pdfjet) | Library that writes the PDF export |
+| [`firebase`](firebase) | Firestore and Storage rules with their tests |
+| [`server/food-scan`](server/food-scan) | Service that keeps the key of the food recognition out of the app |
+| [`ml`](ml) | Notebooks and data behind the risk model |
+
+### Diary database
+
+All values are stored on the phone. Each measurement belongs to one entry.
+
+```mermaid
+erDiagram
+    ENTRY ||--o{ MEASUREMENT : contains
+    ENTRY ||--o{ ENTRY_TAG : "is tagged with"
+    TAG ||--o{ ENTRY_TAG : "is used in"
+    MEASUREMENT ||--o| MEAL : "can be a"
+    MEAL ||--o{ FOOD_EATEN : "consists of"
+    FOOD ||--o{ FOOD_EATEN : "is eaten as"
+
+    ENTRY {
+        long id
+        datetime date
+        string note
+    }
+    MEASUREMENT {
+        long id
+        long entry
+        float value "depends on the kind of measurement"
+    }
+    MEAL {
+        float carbohydrates
+    }
+    FOOD_EATEN {
+        float amountInGrams
+        long meal
+        long food
+    }
+    FOOD {
+        string name
+        string brand
+        float carbohydrates
+        string languageCode
+    }
+    TAG {
+        string name
+    }
+```
+
+`MEASUREMENT` stands for nine tables: blood sugar, insulin, meal, activity, HbA1c, weight, pulse, pressure and oxygen saturation.
+
+### Online database
+
+```mermaid
+flowchart LR
+    root(("Firestore"))
+    root --> users["USERS/{uid}<br/>name, email"]
+    root --> medicines["MEDICINES/{name}<br/>price, availability"]
+    root --> labs["LAB_TEST_DATA/{lab}<br/>name, address, contact"]
+    labs --> offers["LAB_INFO/{package}<br/>test, price, preparation"]
+    users --> doctor["DOCTOR/{email}"]
+    users --> cart["CART/{medicine}"]
+    users --> orders["ORDERS/{order}"]
+    users --> appointments["Appointments/{appointment}"]
+
+    classDef private fill:#fde2e2,stroke:#b91c1c,color:#111
+    classDef catalogue fill:#e0f2ee,stroke:#2c997a,color:#111
+    class users,doctor,cart,orders,appointments private
+    class medicines,labs,offers catalogue
+```
+
+Red: only the owner can read and write. Green: read-only for everyone who is logged in.
+
+### How an order is checked
+
+The cart only holds copies of the medicines. The price always comes from the catalogue, first in the app and then again on the server.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant App
+    participant Rules as Firestore rules
+    participant DB as Firestore
+
+    User->>App: Order
+    App->>App: Check address, time and payment method
+    App->>DB: Read all medicines from the server
+    DB-->>App: Current price and availability
+    alt Sold out or price changed
+        App-->>User: Show what has changed
+    else Unchanged
+        App->>Rules: Save the order and empty the cart
+        Rules->>DB: Compare owner, price and availability
+        alt Matches the catalogue
+            Rules-->>App: Saved
+            App-->>User: Order placed
+        else Manipulated
+            Rules-->>App: Permission denied
+            App-->>User: Order failed
+        end
+    end
+```
+
+### How a photo is analyzed
+
+```mermaid
+sequenceDiagram
+    participant App
+    participant Service as Food scan service
+    participant Foodvisor
+
+    App->>Service: Photo + Firebase ID token
+    Service->>Service: Verify the token and the account
+    Service->>Service: Limit to 5 photos per minute
+    Service->>Service: Accept only JPEG up to 5 MB
+    Service->>Foodvisor: Photo + API key
+    Foodvisor-->>Service: Recognized food
+    Service-->>App: Nutrients
+```
+
+### Technology
+
+| Purpose | Used |
+|---------|------|
+| Language and tools | Java 11, Android Gradle Plugin 8.6, Gradle 8.7, SDK 34 |
+| Account and online data | Firebase Authentication, Cloud Firestore |
+| Diary storage | SQLite with ORMLite |
+| Network | OkHttp, Retrofit, Volley |
+| Charts | MPAndroidChart |
+| Barcode | ZXing |
+| Export | PDFjet, opencsv |
+| Articles | jsoup |
+| Food scan service | Cloudflare Workers |
+
+---
+
+## Security and privacy
+
+| Topic | Measure |
+|-------|---------|
+| Access to data | [Firestore rules](firebase/firestore.rules) deny everything by default. Each account can only reach its own data, and needs a confirmed email address for doctors, cart, orders and appointments |
+| Prices and availability | Compared with the catalogue by the rules, not only by the app |
+| API keys | The key of the food recognition is stored on the server and is never part of the app |
+| Food scan service | Verifies the signature and claims of the login token, limits requests, accepts only small JPEG images |
+| Diary | Bound to one account. Not part of Android backups or device transfers |
+| Logout | Removes everything that was loaded for the account |
+| Input | Checked for format, length and range. Values are passed to database queries as parameters |
+| Links and images from the internet | Only opened if they use HTTPS |
+| Exports | Only the export folder can be shared. Spreadsheet formulas in CSV files are escaped |
+| Network | HTTPS only. Release builds trust only the certificates of the system |
+| Release build | Shrunk and obfuscated. Debug output is removed, and a modified or re-signed app closes itself |
+| Dependencies | Checked by Dependabot. The Gradle download is verified by checksum |
+
+### Where your data goes
+
+| Data | Receiver |
+|------|----------|
+| Diary entries, tags, exports and backups | Stay on your phone unless you share them |
+| Name, email address, doctors, cart, orders, appointments | Firebase, in your account |
+| The eight values of the risk check | Risk model on Render, without name or account |
+| Food photo | Food scan service, then Foodvisor |
+| Search terms in the food database | Open Food Facts, without name or account |
+
+Please report security problems privately to the [owner of the repository](https://github.com/Shib-Sankar-Das) and not in a public issue.
 
 ---
 
 ## Download
 
-Grab the latest **signed APK** from the [**Releases**](https://github.com/Shib-Sankar-Das/GlucoGuide/releases) page and install it on any Android 7.0 (API 24) or newer device. You may need to allow *"Install unknown apps"* for your browser or file manager.
-
-> **Medical disclaimer:** GlucoGuide is a self-management and educational aid. Its AI risk estimate and the information it shows are **not** a medical diagnosis. Always consult a qualified healthcare professional before making any health decision.
+Get the latest signed APK from the [Releases](https://github.com/Shib-Sankar-Das/GlucoGuide/releases) page. It runs on Android 7.0 (API 24) or newer. Android may ask you to allow your browser or file manager to install apps.
 
 ---
 
-## Build from Source
+## Build from source
 
-### Prerequisites
-- **JDK 17+** (JDK 21 recommended)
-- **Android SDK** Platform 34 + Build-Tools (Android Studio Koala/Ladybug or the command-line tools)
-- A **Firebase** project — the bundled `app/google-services.json` targets `glucoguide-database`; replace it with your own to point at your backend.
+You need JDK 17 or newer and the Android SDK with Platform 34.
 
-### 1. Clone
 ```bash
-git clone https://github.com/Shib-Sankar-Das/GlucoGuide.git
+git clone -b release https://github.com/Shib-Sankar-Das/GlucoGuide.git
 cd GlucoGuide
 ```
 
-### 2. Configure local secrets
-Signing material and API keys are **never committed**. Create the two git-ignored files below:
+Create `local.properties`. It is ignored by Git.
 
-**`local.properties`**
 ```properties
 sdk.dir=/absolute/path/to/Android/Sdk
-# Optional - only the image-based food scanner (Foodvisor) needs this
-FOODVISOR_API_KEY=your_foodvisor_api_key
+# Optional: address of your food scan service. Without it, the photo analysis is switched off.
+FOOD_SCAN_URL=https://glucoguide-food-scan.example.workers.dev
 ```
 
-**`keystore.properties`** (only needed to build a *signed release*)
-```properties
-storeFile=glucoguide-release.jks
-storePassword=your_store_password
-keyAlias=your_key_alias
-keyPassword=your_key_password
-```
+Then build a debug version:
 
-Generate a keystore once with:
 ```bash
-keytool -genkeypair -v -keystore glucoguide-release.jks -alias glucoguide \
-        -keyalg RSA -keysize 2048 -validity 10000
-```
-
-### 3. Build
-```bash
-# Debug APK (store flavor)
 ./gradlew assembleStoreDebug
-
-# Signed, minified, production release APK
-./gradlew assembleStoreRelease
 ```
-Output: `app/build/outputs/apk/store/release/`. Flavors available: `demo`, `beta` (`…diaguard.beta`), and `store` (production).
+
+| Flavor | Purpose |
+|--------|---------|
+| `store` | The published app |
+| `beta` | Separate app id, with the insulin calculator |
+| `demo` | Fills an empty diary with sample entries, for trying the app and for screenshots |
+
+| Build option | Effect |
+|--------------|--------|
+| `-PfirebaseEmulatorHost=10.0.2.2` | Debug builds use Firebase on your computer instead of the online project |
+| `-PminifyDebug` | Shrinks a debug build like a release, to find problems with R8 early |
+
+`app/google-services.json` points to the Firebase project of GlucoGuide. Replace it if you use your own project.
 
 ---
 
-## Production Hardening & Security
+## Test
 
-Release **3.13.0** is a hardened, production-ready build:
+| Command | Checks |
+|---------|--------|
+| `./gradlew testStoreDebugUnitTest` | Validation, links, CSV, diary access, news feed |
+| `./gradlew connectedBetaDebugAndroidTest` | The diary on a device or emulator |
+| `cd firebase/tests && npm ci && npm test` | Firestore rules. Needs the Firebase CLI and Java 21 |
+| `cd server/food-scan && npm test` | Food scan service |
 
-| Area | Measure |
-|------|---------|
-| **Code protection** | R8 full-mode minification + obfuscation, package flattening (`-repackageclasses`), resource shrinking |
-| **Anti-tampering (anti-RE)** | Runtime integrity guard (`SecurityGuard`) detects a debuggable / re-signed / repackaged APK and an attached debugger on release builds — *fails open* so a genuine install is never bricked |
-| **Secrets** | Third-party API keys and signing credentials moved out of source into git-ignored `local.properties` / `keystore.properties` |
-| **Network** | HTTPS-only (cleartext disabled); only system CAs trusted, so user-installed certificates can't trivially MITM the app's traffic |
-| **Data at rest** | Cloud backup and device-to-device transfer disabled (`allowBackup=false` + backup/extraction rules) for sensitive health data |
-| **Logging** | Verbose/debug/info logs stripped from release builds |
-| **Release-bug fix** | Firestore model classes kept from obfuscation, so store / cart / orders / lab packages / appointments map correctly in the minified release APK |
-| **Slimmer APK** | ~2.3 MB of unused ML notebooks, datasets and `.pkl` models removed from the packaged `assets/` (kept in [`/ml`](ml/) for reproducibility) |
+GitHub Actions runs all of them for each change on `release`.
 
-> If you ever distribute through **Google Play App Signing**, update the expected certificate hash in `SecurityGuard.java` to Play's app-signing certificate.
+### Try the online features without touching real data
+
+```bash
+cd firebase/tests
+npm ci
+npm run emulators        # keep it running
+npm run seed             # in a second terminal: sample labs and medicines
+cd ../..
+./gradlew installDemoDebug -PfirebaseEmulatorHost=10.0.2.2
+```
+
+Start an Android emulator first. The links to confirm an email address appear in the terminal of the Firebase emulators.
 
 ---
 
-## Credits & License
+## Set up the backend
 
-GlucoGuide is built on top of the open-source [**DiaGuard**](https://github.com/Faltenreich/Diaguard) diabetes diary by Philipp Fahlteich, extended with cloud features: authentication, AI diabetes-risk prediction, nutrition analysis, lab tests, pharmacy ordering, doctor management and health articles.
+### Firestore
 
-Third-party services: **Firebase** (Auth / Firestore / Storage), **Foodvisor** & **Open Food Facts** (nutrition), a hosted **diabetes-risk model**, and **Healthshots** RSS (articles).
+The rules only protect a project after they have been deployed. Do this before you publish the app:
 
-Licensed under the **GNU General Public License v3.0** — see [LICENSE.txt](LICENSE.txt). Please read the [Code of Conduct](CODE_OF_CONDUCT.md) before contributing.
+```bash
+firebase login
+firebase deploy --only firestore:rules --project <your-project>
+```
+
+Labs and medicines are maintained in the Firebase console. The app and its users can't change them. The structure is shown in [`firebase/tests/seed.js`](firebase/tests/seed.js).
+
+For Google Sign-In, add the SHA-1 and SHA-256 fingerprints of your signing certificate to the Firebase project.
+
+### Food scan service
+
+```bash
+cd server/food-scan
+npx wrangler secret put FOODVISOR_API_KEY
+npx wrangler deploy
+```
+
+Enter the address of the deployed service as `FOOD_SCAN_URL` in `local.properties`. If you use your own Firebase project, change `FIREBASE_PROJECT_ID` in `wrangler.toml`.
+
+---
+
+## Publish a release
+
+1. Increase `versionCode` and `versionName` in [`app/build.gradle`](app/build.gradle).
+2. Create `keystore.properties`, which is ignored by Git:
+
+   ```properties
+   storeFile=glucoguide-release.jks
+   storePassword=your_store_password
+   keyAlias=your_key_alias
+   keyPassword=your_key_password
+   ```
+3. Build with `./gradlew assembleStoreRelease`. The APK is in `app/build/outputs/apk/store/release/`.
+4. Install it over the previous version and check the login, the diary and the store.
+
+Always use the same keystore. Android rejects updates with a different signature, and `SecurityGuard` closes the app if the certificate doesn't match. If you publish through Google Play App Signing, enter the certificate of Google Play in [`SecurityGuard.java`](app/src/main/java/com/faltenreich/diaguard/shared/security/SecurityGuard.java).
+
+---
+
+## Known limitations
+
+- The risk check only distinguishes between two results and doesn't explain them.
+- The code scanner shows the content of a barcode but doesn't look up the product.
+- Payments aren't processed, and orders aren't sent to a pharmacy.
+- The number of available medicines isn't reduced automatically after an order.
+- The diary isn't synchronized between phones. Use the backup to move it.
+- The online screens are only available in English.
+- Reminders can arrive a little late, because Android bundles them to save battery.
+
+---
+
+## Credits and license
+
+GlucoGuide is based on the open source diabetes diary [Diaguard](https://github.com/Faltenreich/Diaguard) by Philipp Fahlteich.
+
+It uses Firebase, [Open Food Facts](https://world.openfoodfacts.org), Foodvisor and the news feed of Health Shots.
+
+Licensed under the [GNU General Public License v3.0](LICENSE.txt). Please read the [Code of Conduct](CODE_OF_CONDUCT.md) before you contribute.
