@@ -28,7 +28,7 @@ jobs:
 
     # Also validates the checksum of the Gradle wrapper
     - name: Set up Gradle
-      uses: gradle/actions/setup-gradle@v4
+      uses: gradle/actions/setup-gradle@v6
 
     - name: Build and run unit tests
       run: |
@@ -95,7 +95,7 @@ jobs:
         java-version: '17'
 
     - name: Set up Gradle
-      uses: gradle/actions/setup-gradle@v4
+      uses: gradle/actions/setup-gradle@v6
 
     - name: Enable hardware acceleration
       run: |
