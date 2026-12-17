@@ -5,7 +5,7 @@
 [![Release](https://img.shields.io/badge/Release-3.15.0-2C997A)](https://github.com/Shib-Sankar-Das/GlucoGuide/releases)
 ![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)
 ![minSdk](https://img.shields.io/badge/minSdk-24-blue)
-![Build](https://img.shields.io/badge/Build-Gradle%208.7-02303A?logo=gradle&logoColor=white)
+![Build](https://img.shields.io/badge/Build-Gradle%208.14.9-02303A?logo=gradle&logoColor=white)
 [![License](https://img.shields.io/badge/License-GPLv3-orange)](LICENSE.txt)
 
 GlucoGuide combines a private diabetes diary with a risk check, food recognition, lab bookings, a pharmacy, your doctors and health articles.
@@ -471,7 +471,7 @@ flowchart LR
 
 | Purpose | Used |
 |---------|------|
-| Language and tools | Java 11, Android Gradle Plugin 8.6, Gradle 8.7, SDK 34 |
+| Language and tools | Java 11, Android Gradle Plugin 8.6, Gradle 8.14, SDK 34 |
 | Design | Material Components, light and dark |
 | Account and online data | Firebase Authentication, Cloud Firestore |
 | Diary storage | SQLite with ORMLite |
