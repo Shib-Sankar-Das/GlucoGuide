@@ -118,15 +118,15 @@ configurations {
 }
 
 def espresso = '3.5.1'
-def jodaTime = '2.12.5'
-def ormLite = '5.1'
-def retrofit = '2.9.0'
+def jodaTime = '2.15.1'
+def ormLite = '5.7'
+def retrofit = '2.12.0'
 
 dependencies {
     implementation project(':pdfjet')
 
     // Workaround: Fix duplicate class caused by dependencies using different Kotlin versions
-    implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.20"))
+    implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.9.25"))
     implementation 'androidx.activity:activity:1.8.0'
     implementation 'com.google.firebase:firebase-auth:23.0.0'
     implementation 'com.google.firebase:firebase-inappmessaging:21.0.0'
@@ -135,25 +135,25 @@ dependencies {
     implementation platform('com.google.firebase:firebase-bom:33.1.2')
     implementation 'com.google.firebase:firebase-firestore'
 
-    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.1'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
-    implementation 'org.jsoup:jsoup:1.23.2'
+    implementation 'org.jsoup:jsoup:1.24.1'
 
     implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
     // Recognizes food on photos without sending them anywhere, see FoodRecognizer
     // Version 1.4.0 crashes before Android 8, so run FoodRecognizerDeviceTest on Android 7 after every update
     implementation 'com.google.ai.edge.litert:litert:1.4.2'
 
-    implementation 'com.github.bumptech.glide:glide:4.12.0'
-    annotationProcessor 'com.github.bumptech.glide:compiler:4.12.0'
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+    annotationProcessor 'com.github.bumptech.glide:compiler:4.16.0'
 
 
     // Transitive dependencies with known vulnerabilities in the requested version
     constraints {
-        implementation 'com.google.guava:guava:33.7.2-android'
-        implementation 'com.google.protobuf:protobuf-javalite:3.25.5'
+        implementation 'com.google.guava:guava:33.8.0-android'
+        implementation 'com.google.protobuf:protobuf-javalite:3.25.9'
         implementation 'commons-beanutils:commons-beanutils:1.11.0'
-        implementation 'org.apache.commons:commons-lang3:3.18.0'
+        implementation 'org.apache.commons:commons-lang3:3.22.0'
     }
 
     testImplementation 'junit:junit:4.13.2'
@@ -167,7 +167,7 @@ dependencies {
 
 
 
-    androidTestImplementation 'com.google.guava:guava:33.7.2-android'
+    androidTestImplementation 'com.google.guava:guava:33.8.0-android'
     androidTestImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
     androidTestImplementation "androidx.test.espresso:espresso-core:$espresso"
@@ -189,21 +189,21 @@ dependencies {
     implementation "com.j256.ormlite:ormlite-core:$ormLite"
     implementation "com.j256.ormlite:ormlite-android:$ormLite"
     implementation "net.danlew:android.joda:$jodaTime"
-    implementation 'org.greenrobot:eventbus:3.2.0'
+    implementation 'org.greenrobot:eventbus:3.3.1'
 
     implementation "com.squareup.retrofit2:retrofit:$retrofit"
     implementation "com.squareup.retrofit2:converter-gson:$retrofit"
-    implementation 'com.google.code.gson:gson:2.8.9'
+    implementation 'com.google.code.gson:gson:2.15.0'
 
     implementation "com.mikepenz:aboutlibraries-core:$aboutLibrariesVersion"
     implementation "com.mikepenz:aboutlibraries:$aboutLibrariesVersion"
 
-    implementation 'org.apache.commons:commons-text:1.10.0'
+    implementation 'org.apache.commons:commons-text:1.15.0'
     // Workaround: Versioning is currently broken
     // https://github.com/square/picasso/issues/2179
     //noinspection GradleDependency
-    implementation 'com.squareup.picasso:picasso:2.8'
-    implementation 'com.opencsv:opencsv:5.8'
+    implementation 'com.squareup.picasso:picasso:2.71828'
+    implementation 'com.opencsv:opencsv:5.12.0'
     implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'
     implementation 'com.fmsirvent:parallaxeverywhere:1.0.4'
     implementation 'com.android.volley:volley:1.2.1'
