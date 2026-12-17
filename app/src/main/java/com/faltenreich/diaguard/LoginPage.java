@@ -3,7 +3,6 @@ package com.faltenreich.diaguard;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
-import android.view.inputmethod.EditorInfo;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -48,13 +47,7 @@ public class LoginPage extends CareActivity<ActivityLoginPageBinding> {
         ActivityLoginPageBinding binding = getBinding();
         Inputs.clearErrorOnChange(binding.email);
         Inputs.clearErrorOnChange(binding.password);
-        binding.password.setOnEditorActionListener((view, action, event) -> {
-            if (action == EditorInfo.IME_ACTION_DONE) {
-                login();
-                return true;
-            }
-            return false;
-        });
+        Inputs.onSubmit(binding.password, this::login);
         binding.login.setOnClickListener(view -> login());
         binding.forgotPassword.setOnClickListener(view -> resetPassword());
         binding.google.setOnClickListener(view -> googleSignIn.launch(Session.googleClient(this).getSignInIntent()));

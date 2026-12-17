@@ -2,8 +2,10 @@ package com.faltenreich.diaguard;
 
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewParent;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 
 import androidx.annotation.Nullable;
@@ -60,6 +62,18 @@ final class Inputs {
             public void afterTextChanged(Editable text) {
                 listener.accept(text.toString().trim());
             }
+        });
+    }
+
+    /** Reacts to the key for "Search" or "Done" on the screen as well as to the Enter key of a connected keyboard. */
+    static void onSubmit(EditText input, Runnable listener) {
+        input.setOnEditorActionListener((view, action, event) -> {
+            boolean isEnter = action == EditorInfo.IME_NULL && event != null && event.getAction() == KeyEvent.ACTION_DOWN;
+            if (action == EditorInfo.IME_ACTION_SEARCH || action == EditorInfo.IME_ACTION_DONE || isEnter) {
+                listener.run();
+                return true;
+            }
+            return false;
         });
     }
 

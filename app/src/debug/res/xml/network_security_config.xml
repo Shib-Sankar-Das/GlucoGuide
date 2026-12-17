@@ -4,6 +4,7 @@
     <base-config cleartextTrafficPermitted="false">
         <trust-anchors>
             <certificates src="system" />
+            <certificates src="@raw/isrg_root_x1" />
             <certificates src="user" />
         </trust-anchors>
     </base-config>

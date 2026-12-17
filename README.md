@@ -498,7 +498,7 @@ flowchart LR
 | Input | Checked for format, length and range. Values are passed to database queries as parameters |
 | Links and images from the internet | Only opened if they use HTTPS. Links in scanned codes are shown before they are opened |
 | Exports | Only the export folder can be shared. Spreadsheet formulas in CSV files are escaped |
-| Network | HTTPS only. Release builds trust only the certificates of the system |
+| Network | HTTPS only. Release builds trust only the certificates of the system. For Android 7.0, the public root of Let's Encrypt is added, which newer versions include |
 | Release build | Shrunk and obfuscated. Debug output is removed, and a modified or re-signed app closes itself |
 | Dependencies | Checked by Dependabot. The Gradle download is verified by checksum |
 

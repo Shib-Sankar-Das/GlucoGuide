@@ -9,7 +9,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.inputmethod.EditorInfo;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
@@ -94,15 +93,8 @@ public class FoodScannetActivity extends CareActivity<ActivityFoodScannetBinding
         binding.choosePhoto.setOnClickListener(view -> gallery.launch(new PickVisualMediaRequest.Builder()
             .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
             .build()));
-        binding.foodName.setOnEditorActionListener((view, action, event) -> {
-            if (action == EditorInfo.IME_ACTION_SEARCH) {
-                hideKeyboard();
-                binding.suggestions.clearCheck();
-                search(Inputs.text(binding.foodName));
-                return true;
-            }
-            return false;
-        });
+        Inputs.onSubmit(binding.foodName, this::searchByName);
+        binding.foodNameLayout.setStartIconOnClickListener(view -> searchByName());
         if (savedInstanceState != null) {
             file = savedInstanceState.getParcelable(STATE_FILE);
             Uri previous = savedInstanceState.getParcelable(STATE_PHOTO);
@@ -249,6 +241,17 @@ public class FoodScannetActivity extends CareActivity<ActivityFoodScannetBinding
     private void choose(String name) {
         getBinding().foodName.setText(name);
         hideKeyboard();
+        search(name);
+    }
+
+    private void searchByName() {
+        String name = Inputs.text(getBinding().foodName);
+        if (name.isEmpty()) {
+            getBinding().foodName.requestFocus();
+            return;
+        }
+        hideKeyboard();
+        getBinding().suggestions.clearCheck();
         search(name);
     }
 

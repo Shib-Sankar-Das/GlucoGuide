@@ -3,7 +3,6 @@ package com.faltenreich.diaguard;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
-import android.view.inputmethod.EditorInfo;
 
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -36,13 +35,7 @@ public class SignUpActivity extends CareActivity<ActivitySignUpBinding> {
         Inputs.clearErrorOnChange(binding.password);
         Inputs.clearErrorOnChange(binding.confirmation);
         Inputs.onChange(binding.password, this::showStrength);
-        binding.confirmation.setOnEditorActionListener((view, action, event) -> {
-            if (action == EditorInfo.IME_ACTION_DONE) {
-                submit();
-                return true;
-            }
-            return false;
-        });
+        Inputs.onSubmit(binding.confirmation, this::submit);
         binding.signUp.setOnClickListener(view -> submit());
         binding.login.setOnClickListener(view -> Session.openLogin(this, null));
     }

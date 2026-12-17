@@ -3,7 +3,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <style name="AppTheme.Care" parent="AppTheme">
-        <item name="android:windowSoftInputMode">adjustResize</item>
+        <!-- Otherwise the keyboard covers the screen before Android 9 as soon as it opens -->
+        <item name="android:windowSoftInputMode">stateHidden|adjustResize</item>
         <item name="colorPrimary">@color/care_primary</item>
         <item name="colorOnPrimary">@color/care_on_primary</item>
         <item name="colorAccent">@color/care_primary</item>
@@ -155,7 +156,7 @@
 
     <style name="Care.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/Care.BottomSheet</item>
-        <item name="android:navigationBarColor">@color/care_surface</item>
+        <item name="android:navigationBarColor">@color/navigation_bar_sheet</item>
         <item name="android:windowLightNavigationBar" tools:ignore="NewApi">@bool/care_is_light</item>
     </style>
 

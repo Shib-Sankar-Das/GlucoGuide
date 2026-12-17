@@ -3,7 +3,6 @@ package com.faltenreich.diaguard;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
-import android.view.inputmethod.EditorInfo;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.annotation.Nullable;
@@ -40,13 +39,7 @@ public class NutritionActivity extends CareActivity<ActivityNutritionBinding> {
         binding.database.setOnClickListener(view -> openDiary(Shortcut.SEARCH_FOOD));
         binding.lookUp.setOnClickListener(view -> lookUp());
         Inputs.clearErrorOnChange(binding.code);
-        binding.code.setOnEditorActionListener((view, action, event) -> {
-            if (action == EditorInfo.IME_ACTION_SEARCH) {
-                lookUp();
-                return true;
-            }
-            return false;
-        });
+        Inputs.onSubmit(binding.code, this::lookUp);
         if (savedInstanceState == null && getIntent().getBooleanExtra(EXTRA_SCAN, false)) {
             scan();
         }

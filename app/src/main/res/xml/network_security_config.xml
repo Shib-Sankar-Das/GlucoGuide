@@ -4,6 +4,8 @@
   - Cleartext (HTTP) traffic is disabled app-wide; all endpoints use HTTPS.
   - Only system (OS) CAs are trusted, so casually user-installed CAs cannot be
     used to MITM/intercept the app's TLS traffic (anti-tampering / anti-RE).
+  - The only addition is the public root of Let's Encrypt, which signs the food database.
+    Android trusts it by itself since version 7.1.1, so this matters for Android 7.0 only.
   - debug-overrides re-enables user CAs for debuggable builds only, so local
     development with a proxy still works.
 -->
@@ -11,6 +13,7 @@
     <base-config cleartextTrafficPermitted="false">
         <trust-anchors>
             <certificates src="system" />
+            <certificates src="@raw/isrg_root_x1" />
         </trust-anchors>
     </base-config>
     <debug-overrides>

@@ -6,8 +6,10 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
+import android.net.Uri;
 
 import androidx.annotation.Nullable;
+import androidx.core.content.FileProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
@@ -31,6 +33,7 @@ import com.faltenreich.diaguard.shared.data.database.entity.Measurement;
 import com.faltenreich.diaguard.shared.data.database.entity.Pulse;
 import com.faltenreich.diaguard.shared.data.database.entity.Tag;
 import com.faltenreich.diaguard.test.junit.rule.CleanUpData;
+import com.faltenreich.diaguard.test.junit.rule.GrantRuntimePermissions;
 
 import org.joda.time.DateTime;
 import org.junit.After;
@@ -44,6 +47,7 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
@@ -54,6 +58,7 @@ public class BackupTest {
     private static final DateTime DATE = new DateTime(2026, 3, 5, 8, 15);
 
     @Rule public final TestRule dataCleanUp = new CleanUpData();
+    @Rule public final TestRule grantPermissions = new GrantRuntimePermissions();
 
     private File backup;
 
@@ -112,6 +117,19 @@ public class BackupTest {
 
         assertFalse(importFrom(backup));
         assertDiary();
+    }
+
+    @Test
+    public void backup_shouldBeReadableForOtherApps() throws Exception {
+        createEntry();
+        backup = export();
+
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        Uri uri = FileProvider.getUriForFile(context, context.getPackageName() + ".provider", backup);
+        try (InputStream stream = context.getContentResolver().openInputStream(uri)) {
+            assertNotNull(stream);
+            assertEquals('"', stream.read());
+        }
     }
 
     @Test

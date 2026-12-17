@@ -73,6 +73,7 @@ public class EntryEditAlarmTest {
     private static void enter(String number) {
         Espresso.onView(ViewMatchers.withId(R.id.input))
             .inRoot(RootMatchers.isDialog())
-            .perform(ViewActions.replaceText(number));
+            // The dialog moves as soon as the keyboard appears
+            .perform(ViewActions.replaceText(number), ViewActions.closeSoftKeyboard());
     }
 }

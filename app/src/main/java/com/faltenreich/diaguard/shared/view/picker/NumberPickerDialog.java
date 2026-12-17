@@ -73,7 +73,11 @@ public class NumberPickerDialog {
 
     public void show() {
         DialogNumberBinding binding = DialogNumberBinding.inflate(LayoutInflater.from(context));
+        // Leaves more space for the content while the keyboard is open
+        int inset = context.getResources().getDimensionPixelSize(R.dimen.padding_end);
         MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(context)
+            .setBackgroundInsetTop(inset)
+            .setBackgroundInsetBottom(inset)
             .setTitle(title)
             .setView(binding.getRoot())
             .setPositiveButton(R.string.ok, (dialog, which) -> listener.onNumberPicked(getNumber(binding)))

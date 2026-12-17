@@ -182,6 +182,7 @@
                 android:layout_height="wrap_content"
                 android:hint="@string/photo_manual_hint"
                 app:startIconDrawable="@drawable/care_ic_search"
+                app:startIconContentDescription="@string/search"
                 android:layout_marginTop="4dp">
 
                 <com.google.android.material.textfield.TextInputEditText

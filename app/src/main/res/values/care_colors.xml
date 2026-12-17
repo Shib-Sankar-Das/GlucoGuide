@@ -29,4 +29,8 @@
     <color name="care_on_neutral_container">#384653</color>
     <bool name="care_is_light">true</bool>
 
+    <!-- The buttons of the navigation bar are always white before Android 8.1 -->
+    <color name="navigation_bar">@android:color/black</color>
+    <color name="navigation_bar_sheet">@android:color/black</color>
+
 </resources>

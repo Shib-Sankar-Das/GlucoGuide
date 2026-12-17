@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 
 import androidx.annotation.Nullable;
@@ -79,13 +78,7 @@ public class PradictorActivity extends CareActivity<ActivityPradictorBinding> {
                 }
             });
         }
-        binding.pedigree.setOnEditorActionListener((view, action, event) -> {
-            if (action == EditorInfo.IME_ACTION_DONE) {
-                submit();
-                return true;
-            }
-            return false;
-        });
+        Inputs.onSubmit(binding.pedigree, this::submit);
         binding.calculateBmi.setOnClickListener(view -> showBmiCalculator());
         binding.check.setOnClickListener(view -> submit());
         showProgress();
@@ -201,12 +194,10 @@ public class PradictorActivity extends CareActivity<ActivityPradictorBinding> {
         };
         Inputs.onChange(content.height, text -> update.run());
         Inputs.onChange(content.weight, text -> update.run());
-        content.weight.setOnEditorActionListener((view, action, event) -> {
-            if (action == EditorInfo.IME_ACTION_DONE && content.apply.isEnabled()) {
+        Inputs.onSubmit(content.weight, () -> {
+            if (content.apply.isEnabled()) {
                 content.apply.performClick();
-                return true;
             }
-            return false;
         });
         content.apply.setOnClickListener(view -> {
             getBinding().bmi.setText(content.result.getText());

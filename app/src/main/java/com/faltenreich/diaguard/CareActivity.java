@@ -158,7 +158,8 @@ public abstract class CareActivity<B extends ViewBinding> extends AppCompatActiv
             T result = null;
             try {
                 result = work.call();
-            } catch (Exception exception) {
+            } catch (Exception | LinkageError exception) {
+                // The latter means that the device cannot run a native library
                 Log.e(TAG, "Background work failed", exception);
             }
             T finalResult = result;

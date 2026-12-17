@@ -38,7 +38,7 @@
         <item name="iconColorPrimary">@color/gray_darker</item>
         <item name="iconColorSecondary">@color/gray</item>
         <item name="android:windowBackground">@color/background_light_primary</item>
-        <item name="android:navigationBarColor">@color/background_light_primary</item>
+        <item name="android:navigationBarColor">@color/navigation_bar</item>
         <item name="android:windowLightNavigationBar" tools:ignore="NewApi">@bool/care_is_light</item>
         <item name="android:windowSharedElementsUseOverlay" tools:ignore="NewApi">false</item>
         <item name="android:windowDrawsSystemBarBackgrounds" tools:ignore="NewApi">true</item>
