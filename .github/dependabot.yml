@@ -13,6 +13,10 @@ updates:
       - dependency-name: "*"
         update-types:
           - version-update:semver-major
+      # Was published two years before version 2.8, but its number is higher
+      - dependency-name: com.squareup.picasso:picasso
+        versions:
+          - "2.71828"
   - package-ecosystem: github-actions
     directory: /
     schedule:

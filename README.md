@@ -520,6 +520,8 @@ Please report security problems privately to the [owner of the repository](https
 
 Get the latest signed APK from the [Releases](https://github.com/Shib-Sankar-Das/GlucoGuide/releases) page. It runs on Android 7.0 (API 24) or newer. Android may ask you to allow your browser or file manager to install apps.
 
+> Version 3.15.0 is signed with a new key. If version 3.13.0 is installed, uninstall it first. This deletes the diary of the app on that phone. Orders, appointments and doctors are stored in your account and are kept.
+
 ---
 
 ## Build from source

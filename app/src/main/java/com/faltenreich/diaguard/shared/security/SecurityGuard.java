@@ -39,9 +39,9 @@ public final class SecurityGuard {
     private static final String TAG = "SecurityGuard";
 
     // SHA-256 of the GlucoGuide release signing certificate (lowercase hex, no
-    // separators). Generated from glucoguide-release.jks.
+    // separators). Generated from glucoguide-release.jks, which is new since version 3.15.0.
     private static final String RELEASE_CERT_SHA256 =
-            "ea90fd444ca1823e55f81059cf534125c6c5f533d891036b2d35151d4b3fb836";
+            "d601bffd8eb1a1c1ca8b152ad4216556a1c80954150c99bee2d235723a356ae1";
 
     private SecurityGuard() {
     }
