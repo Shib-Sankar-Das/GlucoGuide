@@ -30,10 +30,18 @@ jobs:
     - name: Set up Gradle
       uses: gradle/actions/setup-gradle@v4
 
-    - name: Build and run unit tests
+    # The server of the libraries sometimes rejects downloads for a moment (error 429), so it is asked again
+    - name: Build
       run: |
         chmod +x gradlew
-        ./gradlew assembleStoreDebug testStoreDebugUnitTest
+        for seconds in 0 45 120; do
+          sleep $seconds
+          ./gradlew assembleStoreDebug compileStoreDebugUnitTestSources && exit 0
+        done
+        exit 1
+
+    - name: Run unit tests
+      run: ./gradlew testStoreDebugUnitTest
 
     - name: Upload test reports
       uses: actions/upload-artifact@v4
@@ -103,12 +111,22 @@ jobs:
         sudo udevadm control --reload-rules
         sudo udevadm trigger --name-match=kvm
 
+    # Before the emulator starts: if both share the processor, installing the app can take too long and fail
+    - name: Build the app and its tests
+      run: |
+        chmod +x gradlew
+        for seconds in 0 45 120; do
+          sleep $seconds
+          ./gradlew assembleBetaDebug assembleBetaDebugAndroidTest && exit 0
+        done
+        exit 1
+
     - name: Run instrumentation tests
       uses: reactivecircus/android-emulator-runner@v2
       with:
         api-level: ${{ matrix.api-level }}
         arch: x86_64
-        script: chmod +x gradlew && ./gradlew connectedBetaDebugAndroidTest
+        script: ./gradlew connectedBetaDebugAndroidTest
 
     - name: Upload test reports
       uses: actions/upload-artifact@v4
