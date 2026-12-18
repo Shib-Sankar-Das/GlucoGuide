@@ -152,6 +152,10 @@ public class DbQuery {
             .addOnSuccessListener(result -> {
                 g_doctorList.clear();
                 for (DocumentSnapshot document : result) {
+                    // Older versions also kept a counter in this collection, which is not a doctor
+                    if (document.getString("DOC_NAME") == null) {
+                        continue;
+                    }
                     g_doctorList.add(new DoctorModle(
                         document.getString("DOC_NAME"),
                         document.getString("DOC_SPECIALITY"),

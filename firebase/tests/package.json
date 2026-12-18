@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "firebase emulators:exec --config ../../firebase.json --project demo-glucoguide --only firestore \"node --test\"",
+    "test": "firebase emulators:exec --config ../../firebase.json --project demo-glucoguide --only firestore,storage \"node --test\"",
     "emulators": "firebase emulators:start --config ../../firebase.json --project glucoguide-database --only auth,firestore",
     "seed": "node seed.js"
   },

@@ -302,6 +302,31 @@ test('cart items must match the catalogue', async () => {
   await assertFails(add('Cheap', ibuprofen));
 });
 
+// The JavaScript SDK stores whole numbers as integers, but the app's Medicine.price is a double. The catalogue keeps
+// integers, so this writes the cart item through the REST API with an explicit double, like the Android SDK does.
+test('prices the app stores as doubles match whole-number catalogue prices', async () => {
+  const { host, port } = env.emulators.firestore;
+  const base64 = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  const token = `${base64({ alg: 'none', typ: 'JWT' })}.${base64({
+    iss: 'https://securetoken.google.com/demo-glucoguide', aud: 'demo-glucoguide', iat: now, exp: now + 3600,
+    auth_time: now, sub: 'alice', user_id: 'alice', email: 'alice@example.com', email_verified: true,
+    firebase: { sign_in_provider: 'password', identities: {} },
+  })}.`;
+  const add = (price) => fetch(
+    `http://${host}:${port}/v1/projects/demo-glucoguide/databases/(default)/documents/USERS/alice/CART/Ibuprofen`,
+    {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fields: { name: { stringValue: 'Ibuprofen' }, price: { doubleValue: price }, quantity: { integerValue: '1' } },
+      }),
+    },
+  );
+  assert.equal((await add(75)).status, 200);
+  assert.equal((await add(75.5)).status, 403);
+});
+
 test('appointments must use the price of the booked package', async () => {
   const book = (data) => setDoc(doc(alice(), 'USERS/alice/Appointments/a1'), data);
   await assertSucceeds(book(appointment()));

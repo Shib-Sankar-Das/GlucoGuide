@@ -4,13 +4,9 @@
 
     <string name="changelog">Novità</string>
     <string name="changelog_desc">
-        • Nuovo design, chiaro e scuro
-        \n\n• Scansiona un codice a barre o fotografa un piatto per trovare più in fretta gli alimenti
-        \n\n• Valori, alimenti e carrello: si può annullare dopo aver eliminato
-        \n\n• Tocca un\'etichetta per trovare i suoi valori
-        \n\n• Promemoria puntuali, anche dopo un riavvio
-        \n\n• Le copie di sicurezza contengono ora tutto il tuo diario
-        \n\n• I nuovi valori conservano ciò che hai inserito quando ruoti il telefono o l\'app è in background
+        • I tuoi ordini, appuntamenti e medici ora sono protetti anche sul server: solo tu puoi accedervi
+        \n\n• Meno connessioni a internet all\'avvio dell\'app
+        \n\n• L\'elenco dei tuoi medici non mostra più una voce vuota
     </string>
 
 </resources>

@@ -4,13 +4,9 @@
 
     <string name="changelog">Qué hay de nuevo</string>
     <string name="changelog_desc">
-        • Nuevo diseño, claro y oscuro
-        \n\n• Escanea un código de barras o haz una foto de un plato para encontrar alimentos más rápido
-        \n\n• Entradas, alimentos y carrito: deshacer después de borrar
-        \n\n• Toca una palabra clave para encontrar sus entradas
-        \n\n• Recordatorios puntuales, también después de reiniciar
-        \n\n• Las copias de seguridad contienen ahora todo tu diario
-        \n\n• Las entradas conservan lo que has escrito al girar el teléfono o dejar la aplicación en segundo plano
+        • Tus pedidos, citas y médicos ahora también están protegidos en el servidor: solo tú puedes acceder a ellos
+        \n\n• Menos conexiones a internet al iniciar la aplicación
+        \n\n• La lista de tus médicos ya no muestra una entrada vacía
     </string>
 
 </resources>

@@ -4,13 +4,9 @@
 
     <string name="changelog">Quoi de neuf</string>
     <string name="changelog_desc">
-        • Nouveau design, clair et sombre
-        \n\n• Scannez un code-barres ou photographiez un plat pour trouver un aliment plus vite
-        \n\n• Entrées, aliments et panier : annulation possible après une suppression
-        \n\n• Touchez un mot-clé pour trouver ses entrées
-        \n\n• Rappels à l\'heure, même après un redémarrage
-        \n\n• Les sauvegardes contiennent maintenant tout votre journal
-        \n\n• Les entrées conservent votre saisie quand vous tournez le téléphone ou quittez l\'application un instant
+        • Vos commandes, rendez-vous et médecins sont désormais aussi protégés sur le serveur : personne d\'autre que vous n\'y a accès
+        \n\n• Moins de connexions à Internet au démarrage de l\'application
+        \n\n• La liste de vos médecins n\'affiche plus d\'entrée vide
     </string>
 
 </resources>

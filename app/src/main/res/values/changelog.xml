@@ -4,13 +4,9 @@
 
     <string name="changelog">What\'s new</string>
     <string name="changelog_desc">
-        • New design, light and dark
-        \n\n• Scan a barcode or take a photo of a dish to find food faster
-        \n\n• Entries, food and your cart: undo after deleting
-        \n\n• Tap a tag to find its entries
-        \n\n• Reminders on time, also after a restart
-        \n\n• Backups now contain your whole diary
-        \n\n• Entries keep your input when the phone is rotated or the app is in the background
+        • Your orders, appointments and doctors are now also protected on the server: only you can reach them
+        \n\n• Fewer connections to the internet when the app starts
+        \n\n• The list of your doctors no longer shows an empty entry
     </string>
 
 </resources>

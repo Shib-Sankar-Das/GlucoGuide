@@ -59,7 +59,7 @@ jobs:
       with:
         persist-credentials: false
 
-    - name: Set up JDK for the Firestore emulator
+    - name: Set up JDK for the Firebase emulators
       uses: actions/setup-java@v4
       with:
         distribution: 'zulu'
@@ -70,7 +70,7 @@ jobs:
       with:
         node-version: '22'
 
-    - name: Test Firestore rules
+    - name: Test Firestore and Storage rules
       working-directory: firebase/tests
       run: |
         npm install --global firebase-tools@15.38.1

@@ -14,11 +14,19 @@
       },
       "oauth_client": [
         {
-          "client_id": "281873772478-1r0suqkgi1vqdptjt8tc77dl1k2p7cnm.apps.googleusercontent.com",
+          "client_id": "281873772478-6rs8fa4824l6r396rp3kklids2g6gipv.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.faltenreich.diaguard",
             "certificate_hash": "0c8d3d4ce65f2f5692b9431fead782194e460aba"
+          }
+        },
+        {
+          "client_id": "281873772478-gvau12tjbmlni373phqh43mhq82eau85.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.faltenreich.diaguard",
+            "certificate_hash": "ea54f1712e5b4994dc88cc4a24a61d19157dbf54"
           }
         },
         {

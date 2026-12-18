@@ -2,7 +2,7 @@
 
 ### An Android health companion for people with diabetes
 
-[![Release](https://img.shields.io/badge/Release-3.15.0-2C997A)](https://github.com/Shib-Sankar-Das/GlucoGuide/releases)
+[![Release](https://img.shields.io/badge/Release-3.15.1-2C997A)](https://github.com/Shib-Sankar-Das/GlucoGuide/releases)
 ![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)
 ![minSdk](https://img.shields.io/badge/minSdk-24-blue)
 ![Build](https://img.shields.io/badge/Build-Gradle%208.14.9-02303A?logo=gradle&logoColor=white)
@@ -490,7 +490,10 @@ flowchart LR
 | Topic | Measure |
 |-------|---------|
 | Access to data | [Firestore rules](firebase/firestore.rules) deny everything by default. Each account can only reach its own data, and needs a confirmed email address for doctors, cart, orders and appointments |
+| File storage | [Storage rules](firebase/storage.rules) only let signed-in accounts read the images of the catalogue. Nobody can upload, change or list files |
 | Prices and stock | Compared with the catalogue by the rules, not only by the app |
+| Passwords | At least 8 characters with a letter and a digit. Firebase enforces the length and the digit too, also for clients other than the app |
+| Firebase project | The database is protected against deletion. Sign-in links only lead to the Firebase domains of the project |
 | API keys | The key of the online food recognition is stored on the server and is never part of the app |
 | Food scan service | Verifies the signature and claims of the login token, limits requests, accepts only small JPEG images |
 | Diary | Bound to one account. Not part of Android backups or device transfers |
@@ -520,7 +523,7 @@ Please report security problems privately to the [owner of the repository](https
 
 Get the latest signed APK from the [Releases](https://github.com/Shib-Sankar-Das/GlucoGuide/releases) page. It runs on Android 7.0 (API 24) or newer. Android may ask you to allow your browser or file manager to install apps.
 
-> Version 3.15.0 is signed with a new key. If version 3.13.0 is installed, uninstall it first. This deletes the diary of the app on that phone. Orders, appointments and doctors are stored in your account and are kept.
+> Since version 3.15.0, GlucoGuide is signed with a new key. If version 3.13.0 is installed, uninstall it first. This deletes the diary of the app on that phone. Orders, appointments and doctors are stored in your account and are kept.
 
 ---
 
@@ -568,7 +571,7 @@ Then build a debug version:
 |---------|--------|
 | `./gradlew testStoreDebugUnitTest` | Bolus, reference ranges, dates, prices, stock, food recognition, answers of Open Food Facts, backup format, validation, links |
 | `./gradlew connectedBetaDebugAndroidTest` | The diary on a device or emulator, including backup and restore |
-| `cd firebase/tests && npm ci && npm test` | Firestore rules. Needs the Firebase CLI and Java 21 |
+| `cd firebase/tests && npm ci && npm test` | Firestore and Storage rules. Needs the Firebase CLI and Java: version 15 of the CLI runs with Java 21, version 16 and newer need Java 25 |
 | `cd server/food-scan && npm test` | Food scan service |
 
 GitHub Actions runs all of them for each change on `release`.
@@ -590,20 +593,28 @@ Start an Android emulator first. The links to confirm an email address appear in
 
 ## Set up the backend
 
-### Firestore
+### Firebase
 
-The rules only protect a project after they have been deployed. Do this before you publish the app:
+The rules only protect a project after they have been deployed. Do this before you publish the app. [`.firebaserc`](.firebaserc) selects the GlucoGuide project; add `--project <your-project>` for another one.
 
 ```bash
 firebase login
-firebase deploy --only firestore:rules --project <your-project>
+firebase deploy --only firestore:rules,storage
 ```
 
 Versions before 3.15.0 don't change the stock, so they can't place orders anymore once these rules are active.
 
-Labs and medicines are maintained in the Firebase console. The structure is shown in [`firebase/tests/seed.js`](firebase/tests/seed.js). Set `delivered` of an order to `true` there once it has arrived.
+The GlucoGuide project also uses these settings, which are recommended for your own project too:
 
-For Google Sign-In, add the SHA-1 and SHA-256 fingerprints of your signing certificate to the Firebase project, and replace `app/google-services.json` with the updated file.
+| Setting | Where |
+|---------|-------|
+| Delete protection of the database | `firebase firestore:databases:update "(default)" --delete-protection ENABLED` |
+| Password policy: at least 8 characters with a number, enforced | Firebase console: Authentication, Settings, Password policy |
+| Email enumeration protection | Firebase console: Authentication, Settings, User actions |
+| No `localhost` among the authorized domains | Firebase console: Authentication, Settings, Authorized domains |
+| SHA-1 and SHA-256 fingerprints of the signing certificate, for Google Sign-In | Firebase console: Project settings, your Android app. Then replace `app/google-services.json` with the updated file |
+
+Labs and medicines are maintained in the Firebase console. The structure is shown in [`firebase/tests/seed.js`](firebase/tests/seed.js). Set `delivered` of an order to `true` there once it has arrived.
 
 ### Food scan service (optional)
 
