@@ -19,6 +19,10 @@ The diary works without an internet connection and stays on the phone. Everythin
   <img src="docs/screenshots/nutrition_facts.webp" alt="Nutrition facts of a scanned product" width="190">
 </p>
 
+
+https://github.com/user-attachments/assets/e65baf20-73ec-4aa0-820f-4e69378b374c
+
+
 > **Medical disclaimer:** GlucoGuide is an educational and self-management aid. Its risk check, statistics and insulin calculator are **not** a medical diagnosis or treatment advice. Always ask a healthcare professional before you make a health decision.
 
 ## Contents
